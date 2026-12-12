@@ -1,5 +1,6 @@
-/// action_res_scenery_animate(resource)
-/// Creates a new template of the given scenery resource and animates it.
+/// @desc Creates a new template of the given scenery resource and animates it.
+/// @arg resource
+
 function action_res_scenery_animate(res)
 {
 	if (history_undo)
@@ -8,7 +9,7 @@ function action_res_scenery_animate(res)
 			history_destroy_loaded()
 
 		if (history_data.scenery_replace_ground)
-			background_ground_show = history_data.scenery_ground_show
+			env_ground_show = history_data.scenery_ground_show
 	}
 	else
 	{
@@ -30,7 +31,7 @@ function action_res_scenery_animate(res)
 			{
 				sceneryreplaceground = true
 				hobj.scenery_replace_ground = true
-				hobj.scenery_ground_show = background_ground_show
+				hobj.scenery_ground_show = env_ground_show
 			}
 		}
 	
@@ -44,19 +45,21 @@ function action_res_scenery_animate(res)
 			block_tex_normal = project_pack_res
 			
 			temp_update_display_name()
+			temp_update_rot_point()
 			loaded = true
+			
 			with (temp_animate())
 			{
 				loaded = true
 				if (sceneryreplaceground)
-					tl_replace_ground()
+					tl_scenery_replace_ground()
 			}
 			
 			temp_add_lists()
 		}
 
 		if (sceneryreplaceground)
-			background_ground_show = false
+			env_ground_show = false
 	
 		with (hobj)
 		{
@@ -65,9 +68,10 @@ function action_res_scenery_animate(res)
 		}
 	}
 
-	project_reset_loaded()
 	tl_update_list()
 	tl_update_matrix()
+	
+	project_reset_loaded()
 	project_update_counts()
 
 }

@@ -1,4 +1,3 @@
-/// action_tl_parent_tree(historyobject, newparent, newindex)
 /// @arg historyobject
 /// @arg newparent
 /// @arg newindex
@@ -20,10 +19,13 @@ function action_tl_parent_tree(hobj, newparent, newindex)
 					hobj.tl_old_default_rot[hobj.tl_amount] = tl_value_get_vec3(e_value.ROT_X, true)
 					hobj.tl_old_default_sca[hobj.tl_amount] = tl_value_get_vec3(e_value.SCA_X, true)
 					hobj.tl_old_lock_bend[hobj.tl_amount] = lock_bend
+					hobj.tl_old_rot_point_custom[hobj.tl_amount] = rot_point_custom
+					hobj.tl_old_rot_point[hobj.tl_amount] = point3D_copy(rot_point)
 					
 					with (hobj)
 					{
 						tl_save_id[tl_amount] = save_id_get(other.id)
+						
 						if (other.parent = app.timeline_move_obj)
 						{
 							tl_old_parent_save_id[tl_amount] = save_id_get(other.move_parent)
@@ -34,6 +36,7 @@ function action_tl_parent_tree(hobj, newparent, newindex)
 							tl_old_parent_save_id[tl_amount] = save_id_get(other.parent)
 							tl_old_parent_tree_index[tl_amount] = ds_list_find_index(other.parent.tree_list, other.id)
 						}
+						
 						tl_amount++
 					}
 				}

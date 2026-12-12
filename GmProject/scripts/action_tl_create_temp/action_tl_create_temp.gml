@@ -1,5 +1,3 @@
-/// action_tl_create_temp()
-
 function action_tl_create_temp()
 {
 	var hobj, roottl, newtemp;
@@ -15,28 +13,7 @@ function action_tl_create_temp()
 		if (roottl = null || newtemp = null)
 			return 0
 
-		with (newtemp)
-			tl_create_temp_copy(roottl)
-
-		if (roottl.type = e_tl_type.BLOCK)
-		{
-			roottl.block_vbuffer = newtemp.block_vbuffer
-			newtemp.block_vbuffer = null
-		}
-		else
-			with (newtemp)
-				tl_create_temp_move_model(roottl)
-		with (newtemp)
-			tl_create_temp_move_pattern_update(roottl)
-
-		with (obj_timeline)
-		{
-			if (temp != newtemp)
-				continue
-
-			id.temp = roottl
-			has_temp = false
-		}
+		tl_copy_temp(newtemp, roottl)
 
 		with (roottl)
 		{
@@ -56,7 +33,7 @@ function action_tl_create_temp()
 			roottl = tl_edit
 
 		if (roottl = null || roottl.has_temp || roottl.part_root != null ||
-			(roottl.type != e_tl_type.BLOCK && roottl.type != e_tl_type.SPECIAL_BLOCK))
+			roottl.type >= e_temp_type.amount || type_is_templated(roottl.type))
 			return 0
 
 		if (!history_redo)
@@ -67,37 +44,16 @@ function action_tl_create_temp()
 
 		// Create template
 		newtemp = new_obj(obj_template)
-		with (roottl)
-			tl_create_temp_copy(newtemp)
-
-		// Move runtime ownership
-		if (roottl.type = e_tl_type.BLOCK)
-		{
-			newtemp.block_vbuffer = roottl.block_vbuffer
-			roottl.block_vbuffer = null
-		}
-		else
-			with (roottl)
-				tl_create_temp_move_model(newtemp)
-		with (roottl)
-			tl_create_temp_move_pattern_update(newtemp)
-
-		// Link the timeline hierarchy
-		with (obj_timeline)
-		{
-			if (temp != roottl)
-				continue
-
-			id.temp = newtemp
-			has_temp = true
-		}
+		tl_copy_temp(roottl, newtemp)
 
 		with (newtemp)
 		{
 			if (type = e_temp_type.SPECIAL_BLOCK)
 				temp_update_model_shape()
+			
 			temp_update_rot_point()
 			temp_update_display_name()
+			
 			temp_add_lists()
 			temp_select_edit(false)
 		}
@@ -111,87 +67,9 @@ function action_tl_create_temp()
 
 	tl_update_list()
 	tl_update_matrix()
+	
 	app_update_tl_edit()
 	project_update_counts()
+	
 	lib_preview.update = true
-}
-
-function tl_create_temp_copy(to)
-{
-	to.type = type
-	to.name = name
-
-	if (type = e_tl_type.BLOCK)
-	{
-		to.block_name = block_name
-		to.block_state = array_copy_1d(block_state)
-		to.block_tex = block_tex
-		to.block_tex_material = block_tex_material
-		to.block_tex_normal = block_tex_normal
-		to.block_repeat_enable = block_repeat_enable
-		to.block_repeat = array_copy_1d(block_repeat)
-		to.block_center_legacy = block_center_legacy
-		to.block_center = block_center
-		to.block_randomize = block_randomize
-	}
-	else
-	{
-		to.model_name = model_name
-		to.model_state = array_copy_1d(model_state)
-		to.model_tex = model_tex
-		to.model_tex_material = model_tex_material
-		to.model_tex_normal = model_tex_normal
-		to.model_use_blend_color = model_use_blend_color
-		to.model_blend_color = model_blend_color
-		to.model_blend_color_default = model_blend_color_default
-		to.pattern_type = pattern_type
-		to.pattern_base_color = pattern_base_color
-		to.pattern_pattern_list = array_copy_1d(pattern_pattern_list)
-		to.pattern_color_list = array_copy_1d(pattern_color_list)
-	}
-}
-
-function tl_create_temp_move_model(to)
-{
-	to.model_file = model_file
-	to.model_texture_name_map = model_texture_name_map
-	to.model_texture_material_name_map = model_texture_material_name_map
-	to.model_texture_normal_name_map = model_texture_normal_name_map
-	to.model_shape_texture_name_map = model_shape_texture_name_map
-	to.model_shape_texture_material_name_map = model_shape_texture_material_name_map
-	to.model_shape_texture_normal_name_map = model_shape_texture_normal_name_map
-	to.model_hide_list = model_hide_list
-	to.model_shape_hide_list = model_shape_hide_list
-	to.model_color_name_map = model_color_name_map
-	to.model_color_map = model_color_map
-	to.model_shape_vbuffer_map = model_shape_vbuffer_map
-	to.model_shape_alpha_map = model_shape_alpha_map
-	to.pattern_skin = pattern_skin
-
-	model_file = null
-	model_texture_name_map = null
-	model_texture_material_name_map = null
-	model_texture_normal_name_map = null
-	model_shape_texture_name_map = null
-	model_shape_texture_material_name_map = null
-	model_shape_texture_normal_name_map = null
-	model_hide_list = null
-	model_shape_hide_list = null
-	model_color_name_map = null
-	model_color_map = null
-	model_shape_vbuffer_map = null
-	model_shape_alpha_map = null
-	pattern_skin = null
-}
-
-function tl_create_temp_move_pattern_update(to)
-{
-	if (is_array(pattern_update))
-	{
-		for (var i = 0; i < array_length(pattern_update); i++)
-			if (pattern_update[i] = id)
-				pattern_update[i] = to
-	}
-	else if (pattern_update = id)
-		pattern_update = to
 }

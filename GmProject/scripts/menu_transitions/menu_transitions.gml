@@ -1,9 +1,8 @@
-/// menu_transitions(x, y, width, height, menu)
 /// @arg x
 /// @arg y
 /// @arg width
 /// @arg height
-/// @arg menu
+/// @arg [menu]
 
 function menu_transitions(xx, yy, wid, hei, menu = "all")
 {
@@ -13,11 +12,11 @@ function menu_transitions(xx, yy, wid, hei, menu = "all")
 	dy_start = yy
 	dy = dy_start + 12
 	
-	// Other (Also in menu "easeinout")
+	// Other (Keyframe transition menu only)
 	if (menu = "all")
 	{
 		dy += 14
-		draw_label(text_get("transitionmenuother"), dx, dy, fa_left, fa_bottom, c_text_tertiary, a_text_tertiary, font_subheading)
+		draw_label(text_get("transition/menu/other"), dx, dy, fa_left, fa_bottom, c_text_tertiary, a_text_tertiary, font_subheading)
 		dy += 12
 		
 		for (var i = 0; i < ds_list_size(transition_list); i++)
@@ -36,15 +35,16 @@ function menu_transitions(xx, yy, wid, hei, menu = "all")
 				dx += 46
 			}
 		}
-		dy += 36 + 10
+		
 		dx = dx_start
+		dy += 46
 	}
 	
 	// Ease in
 	if (menu = "easein" || menu = "all")
 	{
 		dy += 14
-		draw_label(text_get("transitionmenueasein"), dx, dy, fa_left, fa_bottom, c_text_tertiary, a_text_tertiary, font_subheading)
+		draw_label(text_get("transition/menu/ease_in"), dx, dy, fa_left, fa_bottom, c_text_tertiary, a_text_tertiary, font_subheading)
 		dy += 12
 	
 		for (var i = 0; i < ds_list_size(transition_list); i++)
@@ -64,6 +64,7 @@ function menu_transitions(xx, yy, wid, hei, menu = "all")
 				dx += 46
 			}
 		}
+		
 		dx = dx_start
 		dy += 46
 	}
@@ -72,7 +73,7 @@ function menu_transitions(xx, yy, wid, hei, menu = "all")
 	if (menu = "easeout" || menu = "all")
 	{
 		dy += 14
-		draw_label(text_get("transitionmenueaseout"), dx, dy, fa_left, fa_bottom, c_text_tertiary, a_text_tertiary, font_subheading)
+		draw_label(text_get("transition/menu/ease_out"), dx, dy, fa_left, fa_bottom, c_text_tertiary, a_text_tertiary, font_subheading)
 		dy += 12
 	
 		for (var i = 0; i < ds_list_size(transition_list); i++)
@@ -91,15 +92,16 @@ function menu_transitions(xx, yy, wid, hei, menu = "all")
 				dx += 46
 			}
 		}
+		
 		dx = dx_start
 		dy += 46
 	}
 	
+	// Ease in & out
 	if (menu = "easeinout" || menu = "all")
 	{
-		// Ease in & out
 		dy += 14
-		draw_label(text_get("transitionmenueaseinout"), dx, dy, fa_left, fa_bottom, c_text_tertiary, a_text_tertiary, font_subheading)
+		draw_label(text_get("transition/menu/ease_in_out"), dx, dy, fa_left, fa_bottom, c_text_tertiary, a_text_tertiary, font_subheading)
 		dy += 12
 	
 		for (var i = 0; i < ds_list_size(transition_list); i++)
@@ -118,12 +120,16 @@ function menu_transitions(xx, yy, wid, hei, menu = "all")
 				dx += 46
 			}
 		}
+		
 		dx = dx_start
 		dy += 46
-		
-		// Other
+	}
+	
+	// Quick transition menu Bezier
+	if (menu = "easeinout" && setting_advanced_mode)
+	{
 		dy += 14
-		draw_label(text_get("transitionmenuother"), dx, dy, fa_left, fa_bottom, c_text_tertiary, a_text_tertiary, font_subheading)
+		draw_label(text_get("transition/menu/other"), dx, dy, fa_left, fa_bottom, c_text_tertiary, a_text_tertiary, font_subheading)
 		dy += 12
 		
 		for (var i = 0; i < ds_list_size(transition_list); i++)
@@ -142,18 +148,19 @@ function menu_transitions(xx, yy, wid, hei, menu = "all")
 				dx += 46
 			}
 		}
-		dy += 36 + 10
+		
 		dx = dx_start
+		dy += 46
 	}
 	
 	// Save this transition as the new default for the quick button
 	if ((settings_menu_name != "" || context_menu_name != "") && transition != null)
 	{
-		switch(menu)
+		switch (menu)
 		{
-			case "easein": timeline.transition_easein = transition break;
-			case "easeout": timeline.transition_easeout = transition break;
-			case "easeinout": timeline.transition_easeinout = transition break;
+			case "easein":		timeline.transition_easein = transition; break
+			case "easeout":		timeline.transition_easeout = transition; break
+			case "easeinout":	timeline.transition_easeinout = transition; break
 		}
 	}
 	

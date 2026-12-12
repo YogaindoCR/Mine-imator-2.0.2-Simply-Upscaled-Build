@@ -1,11 +1,11 @@
-/// minecraft_assets_startup()
 /// @desc Checks for new Minecraft assets.
 
 function minecraft_assets_startup()
 {
-	globalvar block_rendermodels, block_objs, player_head_vbuffer;
-	block_rendermodels = array()
-	block_objs = array()
+	globalvar block_objs, block_rendermodels, block_rendermodels_free_index, player_head_vbuffer;
+	block_objs = []
+	block_rendermodels = []
+	block_rendermodels_free_index = ds_stack_create()
 	player_head_vbuffer = null
 	
 	// Air
@@ -23,7 +23,7 @@ function minecraft_assets_startup()
 		new_assets_scroll = new_obj(obj_scrollbar)
 		
 		if (new_assets_image != "" && file_exists_lib(new_assets_image))
-			new_assets_image_texture = texture_create(new_assets_image)
+			new_assets_image_texture = texture_create(new_assets_image, false)
 		else
 			new_assets_image_texture = null
 		
@@ -38,7 +38,7 @@ function minecraft_assets_startup()
 	// Load current
 	else if (!minecraft_assets_load_startup())
 	{
-		error("errorloadassets")
+		error("error/load_assets")
 		return false
 	}
 	

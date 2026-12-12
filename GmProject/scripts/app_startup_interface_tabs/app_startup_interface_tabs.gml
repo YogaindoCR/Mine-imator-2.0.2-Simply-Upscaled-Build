@@ -1,5 +1,3 @@
-/// app_startup_interface_tabs()
-
 function app_startup_interface_tabs()
 {
 	globalvar preview_edit;
@@ -16,7 +14,7 @@ function app_startup_interface_tabs()
 	tab_move_mouseon_panel = null
 	tab_move_mouseon_panel_prev = null
 	tab_move_mouseon_position = 0
-	
+
 	// Project properties
 	properties = new_tab(setting_properties_location, true)
 	with (properties)
@@ -33,63 +31,6 @@ function app_startup_interface_tabs()
 			tbx_tempo = new_textbox_integer()
 		}
 		
-		// Render
-		render = tab_add_category("render", icons.CAMERA_PHOTO_SMALL, tab_properties_render, false)
-		with (render)
-		{
-			tbx_render_distance = new_textbox_integer()
-			tbx_samples = new_textbox_integer()
-			
-			tbx_ssao_radius = new_textbox_decimals()
-			tbx_ssao_power = new_textbox_integer()
-			tbx_ssao_power.suffix = "%"
-			
-			tbx_subsurface_samples = new_textbox_integer()
-			tbx_subsurface_highlight = new_textbox_integer()
-			tbx_subsurface_highlight.suffix = "%"
-			tbx_subsurface_highlight_strength = new_textbox_integer()
-			tbx_subsurface_highlight_strength.suffix = "%"
-			
-			tbx_indirect_precision = new_textbox_integer()
-			tbx_indirect_precision.suffix = "%"
-			tbx_indirect_blur_radius = new_textbox_decimals()
-			tbx_indirect_blur_radius.suffix = "%"
-			tbx_indirect_strength = new_textbox_integer()
-			tbx_indirect_strength.suffix = "%"
-			
-			tbx_reflections_precision = new_textbox_integer()
-			tbx_reflections_precision.suffix = "%"
-			tbx_reflections_fade_amount = new_textbox_integer()
-			tbx_reflections_fade_amount.suffix = "%"
-			tbx_reflections_thickness = new_textbox_decimals()
-			
-			tbx_glow_radius = new_textbox_integer()
-			tbx_glow_radius.suffix = "%"
-			tbx_glow_intensity = new_textbox_integer()
-			tbx_glow_intensity.suffix = "%"
-			tbx_glow_falloff_radius = new_textbox_integer()
-			tbx_glow_falloff_radius.suffix = "%"
-			tbx_glow_falloff_intensity = new_textbox_integer()
-			tbx_glow_falloff_intensity.suffix = "%"
-			
-			tbx_aa_power = new_textbox_integer()
-			tbx_aa_power.suffix = "%"
-			
-			tbx_texture_filtering_level = new_textbox_integer()
-			
-			tbx_exposure = new_textbox_decimals()
-			tbx_gamma = new_textbox_decimals()
-			
-			tbx_glint_speed = new_textbox_decimals()
-			tbx_glint_speed.suffix = "%"
-			tbx_glint_strength = new_textbox_decimals()
-			tbx_glint_strength.suffix = "%"
-			
-			tbx_block_emissive = new_textbox_decimals()
-			tbx_block_emissive.suffix = "%"
-			tbx_block_subsurface_radius = new_textbox_decimals()
-		}
-		
 		// Library
 		library = tab_add_category("library", icons.LIBRARY_SMALL, tab_properties_library, false)
 		with (library)
@@ -101,15 +42,16 @@ function app_startup_interface_tabs()
 			list.script = action_lib_list
 			list.filter_type_list = temp_type_name_list
 			
-			sortlist_column_add(list, "libname", 0)
-			sortlist_column_add(list, "libtype", 0.35)
-			sortlist_column_add(list, "libinstances", 0.65)
+			sortlist_column_add(list, "lib_name", 0)
+			sortlist_column_add(list, "lib_type", 0.35)
+			sortlist_column_add(list, "lib_instances", 0.65)
 			
 			tbx_name = new_textbox(1, 0, "")
 			tbx_repeat_x = new_textbox_integer()
 			tbx_repeat_y = new_textbox_integer()
 			tbx_repeat_z = new_textbox_integer()
 			tbx_shape_detail = new_textbox_integer()
+			tbx_text_outline_size = new_textbox_integer()
 			tbx_shape_tex_hoffset = new_textbox_ndecimals()
 			tbx_shape_tex_voffset = new_textbox_ndecimals()
 			tbx_shape_tex_hrepeat = new_textbox_decimals()
@@ -117,11 +59,12 @@ function app_startup_interface_tabs()
 		}
 		
 		// Background
-		background = tab_add_category("background", icons.WORLD_SMALL, tab_properties_background, false)
-		with (background)
+		environment = tab_add_category("environment", icons.WORLD_SMALL, tab_properties_environment, false)
+		with (environment)
 		{
-			tbx_background_rotation = new_textbox_decimals()
-			tbx_background_rotation.suffix = "°"
+			tbx_background_image_rotation = new_textbox_decimals()
+			tbx_background_image_rotation.suffix = "°"
+			
 			tbx_sky_time = new_textbox(true, 10, "-:0123456789")
 			tbx_sky_rotation = new_textbox_ndecimals()
 			tbx_sky_rotation.suffix = "°"
@@ -133,19 +76,25 @@ function app_startup_interface_tabs()
 			tbx_sky_moon_angle.suffix = "°"
 			tbx_sky_moon_scale = new_textbox_decimals()
 			tbx_sky_moon_scale.suffix = "%"
+			
 			tbx_sunlight_strength = new_textbox_integer()
 			tbx_sunlight_strength.suffix = "%"
+			tbx_sunlight_specular_strength = new_textbox_integer()
+			tbx_sunlight_specular_strength.suffix = "%"
 			tbx_sunlight_angle = new_textbox_decimals()
 			tbx_sunlight_angle.suffix = "°"
+			
 			tbx_sky_clouds_offset_y = new_textbox_ndecimals()
 			tbx_sky_clouds_offset_z = new_textbox_ndecimals()
 			tbx_sky_clouds_size_xy = new_textbox_decimals()
 			tbx_sky_clouds_size_z = new_textbox_decimals()
 			tbx_sky_clouds_speed = new_textbox_ndecimals()
 			tbx_sky_clouds_speed.suffix = "%"
+			
 			tbx_fog_distance = new_textbox_integer()
 			tbx_fog_size = new_textbox_integer()
 			tbx_fog_height = new_textbox_integer()
+			
 			tbx_wind_speed = new_textbox_decimals()
 			tbx_wind_speed.suffix = "%"
 			tbx_wind_strength = new_textbox_decimals()
@@ -154,8 +103,12 @@ function app_startup_interface_tabs()
 			tbx_wind_directional_speed = new_textbox_decimals()
 			tbx_wind_directional_speed.suffix = "%"
 			tbx_wind_directional_strength = new_textbox_decimals()
+			
 			tbx_texture_animation_speed = new_textbox_ninteger()
 			tbx_texture_animation_speed.suffix = "%"
+			
+			tbx_brightness = new_textbox_ninteger()
+			tbx_brightness.suffix = "%"
 		}
 		
 		// Resources
@@ -163,21 +116,24 @@ function app_startup_interface_tabs()
 		with (resources)
 		{
 			preview = new_obj(obj_preview)
+			
 			list = new_obj(obj_sortlist)
 			list.height_items = 7
 			list.can_deselect = true
 			list.script = action_res_list
 			list.filter_type_list = res_type_name_list
-			sortlist_column_add(list, "resname", 0)
-			sortlist_column_add(list, "restype", 0.35)
-			sortlist_column_add(list, "rescount", 0.65)
+			
+			sortlist_column_add(list, "res_name", 0)
+			sortlist_column_add(list, "res_type", 0.35)
+			sortlist_column_add(list, "res_count", 0.65)
+			
 			sortlist_add(list, mc_res)
 			
 			tbx_item_sheet_width = new_textbox_integer()
 			tbx_item_sheet_height = new_textbox_integer()
 			
-			tbx_scenery_integrity = new_textbox_integer()
-			tbx_scenery_integrity.suffix = "%"
+			tbx_world_box_start = [ new_textbox_ninteger(), new_textbox_ninteger(), new_textbox_ninteger() ]
+			tbx_world_box_end = [ new_textbox_ninteger(), new_textbox_ninteger(), new_textbox_ninteger() ]
 		}
 	}
 	
@@ -186,12 +142,87 @@ function app_startup_interface_tabs()
 	res_preview = properties.resources.preview
 	res_list = properties.resources.list
 	preview_edit = res_preview
+
+	// Renderer settings
+	renderer_settings = new_tab(setting_renderer_settings_location, false)
+	renderer_settings.script = tab_renderer
+	with (renderer_settings)
+	{
+		renderer = e_renderer.STANDARD
+
+		tbx_render_distance = new_textbox_integer()
+		tbx_samples = new_textbox_integer()
+		tbx_dof_quality = new_textbox_integer()
+
+		tbx_shadows_sun_cascades = new_textbox_integer()
+		tbx_shadows_blur_quality = new_textbox_integer()
+		tbx_shadows_blur_size = new_textbox_decimals()
+		tbx_shadows_blur_size.suffix = "%"
+
+		tbx_ssao_radius = new_textbox_decimals()
+		tbx_ssao_power = new_textbox_integer()
+		tbx_ssao_power.suffix = "%"
+		tbx_ssao_blur_passes = new_textbox_integer()
+
+		tbx_subsurface_samples = new_textbox_integer()
+		tbx_subsurface_backlight_spread = new_textbox_integer()
+		tbx_subsurface_backlight_spread.suffix = "%"
+		tbx_subsurface_backlight_strength = new_textbox_integer()
+		tbx_subsurface_backlight_strength.suffix = "%"
+
+		tbx_indirect_precision = new_textbox_integer()
+		tbx_indirect_precision.suffix = "%"
+		tbx_indirect_bounces = new_textbox_integer()
+		tbx_indirect_blur_radius = new_textbox_decimals()
+		tbx_indirect_blur_radius.suffix = "%"
+		tbx_indirect_strength = new_textbox_integer()
+		tbx_indirect_strength.suffix = "%"
+
+		tbx_reflections_precision = new_textbox_integer()
+		tbx_reflections_precision.suffix = "%"
+		tbx_reflections_bounces = new_textbox_integer()
+		tbx_reflections_fade_amount = new_textbox_integer()
+		tbx_reflections_fade_amount.suffix = "%"
+		tbx_reflections_thickness = new_textbox_decimals()
+
+		tbx_glow_radius = new_textbox_integer()
+		tbx_glow_radius.suffix = "%"
+		tbx_glow_intensity = new_textbox_integer()
+		tbx_glow_intensity.suffix = "%"
+
+		tbx_aa_power = new_textbox_integer()
+		tbx_aa_power.suffix = "%"
+
+		tbx_texture_filtering_level = new_textbox_integer()
+
+		tbx_exposure = new_textbox_decimals()
+		tbx_gamma = new_textbox_decimals()
+
+		tbx_glint_speed = new_textbox_decimals()
+		tbx_glint_speed.suffix = "%"
+		tbx_glint_strength = new_textbox_decimals()
+		tbx_glint_strength.suffix = "%"
+
+		tbx_block_emissive = new_textbox_decimals()
+		tbx_block_emissive.suffix = "%"
+		tbx_block_subsurface_radius = new_textbox_decimals()
+		
+		tbx_water_roughness = new_textbox_decimals()
+		tbx_water_roughness.suffix = "%"
+		tbx_water_wave_strength = new_textbox_decimals()
+		tbx_water_wave_strength.suffix = "%"
+		tbx_water_wave_speed = new_textbox_decimals()
+		tbx_water_wave_speed.suffix = "%"
+		tbx_water_wave_scale = new_textbox_decimals()
+		tbx_water_wave_scale.suffix = "%"
+		tbx_water_wave_detail = new_textbox_integer()
+	}
 	
 	// Ground editor
 	ground_editor = new_tab(setting_ground_editor_location, false)
 	ground_editor.script = tab_ground_editor
 	with (ground_editor)
-		ground_scroll = new_obj(obj_scrollbar)
+		ground_picker = new_obj(obj_picker)
 	
 	// Object editor
 	object_editor = new_tab(setting_object_editor_location, false)
@@ -199,65 +230,90 @@ function app_startup_interface_tabs()
 	
 	with (object_editor)
 	{
-		// Character list
-		char_list = new_obj(obj_sortlist)
-		char_list.script = action_lib_model_name
-		char_list.script_search = sortlist_search_model
-		sortlist_column_add(char_list, "charname", 0)
+		// Character picker
+		char_picker = new_obj(obj_picker)
+		char_picker.grid_view = app.setting_object_editor_character_grid_view
+		char_picker.asset_picker_model = true
+		char_picker.script = action_lib_model_name
+		char_picker.script_search = sortlist_search_model
+		
+		sortlist_column_add(char_picker, "character_name", 0)
+		
 		for (var c = 0; c < ds_list_size(mc_assets.char_list); c++)
-			sortlist_add(char_list, mc_assets.char_list[|c].name)
+			sortlist_add(char_picker, mc_assets.char_list[|c].name)
 		
 		// Item
-		item_scroll = new_obj(obj_scrollbar)
+		item_picker = new_obj(obj_picker)
 		
 		// Block
-		block_list = new_obj(obj_sortlist)
-		block_list.script = action_lib_block_name
-		block_list.script_search = sortlist_search_block
-		sortlist_column_add(block_list, "blockname", 0)
+		block_picker = new_obj(obj_picker)
+		block_picker.grid_view = app.setting_object_editor_block_grid_view
+		block_picker.script = action_lib_block_name
+		block_picker.script_search = sortlist_search_block
+		
+		sortlist_column_add(block_picker, "block_name", 0)
+		
 		for (var b = 0; b < ds_list_size(mc_assets.block_list); b++)
-			if (!mc_assets.block_list[|b].timeline || mc_assets.block_list[|b].tl_model_name = "" || mc_assets.block_list[|b].model_double)
-				sortlist_add(block_list, mc_assets.block_list[|b].name)
+			if (mc_assets.block_list[|b].has_visible_model &&
+				(!mc_assets.block_list[|b].timeline || mc_assets.block_list[|b].tl_model_name = "" || mc_assets.block_list[|b].tl_model_double))
+				sortlist_add(block_picker, mc_assets.block_list[|b].name)
 		
-		// Special block list
-		special_block_list = new_obj(obj_sortlist)
-		special_block_list.script = action_lib_model_name
-		special_block_list.script_search = sortlist_search_model
-		sortlist_column_add(special_block_list, "spblockname", 0)
+		// Special block picker
+		special_block_picker = new_obj(obj_picker)
+		special_block_picker.grid_view = app.setting_object_editor_special_block_grid_view
+		special_block_picker.asset_picker_model = true
+		special_block_picker.script = action_lib_model_name
+		special_block_picker.script_search = sortlist_search_model
+		
+		sortlist_column_add(special_block_picker, "special_block_name", 0)
+		
 		for (var b = 0; b < ds_list_size(mc_assets.special_block_list); b++)
-			sortlist_add(special_block_list, mc_assets.special_block_list[|b].name)
+			sortlist_add(special_block_picker, mc_assets.special_block_list[|b].name)
 		
-		// Equipment list
-		equipment_list = new_obj(obj_sortlist)
-		equipment_list.script = action_lib_model_name
-		equipment_list.script_search = sortlist_search_model
-		sortlist_column_add(equipment_list, "spblockname", 0)
+		// Equipment picker
+		equipment_picker = new_obj(obj_picker)
+		equipment_picker.grid_view = app.setting_object_editor_equipment_grid_view
+		equipment_picker.asset_picker_model = true
+		equipment_picker.script = action_lib_model_name
+		equipment_picker.script_search = sortlist_search_model
+		
+		sortlist_column_add(equipment_picker, "special_block_name", 0)
+		
 		for (var b = 0; b < ds_list_size(mc_assets.equipment_list); b++)
-			sortlist_add(equipment_list, mc_assets.equipment_list[|b].name)
+			sortlist_add(equipment_picker, mc_assets.equipment_list[|b].name)
 		
-		// Model part list
-		model_part_model_list = new_obj(obj_sortlist)
-		model_part_model_list.script = action_lib_model_part_model_name
-		model_part_model_list.script_search = sortlist_search_model
-		sortlist_column_add(model_part_model_list, "modelpartmodelname", 0)
+		// Model part picker
+		model_part_model_picker = new_obj(obj_picker)
+		model_part_model_picker.grid_view = app.setting_object_editor_model_part_grid_view
+		model_part_model_picker.asset_picker_model = true
+		model_part_model_picker.script = action_lib_model_part_model_name
+		model_part_model_picker.script_search = sortlist_search_model
+		
+		sortlist_column_add(model_part_model_picker, "model_part_model_name", 0)
+		
 		for (var m = 0; m < ds_list_size(mc_assets.equipment_list); m++)
 		{
 			var model = mc_assets.equipment_list[|m];
 			if (model.model_part_available)
-				sortlist_add(model_part_model_list, model.name)
+				sortlist_add(model_part_model_picker, model.name)
 		}
+		
 		for (var m = 0; m < ds_list_size(mc_assets.char_list); m++)
 		{
 			var model = mc_assets.char_list[|m];
 			if (model.model_part_available)
-				sortlist_add(model_part_model_list, model.name)
+				sortlist_add(model_part_model_picker, model.name)
 		}
+		
 		for (var m = 0; m < ds_list_size(mc_assets.special_block_list); m++)
 		{
 			var model = mc_assets.special_block_list[|m];
 			if (model.model_part_available)
-				sortlist_add(model_part_model_list, model.name)
+				sortlist_add(model_part_model_picker, model.name)
 		}
+		
+		// State picker
+		state_picker = new_obj(obj_picker)
 		
 		// Particle editor
 		tbx_spawn_amount = new_textbox_integer()
@@ -285,9 +341,11 @@ function app_startup_interface_tabs()
 		type_list.height_items = 6
 		type_list.script = action_lib_pc_type_list
 		type_list.can_deselect = true
-		sortlist_column_add(type_list, "particleeditortypename", 0)
-		sortlist_column_add(type_list, "particleeditortypekind", 0.4)
-		sortlist_column_add(type_list, "particleeditortyperate", 0.75)
+		
+		sortlist_column_add(type_list, "particle_editor_type_name", 0)
+		sortlist_column_add(type_list, "particle_editor_type_kind", 0.4)
+		sortlist_column_add(type_list, "particle_editor_type_rate", 0.75)
+		
 		preview_start = current_time
 		preview_speed = 1
 		
@@ -296,9 +354,9 @@ function app_startup_interface_tabs()
 		tbx_type_spawn_rate.suffix = "%"
 		tbx_type_text = new_textbox(false, 0, "")
 		tbx_type_sprite_frame_width = new_textbox_integer()
-		tbx_type_sprite_frame_width.suffix = text_get("particleeditorpixels")
+		tbx_type_sprite_frame_width.suffix = text_get("particle_editor/pixels")
 		tbx_type_sprite_frame_height = new_textbox_integer()
-		tbx_type_sprite_frame_height.suffix = text_get("particleeditorpixels")
+		tbx_type_sprite_frame_height.suffix = text_get("particle_editor/pixels")
 		tbx_type_sprite_frame_start = new_textbox_integer()
 		tbx_type_sprite_frame_end = new_textbox_integer()
 		
@@ -427,30 +485,135 @@ function app_startup_interface_tabs()
 		tbx_type_bounce_factor = new_textbox_decimals()
 	}
 
-	// Build mode editor
-	build_tool = new_tab(setting_build_mode_location, false)
+	ptype_list = object_editor.type_list
+
+	// Build tool settings
+	build_tool = new_tab(setting_build_tool_location, false)
 	build_tool.script = tab_build_tool
 	
 	with (build_tool)
 	{
-		build_list = new_obj(obj_sortlist)
-		build_list.script = action_build_select
-		build_list.script_search = sortlist_search_build
-		build_list.header_show = true
-		sortlist_column_add(build_list, "buildname", 0)
+		build_selected = null
+		build_picker = new_obj(obj_picker)
+		build_picker.build = true
+		build_picker.grid_view = app.setting_build_tool_grid_view
+		build_picker.script = action_build_select
+		build_picker.script_search = sortlist_search_build
+		build_picker.header_show = true
+		
+		sortlist_column_add(build_picker, "build_name", 0)
+		
 		for (var b = 0; b < ds_list_size(mc_assets.block_list); b++)
-			if (!mc_assets.block_list[|b].timeline || mc_assets.block_list[|b].tl_model_name = "" || mc_assets.block_list[|b].model_double)
-				sortlist_add(build_list, [false, mc_assets.block_list[|b].name])
+		{
+			var asset, model;
+			asset = mc_assets.block_list[|b]
+			if (!asset.has_visible_model)
+				continue
+
+			model = mc_assets.model_name_map[?asset.name]
+
+			// Keep model-only state options that cannot be represented by block data
+			if (asset.timeline && asset.tl_model_name = asset.name && !is_undefined(model) && !asset.tl_has_model_state)
+			{
+				for (var s = 0; s < array_length(model.default_state); s += 2)
+				{
+					if (asset.states_map = null || !ds_map_exists(asset.states_map, model.default_state[s]))
+					{
+						asset = model
+						break
+					}
+				}
+			}
+
+			sortlist_add(build_picker, [ asset, array_copy_1d(asset.default_state) ])
+		}
 
 		for (var b = 0; b < ds_list_size(mc_assets.special_block_list); b++)
-			sortlist_add(build_list, [true, mc_assets.special_block_list[|b].name])
-		build_list.column_sort = 0
-		sortlist_update(build_list)
-		build_selected = null
+		{
+			var asset = mc_assets.special_block_list[|b];
+			if (!ds_map_exists(mc_assets.block_name_map, asset.name))
+				sortlist_add(build_picker, [ asset, array_copy_1d(asset.default_state) ])
+		}
+		
+		asset_picker_load_build_lists(build_picker)
+		sortlist_update(build_picker)
+		
+		state_picker = new_obj(obj_picker)
 	}
-
-	ptype_list = object_editor.type_list
 	
+	// Build hotbar settings
+	build_hotbars = new_tab(setting_build_hotbars_location, false)
+	build_hotbars.script = tab_build_hotbars
+	var hotbars = setting_build_hotbars;
+
+	with (build_hotbars)
+	{
+		list = new_obj(obj_sortlist)
+		list.search_show = false
+		list.height_items = 7
+		list.script = action_build_hotbars_list
+		list.can_deselect = false
+		selected = 0
+
+		sortlist_column_add(list, "hotbar_name", 0)
+		sortlist_column_add(list, "hotbar_slots", 0.75)
+
+		tbx_name = new_textbox(1, 0, "")
+
+		// Resolve saved hotbars or create the initial empty hotbars
+		var count = array_length(hotbars);
+		if (count = 0)
+			count = 8
+
+		for (var h = 0; h < count; h++)
+		{
+			var hotbar = new_obj(obj_build_hotbar);
+			hotbar.blocks = []
+
+			if (array_length(hotbars) > 0)
+			{
+				var saved, blocks;
+				saved = hotbars[h]
+				hotbar.name = saved[0]
+				blocks = saved[1]
+
+				for (var i = 0; i < array_length(blocks); i++)
+				{
+					var blockdata, asset, states;
+					blockdata = blocks[i]
+					asset = null
+					states = []
+
+					for (var b = 0; b < ds_list_size(app.build_tool.build_picker.list); b++)
+					{
+						var value = app.build_tool.build_picker.list[|b];
+						if (value[0].name = blockdata[0])
+						{
+							asset = value[0]
+							states = state_vars_remove_build(minecraft_asset_get_state(asset, blockdata[1], true))
+							break
+						}
+					}
+
+					array_add(hotbar.blocks, [ asset, states ], false)
+				}
+			}
+			else
+			{
+				hotbar.name = ""
+				
+				for (var i = 0; i < 10; i++)
+					array_add(hotbar.blocks, [ null, [] ], false)
+			}
+
+			sortlist_add(list, hotbar)
+		}
+		sortlist_update(list)
+	}
+	
+	setting_build_hotbars = []
+	action_build_hotbars_list(build_hotbars.list.list[|0])
+
 	// Timeline
 	timeline = new_tab("bottom", true, null, e_window.TIMELINE)
 	timeline.script = tab_timeline
@@ -480,30 +643,35 @@ function app_startup_interface_tabs()
 	with (timeline_editor)
 	{
 		// Information
-		info = tab_add_category("timelineeditorinfo", icons.LIST_BULLETED_SMALL, tab_timeline_editor_info, true)
+		info = tab_add_category("timeline_editor/info", icons.LIST_BULLETED_SMALL, tab_timeline_editor_info, true)
 		with (info)
 		{
 			tbx_name = new_textbox(true, 0, "")
-			tbx_text = new_textbox(false, 0, "")
 			tbx_rot_point_x = new_textbox_ndecimals()
 			tbx_rot_point_y = new_textbox_ndecimals()
 			tbx_rot_point_z = new_textbox_ndecimals()
 		}
-		
+
+		// Structure and scenery
+		structure = tab_add_category("timeline_editor/structure", icons.SCENERY_SMALL, tab_timeline_editor_structure, true)
+
 		// Block
-		block = tab_add_category("timelineeditorblock", icons.BLOCK, tab_timeline_editor_block, true)
+		block = tab_add_category("timeline_editor/block", icons.BLOCK_SMALL, tab_timeline_editor_block, true)
 		with (block)
 		{
 			tbx_repeat_x = new_textbox_integer()
 			tbx_repeat_y = new_textbox_integer()
 			tbx_repeat_z = new_textbox_integer()
 		}
+
+		// Camera
+		camera = tab_add_category("timeline_editor/camera", icons.CAMERA_SMALL, tab_timeline_editor_camera, true)
 		
 		// Audio
-		audio = tab_add_category("timelineeditoraudio", icons.NOTE_SMALL, tab_timeline_editor_audio, true)
+		audio = tab_add_category("timeline_editor/audio", icons.NOTE_SMALL, tab_timeline_editor_audio, true)
 		
 		// Path
-		path = tab_add_category("timelineeditorpath", icons.PATH_SMALL, tab_timeline_editor_path, true)
+		path = tab_add_category("timeline_editor/path", icons.PATH_SMALL, tab_timeline_editor_path, true)
 		with (path)
 		{
 			tbx_detail = new_textbox_decimals()
@@ -514,10 +682,10 @@ function app_startup_interface_tabs()
 		}
 		
 		// Hierarchy
-		hierarchy = tab_add_category("timelineeditorhierarchy", icons.HIERARCHY_SMALL, tab_timeline_editor_hierarchy, true)
+		hierarchy = tab_add_category("timeline_editor/hierarchy", icons.HIERARCHY_SMALL, tab_timeline_editor_hierarchy, true)
 		
 		// Graphics
-		appearance = tab_add_category("timelineeditorappearance", [icons.SPHERE_SHADING_SMALL, icons.SPHERE_SHADING_SMALL__DARK], tab_timeline_editor_appearance, false)
+		appearance = tab_add_category("timeline_editor/appearance", [ icons.SPHERE_SHADING_SMALL, icons.SPHERE_SHADING_SMALL_DARK ], tab_timeline_editor_appearance, true)
 		with (appearance)
 		{
 			tbx_glint_scale = new_textbox_integer()
@@ -534,134 +702,43 @@ function app_startup_interface_tabs()
 	frame_editor = new_tab(setting_frame_editor_location, false)
 	with (frame_editor)
 	{
-		// Transform
-		transform = tab_add_category("frameeditortransform", icons.TRANSFORM_SMALL, tab_frame_editor_transform, false)
-		with (transform)
+		// Item
+		item = tab_add_category("frame_editor/item", icons.ITEM_SMALL, tab_frame_editor_item, false)
+		with (item)
 		{
-			// Position
-			tbx_pos_x = new_textbox_ndecimals()
-			tbx_pos_y = new_textbox_ndecimals()
-			tbx_pos_z = new_textbox_ndecimals()
-			
-			// Rotation
-			tbx_rot_x = new_textbox_ndecimals()
-			tbx_rot_x.suffix = "°"
-			tbx_rot_y = new_textbox_ndecimals()
-			tbx_rot_y.suffix = "°"
-			tbx_rot_z = new_textbox_ndecimals()
-			tbx_rot_z.suffix = "°"
-			
-			// Scale
-			scale_all = false
-			tbx_sca_x = new_textbox_decimals()
-			tbx_sca_y = new_textbox_decimals()
-			tbx_sca_z = new_textbox_decimals()
-			
-			// Bend
-			bend_sliders = false
-			tbx_bend[0] = new_textbox_ndecimals()
-			tbx_bend[0].suffix = "°"
-			tbx_bend[1] = new_textbox_ndecimals()
-			tbx_bend[1].suffix = "°"
-			tbx_bend[2] = new_textbox_ndecimals()
-			tbx_bend[2].suffix = "°"
-			
-			tbx_path_point_angle = new_textbox_ndecimals()
-			tbx_path_point_angle.suffix = "°"
-			tbx_path_point_scale = new_textbox_decimals()
-		}
-		
-		// Constraints
-		constraints = tab_add_category("frameeditorconstraints", icons.JOINT_SMALL, tab_frame_editor_constraints, false)
-		with (constraints)
-		{
-			// Path
-			tbx_path_offset = new_textbox_ndecimals()
-			
-			// IK
-			tbx_ik_blend = new_textbox_integer()
-			tbx_ik_blend.suffix = "%"
-			tbx_ik_angle_offset = new_textbox_ndecimals()
-			tbx_ik_angle_offset.suffix = "°"
-		}
-		
-		// Material
-		material = tab_add_category("frameeditormaterial", [icons.SPHERE_MATERIAL_SMALL, icons.SPHERE_MATERIAL_SMALL__DARK], tab_frame_editor_material, false)
-		with (material)
-		{
-			tbx_alpha = new_textbox_integer()
-			tbx_alpha.suffix = "%"
-			tbx_mix_percent = new_textbox_integer()
-			tbx_mix_percent.suffix = "%"
-			tbx_emissive = new_textbox_integer()
-			tbx_emissive.suffix = "%"
-			tbx_metallic = new_textbox_integer()
-			tbx_metallic.suffix = "%"
-			tbx_roughness = new_textbox_integer()
-			tbx_roughness.suffix = "%"
-			tbx_subsurface = new_textbox_decimals()
-			tbx_subsurface_radius[X] = new_textbox_integer()
-			tbx_subsurface_radius[X].suffix = "%"
-			tbx_subsurface_radius[Y] = new_textbox_integer()
-			tbx_subsurface_radius[Y].suffix = "%"
-			tbx_subsurface_radius[Z] = new_textbox_integer()
-			tbx_subsurface_radius[Z].suffix = "%"
-			tbx_wind_influence = new_textbox_integer()
-			tbx_wind_influence.suffix = "%"
-		}
-		
-		// Particles
-		particles = tab_add_category("frameeditorparticles", icons.PARTICLES_SMALL, tab_frame_editor_particles, false)
-		with (particles)
-		{
-			tbx_seed = new_textbox_ninteger()
-			tbx_force = new_textbox_ndecimals()
-			tbx_force_directional = new_textbox_ndecimals()
-			tbx_force_vortex = new_textbox_ndecimals()
-		}
-		
-		// Light
-		light = tab_add_category("frameeditorlight", icons.LIGHT_POINT_SMALL, tab_frame_editor_light, false)
-		with (light)
-		{
-			has_spotlight = false
-			tbx_size = new_textbox_decimals()
-			tbx_range = new_textbox_decimals()
-			tbx_strength = new_textbox_integer()
-			tbx_strength.suffix = "%"
-			tbx_specular_strength = new_textbox_integer()
-			tbx_specular_strength.suffix = "%"
-			tbx_fade_size = new_textbox_integer()
-			tbx_fade_size.suffix = "%"
-			tbx_spot_radius = new_textbox_decimals()
-			tbx_spot_sharpness = new_textbox_integer()
-			tbx_spot_sharpness.suffix = "%"
+			item_picker = new_obj(obj_picker)
+			item_slot = new_textbox_integer()
 		}
 		
 		// Camera
-		camera = tab_add_category("frameeditorcamera", icons.CAMERA_SMALL, tab_frame_editor_camera, false)
+		camera = tab_add_category("frame_editor/camera", icons.CAMERA_SMALL, tab_frame_editor_camera, false)
 		with (camera)
 		{
 			video_template = null
 			tbx_video_size_custom_width = new_textbox_integer()
 			tbx_video_size_custom_height = new_textbox_integer()
+			
 			tbx_fov = new_textbox_decimals()
 			tbx_fov.suffix = "°"
-			
-			tbx_blade_amount = new_textbox_integer()
-			tbx_blade_angle = new_textbox_ndecimals()
-			tbx_blade_angle.suffix = "°"
-			
-			tbx_exposure = new_textbox_decimals()
-			tbx_gamma = new_textbox_decimals()
 			
 			tbx_rotate_distance = new_textbox_decimals()
 			tbx_rotate_angle_xy = new_textbox_ndecimals()
 			tbx_rotate_angle_xy.suffix = "°"
 			tbx_rotate_angle_z = new_textbox_ndecimals()
 			tbx_rotate_angle_z.suffix = "°"
-			look_at_rotate = true
 			
+			look_at_rotate = true
+		}
+		
+		// Camera effects
+		camera_effects = tab_add_category("frame_editor/camera_effect", icons.WAND_SMALL, tab_frame_editor_camera_effects, false)
+		with (camera_effects)
+		{
+			tbx_mix_percent = new_textbox_integer()
+			tbx_mix_percent.suffix = "%"
+			
+			tbx_shake_amount = new_textbox_decimals()
+			tbx_shake_amount.suffix = "%"
 			tbx_shake_strength_x = new_textbox_decimals()
 			tbx_shake_strength_x.suffix = "%"
 			tbx_shake_strength_y = new_textbox_decimals()
@@ -675,8 +752,8 @@ function app_startup_interface_tabs()
 			tbx_shake_speed_z = new_textbox_decimals()
 			tbx_shake_speed_z.suffix = "%"
 			
-			tbx_dof_depth = new_textbox_decimals()
-			tbx_dof_range = new_textbox_decimals()
+			tbx_dof_depth = new_textbox_integer()
+			tbx_dof_range = new_textbox_integer()
 			tbx_dof_fade_size = new_textbox_decimals()
 			tbx_dof_blur_size = new_textbox_decimals()
 			tbx_dof_blur_size.suffix = "%"
@@ -684,9 +761,9 @@ function app_startup_interface_tabs()
 			tbx_dof_blur_ratio.suffix = "%"
 			tbx_dof_bias = new_textbox_integer()
 			tbx_dof_bias.suffix = "%"
-			tbx_dof_threshold = new_textbox_integer()
+			tbx_dof_threshold = new_textbox_decimals()
 			tbx_dof_threshold.suffix = "%"
-			tbx_dof_gain = new_textbox_integer()
+			tbx_dof_gain = new_textbox_decimals()
 			tbx_dof_gain.suffix = "%"
 			tbx_dof_fringe_angle_red = new_textbox_ndecimals()
 			tbx_dof_fringe_angle_red.suffix = "°"
@@ -701,12 +778,14 @@ function app_startup_interface_tabs()
 			tbx_dof_fringe_blue = new_textbox_integer()
 			tbx_dof_fringe_blue.suffix = "%"
 		
-			tbx_bloom_threshold = new_textbox_integer()
-			tbx_bloom_threshold.suffix = "%"
-			tbx_bloom_intensity = new_textbox_integer()
-			tbx_bloom_intensity.suffix = "%"
+			tbx_bloom_amount = new_textbox_integer()
+			tbx_bloom_amount.suffix = "%"
 			tbx_bloom_radius = new_textbox_integer()
 			tbx_bloom_radius.suffix = "%"
+			tbx_bloom_intensity = new_textbox_integer()
+			tbx_bloom_intensity.suffix = "%"
+			tbx_bloom_threshold = new_textbox_ndecimals()
+			tbx_bloom_transition = new_textbox_ndecimals()
 			tbx_bloom_ratio = new_textbox_integer()
 			tbx_bloom_ratio.suffix = "%"
 			
@@ -716,15 +795,6 @@ function app_startup_interface_tabs()
 			tbx_lens_dirt_intensity.suffix = "%"
 			tbx_lens_dirt_power = new_textbox_integer()
 			tbx_lens_dirt_power.suffix = "%"
-			
-			tbx_contrast = new_textbox_integer()
-			tbx_contrast.suffix = "%"
-			tbx_brightness = new_textbox_ninteger()
-			tbx_brightness.suffix = "%"
-			tbx_saturation = new_textbox_integer()
-			tbx_saturation.suffix = "%"
-			tbx_vibrance = new_textbox_integer()
-			tbx_vibrance.suffix = "%"
 			
 			tbx_grain_strength = new_textbox_ninteger()
 			tbx_grain_strength.suffix = "%"
@@ -752,10 +822,26 @@ function app_startup_interface_tabs()
 			tbx_distort_zoom_amount.suffix = "%"
 			tbx_distort_amount = new_textbox_ninteger()
 			tbx_distort_amount.suffix = "%"
+			
+			tbx_blade_amount = new_textbox_integer()
+			tbx_blade_angle = new_textbox_ndecimals()
+			tbx_blade_angle.suffix = "°"
+			tbx_blade_stretch = new_textbox_integer()
+			tbx_blade_stretch.suffix = "%"
+			tbx_exposure = new_textbox_decimals()
+			tbx_gamma = new_textbox_decimals()
+			tbx_contrast = new_textbox_integer()
+			tbx_contrast.suffix = "%"
+			tbx_brightness = new_textbox_ninteger()
+			tbx_brightness.suffix = "%"
+			tbx_saturation = new_textbox_integer()
+			tbx_saturation.suffix = "%"
+			tbx_vibrance = new_textbox_integer()
+			tbx_vibrance.suffix = "%"
 		}
 		
 		// Sound
-		sound = tab_add_category("frameeditorsound", icons.VOLUME_SMALL, tab_frame_editor_sound, true)
+		sound = tab_add_category("frame_editor/sound", icons.VOLUME_SMALL, tab_frame_editor_sound, true)
 		with (sound)
 		{
 			tbx_volume = new_textbox_integer()
@@ -766,21 +852,132 @@ function app_startup_interface_tabs()
 			tbx_end = new_textbox_ndecimals()
 		}
 		
-		// Text
-		text = tab_add_category("frameeditortext", icons.TEXT_SMALL, tab_frame_editor_text, false)
-		with (text)
-			tbx_text = new_textbox(false, 0, "")
-		
-		// Item
-		item = tab_add_category("frameeditoritem", icons.ITEM_SMALL, tab_frame_editor_item, false)
-		with (item)
+		// Particles
+		particles = tab_add_category("frame_editor/particles", icons.PARTICLES_SMALL, tab_frame_editor_particles, false)
+		with (particles)
 		{
-			item_scroll = new_obj(obj_scrollbar)
-			item_slot = new_textbox_integer()
+			tbx_seed = new_textbox_ninteger()
+			tbx_force = new_textbox_ndecimals()
+			tbx_force_directional = new_textbox_ndecimals()
+			tbx_force_vortex = new_textbox_ndecimals()
+		}
+		
+		// Text
+		text = tab_add_category("frame_editor/text", icons.TEXT_SMALL, tab_frame_editor_text, true)
+		with (text)
+		{
+			tbx_text = new_textbox(false, 0, "")
+			tbx_outline_size = new_textbox_integer()
+		}
+		
+		// Light
+		light = tab_add_category("frame_editor/light", icons.LIGHT_POINT_SMALL, tab_frame_editor_light, false)
+		with (light)
+		{
+			has_spotlight = false
+			tbx_size = new_textbox_decimals()
+			tbx_range = new_textbox_decimals()
+			tbx_strength = new_textbox_integer()
+			tbx_strength.suffix = "%"
+			tbx_specular_strength = new_textbox_integer()
+			tbx_specular_strength.suffix = "%"
+			tbx_fade_size = new_textbox_integer()
+			tbx_fade_size.suffix = "%"
+			tbx_spot_radius = new_textbox_decimals()
+			tbx_spot_sharpness = new_textbox_integer()
+			tbx_spot_sharpness.suffix = "%"
+		}
+
+		// Environment
+		environment = tab_add_category("frame_editor/environment", icons.WORLD_SMALL, tab_frame_editor_environment, true)
+
+		// Transform
+		transform = tab_add_category("frame_editor/transform", icons.TRANSFORM_SMALL, tab_frame_editor_transform, false)
+		with (transform)
+		{
+			// Position
+			tbx_pos_x = new_textbox_ndecimals()
+			tbx_pos_y = new_textbox_ndecimals()
+			tbx_pos_z = new_textbox_ndecimals()
+			
+			// Rotation
+			tbx_rot_x = new_textbox_ndecimals()
+			tbx_rot_x.suffix = "°"
+			tbx_rot_y = new_textbox_ndecimals()
+			tbx_rot_y.suffix = "°"
+			tbx_rot_z = new_textbox_ndecimals()
+			tbx_rot_z.suffix = "°"
+			
+			// Scale
+			scale_all = true
+			tbx_sca_x = new_textbox_decimals()
+			tbx_sca_y = new_textbox_decimals()
+			tbx_sca_z = new_textbox_decimals()
+			
+			// Bend
+			bend_sliders = false
+			tbx_bend[0] = new_textbox_ndecimals()
+			tbx_bend[0].suffix = "°"
+			tbx_bend[1] = new_textbox_ndecimals()
+			tbx_bend[1].suffix = "°"
+			tbx_bend[2] = new_textbox_ndecimals()
+			tbx_bend[2].suffix = "°"
+			
+			tbx_path_point_angle = new_textbox_ndecimals()
+			tbx_path_point_angle.suffix = "°"
+			tbx_path_point_scale = new_textbox_decimals()
+		}
+		
+		// Constraints
+		constraints = tab_add_category("frame_editor/constraints", icons.JOINT_SMALL, tab_frame_editor_constraints, false)
+		with (constraints)
+		{
+			// Path
+			tbx_path_offset = new_textbox_ndecimals()
+			
+			// IK
+			tbx_ik_blend = new_textbox_integer()
+			tbx_ik_blend.suffix = "%"
+			tbx_ik_angle_offset = new_textbox_ndecimals()
+			tbx_ik_angle_offset.suffix = "°"
+		}
+		
+		// Material
+		material = tab_add_category("frame_editor/material", [ icons.SPHERE_MATERIAL_SMALL, icons.SPHERE_MATERIAL_SMALL_DARK ], tab_frame_editor_material, false)
+		with (material)
+		{
+			tbx_alpha = new_textbox_integer()
+			tbx_alpha.suffix = "%"
+			
+			tbx_mix_percent = new_textbox_integer()
+			tbx_mix_percent.suffix = "%"
+			
+			tbx_emissive = new_textbox_integer()
+			tbx_emissive.suffix = "%"
+			
+			tbx_metallic = new_textbox_integer()
+			tbx_metallic.suffix = "%"
+			
+			tbx_roughness = new_textbox_integer()
+			tbx_roughness.suffix = "%"
+			
+			tbx_normal_strength = new_textbox_ninteger()
+			tbx_normal_strength.suffix = "%"
+			
+			tbx_subsurface = new_textbox_decimals()
+			tbx_subsurface_radius[X] = new_textbox_integer()
+			tbx_subsurface_radius[X].suffix = "%"
+			tbx_subsurface_radius[Y] = new_textbox_integer()
+			tbx_subsurface_radius[Y].suffix = "%"
+			tbx_subsurface_radius[Z] = new_textbox_integer()
+			tbx_subsurface_radius[Z].suffix = "%"
+			
+			tbx_wind_influence = new_textbox_integer()
+			tbx_wind_influence.suffix = "%"
 		}
 		
 		// Keyframe
-		keyframe = tab_add_category("frameeditorkeyframe", icons.KEYFRAME_SMALL, tab_frame_editor_keyframe, false)
+		keyframe = tab_add_category("frame_editor/keyframe", icons.KEYFRAME_SMALL, tab_frame_editor_keyframe, false)
 		with (keyframe)
 		{
 			tbx_ease_in_x = new_textbox_integer()
@@ -804,7 +1001,7 @@ function app_startup_interface_tabs()
 	with (settings)
 	{
 		// Program
-		program = tab_add_category("settingsprogram", icons.SETTINGS_SMALL, tab_settings_program, false)
+		program = tab_add_category("settings/program", icons.SETTINGS_SMALL, tab_settings_program, false)
 		with (program)
 		{
 			tbx_backup_time = new_textbox_integer()
@@ -819,13 +1016,19 @@ function app_startup_interface_tabs()
 		}
 		
 		// Interface
-		interface = tab_add_category("settingsinterface", icons.BRUSH_SMALL, tab_settings_interface, false)
+		interface = tab_add_category("settings/interface", icons.BRUSH_SMALL, tab_settings_interface, false)
+		with (interface)
+		{
+			tbx_work_camera_fov = new_textbox_decimals()
+			tbx_work_camera_fov.suffix = "°"
+		}
 		
 		// Controls
-		controls = tab_add_category("settingscontrols", icons.KEYBOARD_SMALL, tab_settings_controls, false)
+		controls = tab_add_category("settings/controls", icons.KEYBOARD_SMALL, tab_settings_controls, false)
 		with (controls)
 		{
 			tbx_move_speed = new_textbox_decimals()
+			tbx_first_person_move_speed = new_textbox_decimals()
 			tbx_look_sensitivity = new_textbox_decimals()
 			tbx_fast_modifier = new_textbox_decimals()
 			tbx_slow_modifier = new_textbox_decimals()

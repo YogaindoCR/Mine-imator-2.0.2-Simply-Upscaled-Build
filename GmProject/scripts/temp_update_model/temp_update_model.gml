@@ -1,8 +1,6 @@
-/// temp_update_model([copy])
-/// @arg [copy]
 /// @desc Gets the correct file and textures from the name and state or resource.
 
-function temp_update_model(copy = false)
+function temp_update_model(copy = false, updatepattern = true)
 {
 	model_file = null
 	
@@ -76,7 +74,11 @@ function temp_update_model(copy = false)
 			curpatterntype = pattern_type
 			
 			if (texture_name_map != null)
+			{
 				ds_map_merge(temptexnamemap, texture_name_map)
+				ds_map_merge(temptexmatnamemap, texture_name_map)
+				ds_map_merge(temptexnormnamemap, texture_name_map)
+			}
 			
 			if (states_map != null)
 			{
@@ -157,7 +159,7 @@ function temp_update_model(copy = false)
 	if (model_file != null && is_undefined(model_texture_normal_name_map[?""]))
 		model_texture_normal_name_map[?""] = model_file.texture_normal_name
 	
-	if (pattern_type != "")
+	if (pattern_type != "" && updatepattern)
 		array_add(pattern_update, id)
 	
 	if (!copy)

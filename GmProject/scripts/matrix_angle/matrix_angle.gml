@@ -1,4 +1,3 @@
-/// matrix_angle(matrix)
 /// @arg matrix
 
 function matrix_angle(mat)
@@ -19,5 +18,5 @@ function matrix_angle(mat)
         rz = 0
     }
     
-    return [rx, ry, rz]
+    return [ rx, ry, rz ]
 }

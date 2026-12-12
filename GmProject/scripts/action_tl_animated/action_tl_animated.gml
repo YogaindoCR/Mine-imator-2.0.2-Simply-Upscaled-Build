@@ -1,7 +1,4 @@
-/// action_tl_animated(enable)
-/// @arg enable
-
-function action_tl_animated(enable)
+function action_tl_animated(enabled)
 {
 	var hobj, blocked, blockedpart, count, targets;
 	blocked = false
@@ -11,13 +8,14 @@ function action_tl_animated(enable)
 	if (history_undo || history_redo)
 	{
 		hobj = history_data
+		
 		for (var t = 0; t < hobj.tl_amount; t++)
 		{
 			with (save_id_find(hobj.tl_save_id[t]))
 			{
 				if (hobj.kf_pos[t] != null)
 				{
-					if (app.history_undo != hobj.kf_added[t])
+					if (history_undo != hobj.kf_added[t])
 					{
 						var kf = tl_keyframe_add(hobj.kf_pos[t]);
 						
@@ -36,7 +34,7 @@ function action_tl_animated(enable)
 					}
 				}
 
-				if (app.history_undo)
+				if (history_undo)
 				{
 					animated = hobj.old_animated[t]
 					hide = hobj.old_hide[t]
@@ -59,6 +57,7 @@ function action_tl_animated(enable)
 					}
 				}
 				
+				keyframe_value_cache_valid = false
 				tl_update_values()
 				update_matrix = true
 			}
@@ -67,7 +66,7 @@ function action_tl_animated(enable)
 	else
 	{
 		// Apply setting to all model parts
-		targets = array()
+		targets = []
 		with (obj_timeline)
 		{
 			if (!selected && type != e_tl_type.MODEL_PART)
@@ -77,10 +76,10 @@ function action_tl_animated(enable)
 			while (part != null && !part.selected)
 				part = part.part_of
 			
-			if (part = null || animated = enable || type = e_tl_type.AUDIO_TRACK || type = e_tl_type.BACKGROUND)
+			if (part = null || animated = enabled || type = e_tl_type.AUDIO_TRACK)
 				continue
 			
-			if (!enable && ds_list_size(keyframe_list) > 1)
+			if (!enabled && ds_list_size(keyframe_list) > 1)
 			{
 				if (!selected)
 					blockedpart = true
@@ -96,6 +95,7 @@ function action_tl_animated(enable)
 		{
 			hobj = history_set(action_tl_animated)
 			hobj.tl_amount = 0
+			
 			for (var i = 0; i < count; i++)
 			{
 				with (targets[i])
@@ -104,7 +104,7 @@ function action_tl_animated(enable)
 					t = hobj.tl_amount
 					hobj.tl_save_id[t] = save_id
 					hobj.old_animated[t] = animated
-					hobj.new_animated[t] = enable
+					hobj.new_animated[t] = enabled
 					hobj.old_hide[t] = hide
 					hobj.kf_pos[t] = null
 					hobj.kf_added[t] = false
@@ -118,7 +118,7 @@ function action_tl_animated(enable)
 							valuechanged = true
 					}
 
-					if (!enable && ds_list_size(keyframe_list) = 1)
+					if (!enabled && ds_list_size(keyframe_list) = 1)
 					{
 						var kf = keyframe_list[|0];
 						hobj.kf_pos[t] = kf.position
@@ -135,10 +135,11 @@ function action_tl_animated(enable)
 						
 						keyframe_select = null
 						keyframe_select_amount = 0
+						
 						with (kf)
 							instance_destroy()
 					}
-					else if (enable && valuechanged && ds_list_size(keyframe_list) = 0)
+					else if (enabled && valuechanged && ds_list_size(keyframe_list) = 0)
 					{
 						var kf = tl_keyframe_add(app.timeline_marker);
 						hobj.kf_pos[t] = kf.position
@@ -149,11 +150,13 @@ function action_tl_animated(enable)
 							hobj.kf_value[t, v] = tl_value_get_save_id(v, kf.value[v])
 					}
 					
-					if (!enable)
+					if (!enabled)
 						value[e_value.VISIBLE] = true
 
 					hobj.new_hide[t] = hide
-					animated = enable
+					animated = enabled
+					
+					keyframe_value_cache_valid = false
 					tl_update_values()
 					
 					for (var v = 0; v < e_value.amount; v++)
@@ -161,6 +164,7 @@ function action_tl_animated(enable)
 						hobj.new_default[t, v] = tl_value_get_save_id(v, value_default[v])
 						hobj.tl_animated_new_value[t, v] = tl_value_get_save_id(v, value[v])
 					}
+					
 					update_matrix = true
 					hobj.tl_amount++
 				}
@@ -169,17 +173,18 @@ function action_tl_animated(enable)
 		
 		// Show notification about forbidden changes
 		if (blocked)
-			toast_new(e_toast.WARNING, text_get(tl_edit_amount > 1 ? "alertanimatedmultiple" : "alertanimated"))
+			toast_new(e_toast.WARNING, text_get(tl_edit_amount > 1 ? "alert/animated_multiple" : "alert/animated"))
 		
 		else if (blockedpart)
-			toast_new(e_toast.INFO, text_get("alertanimatedpart"))
+			toast_new(e_toast.INFO, text_get("alert/animated_part"))
 	}
 
 	if (count > 0 || history_undo || history_redo)
 	{
 		tl_update_length()
 		tl_update_matrix()
-		if (setting_timeline_hide_structure_blocks || setting_timeline_hide_nonanimated)
+		
+		if (setting_timeline_hide_nonanimated)
 			tl_update_list()
 
 		app_update_tl_edit()

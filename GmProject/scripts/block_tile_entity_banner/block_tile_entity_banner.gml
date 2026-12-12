@@ -1,6 +1,3 @@
-/// block_tile_entity_banner(map)
-/// @arg map
-
 function block_tile_entity_banner(map)
 {
 	var patterns, base, legacy;
@@ -9,12 +6,13 @@ function block_tile_entity_banner(map)
 	if (ds_list_valid(map[?"patterns"])) // 1.20.5+ format
 	{
 		patterns = map[?"patterns"]
-		patternlist = array()
-		patterncolorlist = array()
+		patternlist = []
+		patterncolorlist = []
 		
 		// Base color
-		var color = c_white;
-		var col = block_get_state_id_value(block_current, block_state_id_current, "color");
+		var color, col;
+		color = c_white
+		col = block_get_state_id_value(block_current, block_state_id_current, "color")
 		if (!is_undefined(col))
 			color = minecraft_get_color("dye:" + col)
 		
@@ -41,9 +39,9 @@ function block_tile_entity_banner(map)
 			}
 		}
 		
-		mc_builder.block_banner_color_map[?build_pos] = color
-		mc_builder.block_banner_patterns_map[?build_pos] = patternlist
-		mc_builder.block_banner_pattern_colors_map[?build_pos] = patterncolorlist
+		mc_builder.block_banner_color_map[?build_pos_index] = color
+		mc_builder.block_banner_patterns_map[?build_pos_index] = patternlist
+		mc_builder.block_banner_pattern_colors_map[?build_pos_index] = patterncolorlist
 	}
 	else // Pre-1.20.5 format
 	{
@@ -61,8 +59,8 @@ function block_tile_entity_banner(map)
 			legacy = false
 		}
 	
-		patternlist = array()
-		patterncolorlist = array()
+		patternlist = []
+		patterncolorlist = []
 	
 		if (ds_list_valid(patterns))
 		{
@@ -88,8 +86,9 @@ function block_tile_entity_banner(map)
 		}
 	
 		// Override banner color if legacy
-		var colorindex = 0;
-		var color = c_white;
+		var colorindex, color;
+		colorindex = 0
+		color = c_white
 	
 		if (legacy)
 		{
@@ -103,8 +102,8 @@ function block_tile_entity_banner(map)
 				color = minecraft_swatch_dyes.map[?col]
 		}
 		
-		mc_builder.block_banner_color_map[?build_pos] = color
-		mc_builder.block_banner_patterns_map[?build_pos] = patternlist
-		mc_builder.block_banner_pattern_colors_map[?build_pos] = patterncolorlist
+		mc_builder.block_banner_color_map[?build_pos_index] = color
+		mc_builder.block_banner_patterns_map[?build_pos_index] = patternlist
+		mc_builder.block_banner_pattern_colors_map[?build_pos_index] = patterncolorlist
 	}
 }

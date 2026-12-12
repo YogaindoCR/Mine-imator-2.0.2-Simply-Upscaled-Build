@@ -1,17 +1,26 @@
-/// sortlist_update(sortlist)
-/// @arg sortlist
 /// @desc Updates the sortlist when sorting or filtering.
+/// @arg sortlist
 
 function sortlist_update(slist)
 {
 	ds_list_clear(slist.display_list)
+
+	var source = slist.list;
+	if (slist.object_index = obj_picker && slist.build)
+	{
+		slist.build_list_active = slist.search ? "all" : slist.build_list
+		if (slist.build_list_active != "all")
+			source = slist.build_lists[?slist.build_list_active]
+	}
 	
 	if (slist.column_sort != null)
 	{
 		var sortedlist, valuelist, naturaldigits;
 		sortedlist = ds_list_create()
 		valuelist = ds_list_create()
-		ds_list_copy(valuelist, slist.list)
+		
+		ds_list_copy(valuelist, source)
+		
 		naturaldigits = 0
 
 		// Find the longest number
@@ -31,6 +40,7 @@ function sortlist_update(slist)
 			naturalvalue = string_natural_value(string_lower(string(value)), naturaldigits)
 			ds_list_add(sortedlist, naturalvalue)
 		}
+		
 		ds_list_sort(sortedlist, !slist.sort_asc)
 		
 		// Find which values belong to what items
@@ -56,7 +66,7 @@ function sortlist_update(slist)
 		ds_list_destroy(valuelist)
 	}
 	else
-		ds_list_copy(slist.display_list, slist.list)
+		ds_list_copy(slist.display_list, source)
 	
 	// Remove non-matched items from list
 	var check = string_lower(slist.search_tbx.text);
@@ -65,6 +75,7 @@ function sortlist_update(slist)
 		var namelist, variantlist;
 		namelist = []
 		variantlist = []
+		
 		for (var p = 0; p < ds_list_size(slist.display_list); p++)
 		{
 			var value, match;
@@ -78,9 +89,9 @@ function sortlist_update(slist)
 			else if (slist.column_sort = null)
 			{
 				if (match >= 2)
-					array_add(namelist, value, false)
+					array_push(namelist, value)
 				else
-					array_add(variantlist, value, false)
+					array_push(variantlist, value)
 			}
 		}
 		
@@ -102,6 +113,7 @@ function sortlist_update(slist)
 		{
 			var item, typename;
 			item = slist.display_list[|p]
+			
 			typename = null
 			if (item.object_index = obj_template)
 				typename = temp_type_name_list[|item.type]
@@ -115,4 +127,7 @@ function sortlist_update(slist)
 			}
 		}
 	}
+
+	if (slist.object_index = obj_picker && slist.build)
+		app.build_tool.build_selected = asset_picker_get_build_value(app.build_tool.build_selected)
 }

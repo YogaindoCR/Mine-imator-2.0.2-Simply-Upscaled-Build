@@ -5,8 +5,8 @@
   "isDnD":false,
   "name":"res_save",
   "parent":{
-    "name":"Resources",
-    "path":"folders/Scripts/Project/Resources.yy",
+    "name":"Save",
+    "path":"folders/Scripts/Project/Resource/Save.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

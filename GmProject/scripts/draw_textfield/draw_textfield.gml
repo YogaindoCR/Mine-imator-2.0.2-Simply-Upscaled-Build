@@ -1,4 +1,3 @@
-/// draw_textfield(name, x, y, width, height, textbox, script, [placeholder, [labelpos, [error]]])
 /// @arg name
 /// @arg x
 /// @arg y
@@ -6,14 +5,13 @@
 /// @arg height
 /// @arg textbox
 /// @arg script
-/// @arg [placeholder
-/// @arg [labelpos
-/// @arg [error]]]
+/// @arg [placeholder]
+/// @arg [labelpos]
+/// @arg [error]
 
 function draw_textfield(name, xx, yy, w, h, textbox, script, placeholder = "", labelpos = "top", err = false)
 {
-	var capwidth, fieldy, totalheight;
-	
+	var capwidth, fieldy, totalheight, update;
 	capwidth = 0
 	fieldy = yy
 	totalheight = h
@@ -38,12 +36,12 @@ function draw_textfield(name, xx, yy, w, h, textbox, script, placeholder = "", l
 	if (xx + w < content_x || xx > content_x + content_width || yy + totalheight < content_y || yy > content_y + content_height)
 	{
 		if (textbox_jump)
-			ds_list_add(textbox_list, [textbox, content_tab, yy, content_y, content_height])
+			ds_list_add(textbox_list, [ textbox, content_tab, yy, content_y, content_height ])
 		
 		return 0
 	}
 	
-	var update = draw_inputbox(name, xx + capwidth, fieldy, w - capwidth, h, placeholder, textbox, script, false, err)
+	update = draw_inputbox(name, xx + capwidth, fieldy, w - capwidth, h, placeholder, textbox, script, false, err)
 	
 	// Use microanimation from inputbox to determine color
 	draw_set_font(font_label)

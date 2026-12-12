@@ -1,99 +1,58 @@
-/// app_update_keyboard()
 /// @desc Handle keyboard shortcuts.
 
 function app_update_keyboard()
 {
-	if (dev_mode)
+	if (debug_mode)
 	{
 		if (keyboard_check_pressed(vk_f7))
 			minecraft_assets_reload()
 	
-		if (keyboard_check_pressed(vk_f9))
-			open_url(file_directory)
+		if (keyboard_check_pressed(vk_f8))
+			open_url(file_directory_get())
 	
-		if (keyboard_check_pressed(vk_f10))
+		if (keyboard_check_pressed(vk_f9))
 			open_url(working_directory)
 	}
 	
-	if (keyboard_check_pressed(vk_f11))
-		open_url(log_file)
+	if (keyboard_check_pressed(vk_f10))
+		open_url(log_file_get())
 	
-	if (keyboard_check_pressed(vk_f12))
+	if (keyboard_check_pressed(vk_f11))
 	{
 		if (keyboard_check(vk_shift))
 			debug_info_corner = (debug_info_corner + 1) mod 4
 		else
-			debug_info = (debug_info + 1) mod 3
+			debug_info = (debug_info + 1) mod 4
 	}
 
-	// First-person build shortcuts
-	if (place_build && build_first_person)
-	{
-		if (keyboard_check_pressed(ord("E")) && !cam_work_moving)
-		{
-			action_build_search()
-			return 0
-		}
-		
-		if (keybinds[e_keybind.BUILD_TOOL].pressed)
-		{
-			action_toolbar_build_mode()
-			return 0
-		}
-		
-		if (keybinds[e_keybind.UNDO].pressed)
-			action_toolbar_undo()
-		
-		if (keybinds[e_keybind.REDO].pressed)
-			action_toolbar_redo()
-		
-		if (keyboard_check_pressed(vk_escape) || keyboard_check_pressed(ord("F")))
-		{
-			action_build_first_person(false)
-			return 0
-		}
-		
+	// Block editor shortcuts while keeping popup textboxes and draggers active
+	var blocked = (popup_current != null && popup_current.block);
+
+	// Build shortcuts
+	if (!blocked && app_update_keyboard_build())
 		return 0
-	}
 
-	// Build mode shortcuts
-	if (place_build && !textbox_isediting && window_busy = "")
+	// Place shortcuts
+	if (!blocked && place_selection && window_state = "" && !textbox_isediting)
 	{
-		if (keyboard_check(vk_control) && mouse_wheel <> 0)
-			action_build_scroll()
-		
-		if (keyboard_check_pressed(ord("F")))
+		if (keyboard_check_pressed(vk_escape))
 		{
-			action_build_first_person(true)
+			app_place_cancel()
 			return 0
 		}
 
-		if (keyboard_check_pressed(vk_escape) || keybinds[e_keybind.BUILD_TOOL].pressed)
+		if (keybinds[e_keybind.TOOL_PLACE].pressed)
 		{
-			action_toolbar_build_mode()
+			app_place_stop(true)
 			return 0
-		}
-		
-		if (!keyboard_check(vk_control) && !keyboard_check(vk_alt))
-		{
-			if (keyboard_check_pressed(ord("S")))
-			{
-				action_build_structure(null, true)
-				return 0
-			}
-		
-			if (keyboard_check_pressed(ord("E")))
-			{
-				action_build_search()
-				return 0
-			}
 		}
 	}
 
 	// Workbench shortcuts
-	bench_update_keyboard()
+	if (!blocked)
+		app_update_keyboard_bench()
 	
-	if (window_state = "" && (window_busy = "" || settings_menu_name = "colorpicker") && !textbox_isediting)
+	if (!blocked && window_state = "" && (window_busy = "" || settings_menu_name = "colorpicker") && !textbox_isediting)
 	{
 		if (keybinds[e_keybind.PROJECT_NEW].pressed)
 			action_toolbar_new()
@@ -118,6 +77,13 @@ function app_update_keyboard()
 
 		if (keybinds[e_keybind.BUILD_TOOL].pressed)
 			action_toolbar_build_mode()
+		
+		if (keybinds[e_keybind.BUILD_FIRST_PERSON].pressed)
+		{
+			action_toolbar_build_mode()
+			action_build_first_person(true, true)
+			return 0
+		}
 		
 		if (keybinds[e_keybind.PLAY].pressed)
 			action_tl_play()
@@ -202,96 +168,29 @@ function app_update_keyboard()
 		if (keybinds[e_keybind.PARTICLES_CLEAR].pressed)
 			action_lib_pc_clear()
 		
-		// Only available for separate tool modes
-		if (keybinds[e_keybind.TOOL_SELECT].pressed)
-		{
-			action_tools_disable_all()
-			setting_tool_select = setting_separate_tool_modes
-		}
-		
+		if (setting_separate_tool_modes && keybinds[e_keybind.TOOL_SELECT].pressed)
+			action_view_tool(e_view_tool.SELECT)
+
 		if (keybinds[e_keybind.TOOL_MOVE].pressed)
-		{
-			if (setting_separate_tool_modes)
-			{
-				action_tools_disable_all()
-				setting_tool_move = true
-			}
-			else
-			{
-				setting_tool_move = !setting_tool_move
-				setting_tool_scale = false
-					
-				if (tl_edit)
-					tl_edit.show_tool_position = setting_tool_move
-			}
-		}
-		
+			action_view_tool(e_view_tool.MOVE)
+
 		if (keybinds[e_keybind.TOOL_ROTATE].pressed)
-		{
-			if (setting_separate_tool_modes)
-			{
-				action_tools_disable_all()
-				setting_tool_rotate = true
-			}
-			else
-			{
-				setting_tool_rotate = !setting_tool_rotate
-				setting_tool_scale = false
-			}
-		}
-		
-		if (keybinds[e_keybind.TOOL_SCALE].pressed)
-		{
-			if (setting_separate_tool_modes)
-			{
-				action_tools_disable_all()
-				setting_tool_scale = true
-			}
-			else
-			{
-				setting_tool_scale = !setting_tool_scale
-				
-				if (setting_tool_scale)
-				{
-					setting_tool_move = false
-					setting_tool_rotate = false
-					setting_tool_bend = false
-				}
-			}
-		}
-		
+			action_view_tool(e_view_tool.ROTATE)
+
 		if (keybinds[e_keybind.TOOL_BEND].pressed)
-		{
-			if (setting_separate_tool_modes)
-			{
-				action_tools_disable_all()
-				setting_tool_bend = true
-			}
-			else
-			{
-				setting_tool_bend = !setting_tool_bend
-				setting_tool_scale = false
-			}
-		}
-		
+			action_view_tool(e_view_tool.BEND)
+
+		if (keybinds[e_keybind.TOOL_SCALE].pressed)
+			action_view_tool(e_view_tool.SCALE)
+
 		if (keybinds[e_keybind.TOOL_TRANSFORM].pressed)
-		{
-			if (setting_separate_tool_modes)
-			{
-				action_tools_disable_all()
-				setting_tool_transform = true
-			}
-			else
-			{
-				setting_tool_move = true
-				setting_tool_rotate = true
-				setting_tool_bend = true
-				setting_tool_scale = false
-					
-				if (tl_edit)
-					tl_edit.show_tool_position = setting_tool_move
-			}
-		}
+			action_view_tool(e_view_tool.TRANSFORM)
+
+		if (keybinds[e_keybind.TOOL_PLACE].pressed)
+			action_view_tool(e_view_tool.PLACE)
+
+		if (keybinds[e_keybind.TRANSFORM_SPACE].pressed)
+			action_view_transform_space()
 		
 		if (keybinds[e_keybind.SNAP].pressed)
 			setting_snap = !setting_snap

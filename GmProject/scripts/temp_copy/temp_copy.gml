@@ -1,8 +1,8 @@
-/// temp_copy(to)
-/// @arg to
-/// @desc Copies all the variables into the given object.
+/// @desc Copies all the template variables into the given object.
+/// @arg object
+/// @arg [copypatternskin]
 
-function temp_copy(to)
+function temp_copy(to, copypatternskin = true)
 {
 	to.type = type
 	to.name = name
@@ -26,6 +26,14 @@ function temp_copy(to)
 			to.model_use_blend_color = model_use_blend_color
 			to.model_blend_color = model_blend_color
 			to.model_blend_color_default = model_blend_color_default
+			to.pattern_type = pattern_type
+			to.pattern_base_color = pattern_base_color
+			to.pattern_pattern_list = array_copy_1d(pattern_pattern_list)
+			to.pattern_color_list = array_copy_1d(pattern_color_list)
+			if (copypatternskin && pattern_skin != null)
+				to.pattern_skin = sprite_duplicate(pattern_skin)
+			else
+				to.pattern_skin = null
 			
 			if (type = e_temp_type.EQUIPMENT) 
 			{
@@ -39,17 +47,6 @@ function temp_copy(to)
 				}
 			}
 			
-			if (type = e_temp_type.SPECIAL_BLOCK)
-			{
-				to.pattern_base_color = pattern_base_color
-				to.pattern_pattern_list = array_copy_1d(pattern_pattern_list)
-				to.pattern_color_list = array_copy_1d(pattern_color_list)
-	
-				if (pattern_skin != null)
-					to.pattern_skin = sprite_duplicate(pattern_skin)
-				else
-					to.pattern_skin = null
-			}
 			break
 		}
 		
@@ -78,6 +75,7 @@ function temp_copy(to)
 			to.block_repeat = array_copy_1d(block_repeat)
 			to.block_center = block_center
 			to.block_randomize = block_randomize
+			to.block_transform = block_transform
 			
 			if (type = e_temp_type.SCENERY) 
 				to.scenery = scenery
@@ -95,6 +93,12 @@ function temp_copy(to)
 			to.text_font = text_font
 			to.text_3d = text_3d
 			to.text_face_camera = text_face_camera
+			to.text_aa = text_aa
+			to.text_outline = text_outline
+			to.text_outline_color = text_outline_color
+			to.text_outline_size = text_outline_size
+			to.text_halign = text_halign
+			to.text_valign = text_valign
 			break
 		}
 	}

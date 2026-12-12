@@ -1,4 +1,3 @@
-/// preview_event_create()
 /// @desc Create event of a preview window.
 
 function preview_event_create()
@@ -21,8 +20,10 @@ function preview_event_create()
 	last_select = null
 	texture = null
 	reset_view = false
+	
 	view_width = 0
 	view_height = 0
+	
 	sound_play_index = null
 	sound_play_button = false
 	sound_playing = false
@@ -30,15 +31,22 @@ function preview_event_create()
 	fov = 45
 	xy_lock = false
 	world_pos = point3D(0)
+	
 	preview_reset_view()
+	
 	particle_spawner_init()
 	particle_spawn_active = true
 	
-	text_vbuffer = [null, null]
-	text_texture = [null, null]
+	text_vbuffer = [ null, null ]
+	text_texture = [ null, null ]
 	text_string = ""
 	text_res = null
 	text_3d = false
+	text_3d_prev = false
+	text_halign_prev = "center"
+	text_valign_prev = "center"
+	text_aa_prev = true
+	text_outline_size_prev = 3
 	
 	space_trigger = false
 }

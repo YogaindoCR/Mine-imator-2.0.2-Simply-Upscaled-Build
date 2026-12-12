@@ -1,6 +1,3 @@
-/// project_load_template(map)
-/// @arg map
-
 function project_load_template(map)
 {
 	if (!ds_map_valid(map))
@@ -14,8 +11,9 @@ function project_load_template(map)
 		save_id_map[?load_id] = load_id
 		
 		var typename = value_get_string(map[?"type"]);
-		if (typename = "bodypart")
-			typename = "modelpart"
+		if (ds_map_exists(legacy_type_name_map, typename))
+			typename = legacy_type_name_map[?typename]
+		
 		type = ds_list_find_index(temp_type_name_list, typename)
 		name = value_get_string(map[?"name"], name)
 		
@@ -47,11 +45,26 @@ function project_load_template(map)
 				model_state = value_get_state_vars(modelmap[?"state"])
 				
 				// Update legacy model name 
-				if (legacy_model_names_map[?model_name] != undefined)
-					model_name = legacy_model_names_map[?model_name]
+				if (!is_undefined(legacy_model_names_map[?model_name]))
+				{
+					var legacyname = legacy_model_names_map[?model_name];
+					
+					if (is_string(legacyname))
+						model_name = legacy_model_names_map[?model_name]
+					else if (ds_map_valid(legacyname))
+					{
+						model_name = legacy_model_names_map[?model_name][?"name"]
+						if (is_string(legacyname[?"state"]))
+						{
+							var statesprev = model_state;
+							model_state = string_get_state_vars(legacyname[?"state"])
+							state_vars_add(model_state, statesprev)
+						}
+					}
+				}
 				
 				// Update legacy model states
-				if (legacy_model_states_map[?model_name] != undefined)
+				if (!is_undefined(legacy_model_states_map[?model_name]))
 				{
 					var legacymodelmap, statename;
 					legacymodelmap = legacy_model_states_map[?model_name]
@@ -61,7 +74,7 @@ function project_load_template(map)
 						statename = model_state[i]
 					
 						// Replace state name
-						if (legacymodelmap[?statename] != undefined)
+						if (!is_undefined(legacymodelmap[?statename]))
 							model_state[i] = legacymodelmap[?statename]
 					}
 				}
@@ -83,39 +96,39 @@ function project_load_template(map)
 				var valname = (load_format < e_project.FORMAT_200_PRE_5 ? "banner_base_color" : "pattern_base_color");
 				if (!is_undefined(map[?valname]))
 				{
-					var base_color, pattern_list, color_list;
+					var basecolor, patternlist, colorlist;
 					
 					if (load_format < e_project.FORMAT_200_PRE_5)
 					{
-						base_color = value_get_string(map[?"banner_base_color"], "white")
-						pattern_list = map[?"banner_pattern_list"]
-						color_list = map[?"banner_color_list"]
+						basecolor = value_get_string(map[?"banner_base_color"], "white")
+						patternlist = map[?"banner_pattern_list"]
+						colorlist = map[?"banner_color_list"]
 					}
 					else
 					{
-						base_color = value_get_string(map[?"pattern_base_color"], "white")
-						pattern_list = map[?"pattern_pattern_list"]
-						color_list = map[?"pattern_color_list"]
+						basecolor = value_get_string(map[?"pattern_base_color"], "white")
+						patternlist = map[?"pattern_pattern_list"]
+						colorlist = map[?"pattern_color_list"]
 					}
 					
-					pattern_base_color = minecraft_swatch_dyes.map[?base_color]
+					pattern_base_color = minecraft_swatch_dyes.map[?basecolor]
 					
-					if (ds_list_valid(pattern_list))
+					if (ds_list_valid(patternlist))
 					{
-						for (var p = 0; p < ds_list_size(pattern_list); p++)
-							array_add(pattern_pattern_list, pattern_list[|p])
+						for (var p = 0; p < ds_list_size(patternlist); p++)
+							array_add(pattern_pattern_list, patternlist[|p])
 					}
 					
-					if (ds_list_valid(color_list))
+					if (ds_list_valid(colorlist))
 					{
-						for (var c = 0; c < ds_list_size(color_list); c++)
-							array_add(pattern_color_list, minecraft_swatch_dyes.map[? color_list[|c]])
+						for (var c = 0; c < ds_list_size(colorlist); c++)
+							array_add(pattern_color_list, minecraft_swatch_dyes.map[? colorlist[|c]])
 					}
 				}
 				
 				if (model_name = "armor")
 				{
-					if (map[?"armor"] != undefined)
+					if (!is_undefined(map[?"armor"]))
 					{
 						var armor = map[?"armor"];
 						armor_array[1] = value_get_color(armor[?"helmet_dye"], armor_array[1])
@@ -193,27 +206,13 @@ function project_load_template(map)
 					block_name = value_get_string(blockmap[?"name"], block_name)
 					block_state = value_get_state_vars(blockmap[?"state"])
 					
-					// Update legacy block name
-					if (legacy_block_names_map[?block_name] != undefined)
-						block_name = legacy_block_names_map[?block_name]
-					
-					// Update legacy block states
-					if (legacy_block_states_map[?block_name] != undefined)
-					{
-						var legacyblockmap, statename;
-						legacyblockmap = legacy_block_states_map[?block_name]
-					
-						for (var i = 0; i < array_length(block_state); i += 2)
-						{
-							statename = block_state[i]
-					
-							// Replace state name
-							if (legacyblockmap[?statename] != undefined)
-								block_state[i] = legacyblockmap[?statename]
-						}
-					}
-					
-					project_load_template_update_block()
+					// Map legacy block
+					var blockdata = block_get_name_state(block_name, block_state);
+					block_name = blockdata[0]
+					block_state = blockdata[1]
+
+					if (!is_undefined(mc_assets.block_name_map[?block_name]))
+						load_update_tree = true
 				}
 				
 				block_tex = value_get_save_id(blockmap[?"tex"], block_tex)
@@ -230,6 +229,7 @@ function project_load_template(map)
 				}
 				
 				block_randomize = value_get_real(blockmap[?"randomize"], block_randomize)
+				block_transform = value_get_real(blockmap[?"transform"], block_transform)
 				block_repeat_enable = value_get_real(blockmap[?"repeat_enable"], block_repeat_enable)
 				block_repeat = value_get_point3D(blockmap[?"repeat"], block_repeat)
 				block_center = value_get_real(blockmap[?"center"], load_format < e_project.FORMAT_210)
@@ -319,6 +319,12 @@ function project_load_template(map)
 				text_font = value_get_save_id(textmap[?"font"], text_font)
 				text_3d = value_get_real(textmap[?"3d"], text_3d)
 				text_face_camera = value_get_real(textmap[?"face_camera"], text_face_camera)
+				text_aa = value_get_real(textmap[?"aa"], text_aa)
+				text_outline = value_get_real(textmap[?"outline"], text_outline)
+				text_outline_color = value_get_color(textmap[?"outline_color"], text_outline_color)
+				text_outline_size = value_get_real(textmap[?"outline_size"], text_outline_size)
+				text_halign = value_get_string(textmap[?"halign"], text_halign)
+				text_valign = value_get_string(textmap[?"valign"], text_valign)
 			}
 		}
 		else if (type = e_temp_type.PARTICLE_SPAWNER)

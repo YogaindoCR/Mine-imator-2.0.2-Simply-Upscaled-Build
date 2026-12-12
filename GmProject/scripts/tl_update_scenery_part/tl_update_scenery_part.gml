@@ -1,7 +1,7 @@
-/// tl_update_scenery_part()
-
 function tl_update_scenery_part()
 {
+	block_timeline = (part_of != null && part_of.type = e_tl_type.SCENERY)
+
 	if (part_of = null && !((type = e_tl_type.BLOCK || type = e_tl_type.SPECIAL_BLOCK) && !has_temp))
 		return 0
 	
@@ -13,6 +13,7 @@ function tl_update_scenery_part()
 			model_tex_material = project_pack_res
 			model_tex_normal = project_pack_res
 		}
+		
 		temp_update_model()
 		temp_update_model_timeline_parts()
 	}
@@ -25,10 +26,9 @@ function tl_update_scenery_part()
 			block_tex_normal = project_pack_res
 			block_repeat_enable = false
 			block_repeat = vec3(1)
-		}
-		block_vbuffer = null
-		if (part_of != null || has_temp)
 			block_randomize = true
+		}
+		
 		temp_update_block()
 	}
 	else if (type = e_tl_type.TEXT)

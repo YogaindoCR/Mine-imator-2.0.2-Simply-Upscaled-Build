@@ -1,16 +1,38 @@
-/// tl_duplicate()
 /// @desc Duplicates the given timeline and children. Returns the new one.
 
 function tl_duplicate()
 {
 	copy = new_obj(obj_timeline)
 	tl_copy(copy)
+
+	// Keep scenery texture defaults during manual copy
+	if (block_timeline && !has_temp && part_of.copy = null)
+	{
+		if (type = e_tl_type.BLOCK)
+		{
+			copy.block_tex = temp_get_block_texobj(null)
+			copy.block_tex_material = temp_get_block_tex_material_obj(null)
+			copy.block_tex_normal = temp_get_block_tex_normal_obj(null)
+		}
+		else if (type = e_tl_type.SPECIAL_BLOCK)
+		{
+			copy.model_tex = temp_get_model_texobj(null)
+			copy.model_tex_material = temp_get_model_tex_material_obj(null)
+			copy.model_tex_normal = temp_get_model_tex_normal_obj(null)
+		}
+	}
 	
 	with (copy)
 	{
 		root_copy = null
 		copy = null
-		glint_tex = other.glint_tex
+
+		// Keep ownership within the duplicated hierarchy
+		if (part_of != null)
+			part_of = part_of.copy
+
+		if (part_root != null)
+			part_root = part_root.copy
 		
 		if (!has_temp && temp != null)
 		{
@@ -42,6 +64,7 @@ function tl_duplicate()
 		{
 			var oldkf, newkf;
 			oldkf = other.keyframe_list[|k]
+			
 			newkf = new_obj(obj_keyframe)
 			newkf.position = oldkf.position
 			newkf.timeline = id
@@ -49,6 +72,7 @@ function tl_duplicate()
 			newkf.sound_play_index = null
 			for (var v = 0; v < e_value.amount; v++)
 				newkf.value[v] = oldkf.value[v]
+			
 			ds_list_add(keyframe_list, newkf)
 		}
 		
@@ -57,6 +81,7 @@ function tl_duplicate()
 		{
 			with (other.tree_list[|t])
 				ds_list_add(other.tree_list, tl_duplicate())
+			
 			tree_list[|t].parent = id
 		}
 		
@@ -80,6 +105,9 @@ function tl_duplicate()
 			pattern_color_list = array_copy_1d(other.pattern_color_list)
 			array_add(pattern_update, id)
 		}
+	
+		if (type_is_light(type))
+			tl_light_check_shadows()
 		
 		// Update
 		tl_update()

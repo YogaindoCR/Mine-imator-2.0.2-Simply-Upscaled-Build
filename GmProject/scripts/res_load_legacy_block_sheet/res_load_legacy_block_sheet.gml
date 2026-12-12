@@ -1,4 +1,3 @@
-/// res_load_legacy_block_sheet(filename, format)
 /// @arg filename
 /// @arg format
 
@@ -15,7 +14,7 @@ function res_load_legacy_block_sheet(fn, format)
 	
 	// Find dimensions
 	var oldtex, sheetwid, blocksize;
-	oldtex = texture_create(fn)
+	oldtex = texture_create(fn, true, false)
 	sheetwid = 16
 	if (format >= e_project.FORMAT_100_DEMO_2)
 		sheetwid = 32
@@ -39,7 +38,7 @@ function res_load_legacy_block_sheet(fn, format)
 		if (name = "")
 			continue
 		
-	var newindex = ds_list_find_index(mc_assets.block_texture_list[e_block_sheet.STATIC16], name);
+		var newindex = ds_list_find_index(mc_assets.block_texture_list[e_block_sheet.STATIC16], name);
 		if (newindex < 0)
 		{
 			// Look for legacy name
@@ -79,6 +78,7 @@ function res_load_legacy_block_sheet(fn, format)
 	
 	newtex = texture_surface(newsurf)
 	surface_free(newsurf)
+	texture_free(oldtex)
 	
 	return newtex
 }

@@ -34,8 +34,10 @@ namespace CppProject
 			bool MoveToTexturePage();
 
 			QImage image;
+			bool freeCpuData = false;
 			TexturePageLocation* pageLoc = nullptr;
 			Texture* texture = nullptr;
+			IntType texturePageIndex = -1;
 		};
 
 		QSize size = { 0, 0 };

@@ -1,9 +1,7 @@
-/// minecraft_update_armor()
-
 function minecraft_update_armor()
 {
 	// Update pattern designs for templates
-	if (array_length(armor_update) > 0 && window_busy != "popup" + popup_loading.name)
+	if (array_length(armor_update) > 0 && window_busy != "popup/" + popup_loading.name)
 	{
 		var obj = null;
 		
@@ -18,7 +16,7 @@ function minecraft_update_armor()
 				for (var j = 0; j < 4; j++)
 				{
 					if (sprite_exists(armor_skin_array[j]))
-						sprite_delete(armor_skin_array[j])
+						texture_free(armor_skin_array[j])
 				}
 				
 				var res;
@@ -34,5 +32,6 @@ function minecraft_update_armor()
 		}
 		
 		armor_update = []
+		view_changed()
 	}
 }

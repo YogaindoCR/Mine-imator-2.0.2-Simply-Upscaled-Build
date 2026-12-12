@@ -1,11 +1,10 @@
-/// draw_searchbox(name, x, y, width, textbox, [stretch])
+/// @desc Draws a search box and returns whether its text changed.
 /// @arg name
 /// @arg x
 /// @arg y
 /// @arg width
 /// @arg textbox
 /// @arg [stretch]
-/// @desc Draws a search box and returns whether its text changed
 
 function draw_searchbox(name, xx, yy, wid, textbox, stretch = false)
 {
@@ -22,14 +21,14 @@ function draw_searchbox(name, xx, yy, wid, textbox, stretch = false)
 			searchwid -= 28
 		}
 
-		if (draw_button_icon(name + "clear", clearx, yy, 24, 24, false, icons.CLOSE_SMALL, null, false, "tooltipclearsearch"))
+		if (draw_button_icon(name + "clear", clearx, yy, 24, 24, false, icons.CLOSE_SMALL, null, false, "tooltip/clear_search"))
 		{
 			textbox.text = ""
 			changed = true
 		}
 	}
 
-	if (draw_textfield(name, xx, yy, searchwid, 24, textbox, null, text_get("listsearch"), "none"))
+	if (draw_textfield(name, xx, yy, searchwid, 24, textbox, null, text_get("list/search"), "none"))
 		changed = true
 
 	return changed

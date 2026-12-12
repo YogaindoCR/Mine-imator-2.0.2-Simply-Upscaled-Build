@@ -1,21 +1,26 @@
-/// soundlist_draw(soundlist, x, y, width, height, name)
+/// @arg soundlist
+/// @arg x
+/// @arg y
+/// @arg width
+/// @arg height
+/// @arg [name]
 
 function soundlist_draw(slist, xx, yy, w, h, name = "")
 {
-	var filtershow, searchx, searchw, itemh, listhei, dy;
-	var clipactive, clipx, clipy, clipwid, cliphei;
-	var dw, visibley, visiblehei, mouseon, row, selected;
-
 	if (xx + w < content_x || xx > content_x + content_width || yy + h < content_y || yy > content_y + content_height)
 		return 0
 
+	var filtershow, searchx, searchw, itemh, listhei, dy;
+	var clipactive, clipx, clipy, clipwid, cliphei;
+	var dw, visibley, visiblehei, mouseon, row, selected;
+	
 	filtershow = (slist.source != "project")
 	searchx = xx + (filtershow ? 32 : 0)
 	searchw = w - (filtershow ? 32 : 0)
 	
-	if (filtershow && draw_button_icon("soundfilter" + string(slist), xx, yy, 24, 24, !ds_list_empty(slist.filter_list), icons.FILTER, null, false, "tooltipfilterlist"))
+	if (filtershow && draw_button_icon("sound_filter/" + string(slist), xx, yy, 24, 24, !ds_list_empty(slist.filter_list), icons.FILTER, null, false, "tooltip/filter_list"))
 	{
-		menu_settings_set(xx, yy, "soundfilter" + string(slist), 24)
+		menu_settings_set(xx, yy, "sound_filter/" + string(slist), 24)
 		settings_menu_script = soundlist_filters_draw
 		settings_menu_soundlist = slist
 		settings_menu_h_max = 256
@@ -23,7 +28,7 @@ function soundlist_draw(slist, xx, yy, w, h, name = "")
 		settings_menu_scroll.value_goal = slist.filter_scroll
 	}
 	
-	if (filtershow && settings_menu_name = "soundfilter" + string(slist) && settings_menu_ani_type != "hide")
+	if (filtershow && settings_menu_name = "sound_filter/" + string(slist) && settings_menu_ani_type != "hide")
 		current_microani.active.value = true
 
 	if (name != "")
@@ -34,25 +39,27 @@ function soundlist_draw(slist, xx, yy, w, h, name = "")
 		searchw = 144
 	}
 
-	if (draw_searchbox("soundsearch" + string(slist), searchx, yy, searchw, slist.search_tbx, name = ""))
+	if (draw_searchbox("sound/search" + string(slist), searchx, yy, searchw, slist.search_tbx, name = ""))
 	{
 		var searchactive, scrollvalue;
 		searchactive = slist.search
 		scrollvalue = slist.scroll.value
+		
 		slist.search = slist.search_tbx.text != ""
 		if (slist.search)
 		{
 			slist.scroll.value = 0
 			slist.scroll.value_goal = 0
 		}
+		
 		soundlist_update(slist)
 		if (searchactive && !slist.search)
 			if (sortlist_view(slist, slist.select))
 				slist.scroll.value = clamp(scrollvalue, slist.scroll.value_goal - list_center_max, slist.scroll.value_goal + list_center_max)
 	}
 
-	yy += 32
-	h -= 32
+	yy += list_header_height
+	h -= list_header_height
 	itemh = ui_small_height
 	listhei = h - 4
 	if (listhei <= 0)
@@ -83,7 +90,9 @@ function soundlist_draw(slist, xx, yy, w, h, name = "")
 	cliphei = shader_clip_height
 	
 	clip_begin(xx, yy, w - 12 * slist.scroll.needed, listhei)
+	
 	draw_set_font(font_value)
+	
 	for (var i = floor(slist.scroll.value / itemh); i < ds_list_size(slist.display_list); i++)
 	{
 		if (dy >= yy + listhei)
@@ -94,6 +103,7 @@ function soundlist_draw(slist, xx, yy, w, h, name = "")
 		visiblehei = min(dy + itemh, yy + listhei) - visibley
 		mouseon = visiblehei > 0 && app_mouse_box(xx, visibley, dw, visiblehei) && content_mouseon
 		row = slist.display_list[|i]
+		
 		selected = (slist.select != null && row[2] = slist.select[2])
 		if (selected || mouseon && mouse_left)
 		{
@@ -116,6 +126,7 @@ function soundlist_draw(slist, xx, yy, w, h, name = "")
 				window_focus = string(slist.scroll)
 			}
 		}
+		
 		dy += itemh
 	}
 	

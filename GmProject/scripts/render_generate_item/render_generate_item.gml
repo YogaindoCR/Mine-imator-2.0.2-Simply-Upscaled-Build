@@ -1,13 +1,15 @@
-/// render_generate_item([slot, resource, 3d])
-/// @arg [slot
-/// @arg resource
-/// @arg 3d]
-/// @desc Generates an item vbuffer, if no arguments are supplied, template is used
+/// @desc Generates an item vertex buffer. If no arguments are supplied, the template is used.
+/// @arg [slot]
+/// @arg [is3d]
+/// @arg [diffuse]
+/// @arg [normal]
+/// @arg [material]
 
-function render_generate_item()
+function render_generate_item(slot = null, is3d = null, resdif = null, resnorm = null, resmat = null)
 {
-	var slot, res, is3d;
-	if (argument_count = 0)
+	var res, cached;
+	cached = false
+	if (slot = null)
 	{
 		slot = item_slot
 		res = item_tex
@@ -15,35 +17,34 @@ function render_generate_item()
 	}
 	else
 	{
-		slot = argument[0]
-		res = argument[1]
-		is3d = argument[2]
-		
-		if (item_slot = slot && item_res = res[e_texture_channel.DIFFUSE] && item_material_res = res[e_texture_channel.MATERIAL] && item_normal_res = res[e_texture_channel.NORMAL] && item_3d = is3d && item_custom_slot = value[e_value.CUSTOM_ITEM_SLOT])
+		if (item_slot = slot &&
+			item_res = resdif &&
+			item_material_res = resmat &&
+			item_normal_res = resnorm &&
+			item_3d = is3d &&
+			item_custom_slot = value[e_value.CUSTOM_ITEM_SLOT])
 			return 0
 		
 		item_slot = slot
-		item_res = res[e_texture_channel.DIFFUSE]
-		item_material_res = res[e_texture_channel.MATERIAL]
-		item_normal_res = res[e_texture_channel.NORMAL]
+		item_res = resdif
+		item_material_res = resmat
+		item_normal_res = resnorm
 		item_3d = is3d
 		item_custom_slot = value[e_value.CUSTOM_ITEM_SLOT]
+		res = item_res
 		
-		res = res[e_texture_channel.DIFFUSE]
+		// Timeline buffers are shared through the item buffer cache
+		cached = true
 	}
 
 	res = res_eval(res)
-	// Create vbuffer
-	if (item_vbuffer)
-		vbuffer_destroy(item_vbuffer)
-	item_vbuffer = vbuffer_start()
 	
 	// Calculate texture position and size
 	var texsize, texpos, slotpos, slotsize, slottexsize, slottex, sheet, sheetsize, sheettex;
 	sheet = e_item_sheet.SIZE16
 	if (res.type = e_res_type.PACK)
 	{
-		var decodedslot = minecraft_assets_texture_picker_slot_decode(slot, mc_assets.item_texture_list)
+		var decodedslot = minecraft_assets_texture_picker_slot_decode(slot, mc_assets.item_texture_list);
 		if (decodedslot[0] >= 0)
 		{
 			sheet = decodedslot[0]
@@ -54,6 +55,25 @@ function render_generate_item()
 	item_sheet = sheet
 	sheetsize = (res.type = e_res_type.PACK) ? minecraft_item_sheet_size[sheet] : res.item_sheet_size
 	sheettex = res.item_sheet_texture[sheet]
+	
+	// The mesh only depends on the texture, sheet size, slot and 3D setting (texture IDs are never reused)
+	var cachekey = "";
+	if (cached)
+	{
+		cachekey = string(sheettex != null ? sheettex : res.texture) + "_" + string(sheetsize[X]) + "_" + string(sheetsize[Y]) + "_" + string(slot) + "_" + (is3d ? "1" : "0")
+		
+		if (ds_map_exists(render_item_vbuffer_map, cachekey))
+		{
+			item_vbuffer = render_item_vbuffer_map[?cachekey]
+			return 0
+		}
+	}
+	
+	// Create vertex buffer, cached buffers are owned by the cache
+	if (item_vbuffer && !cached)
+		vbuffer_destroy(item_vbuffer)
+	
+	item_vbuffer = vbuffer_start()
 	
 	if (sheettex != null)
 	{
@@ -148,4 +168,7 @@ function render_generate_item()
 	}
 	
 	vbuffer_done()
+	
+	if (cached)
+		render_item_vbuffer_map[?cachekey] = item_vbuffer
 }

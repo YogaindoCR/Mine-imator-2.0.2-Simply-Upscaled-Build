@@ -1,11 +1,9 @@
-/// project_reset()
-
 function project_reset()
 {
 	log("Resetting project")
 	
-	if (place_build)
-		app_stop_place()
+	if (place_build || place_selection)
+		app_place_stop()
 	
 	project_reset_backup()
 	history_clear()
@@ -15,9 +13,12 @@ function project_reset()
 	res_edit = null
 	tl_edit = null
 	tl_edit_amount = 0
+	render_preset_edit = null
 	
 	render_free()
 	render_samples = -1
+	render_list_default_update = true
+	render_world_changed()
 	
 	lib_preview.update = true
 	res_preview.update = true
@@ -34,12 +35,11 @@ function project_reset()
 	project_video_height = 720
 	project_video_template = find_videotemplate(project_video_width, project_video_height)
 	project_video_keep_aspect_ratio = true
-	project_render_settings = render_default
 	project_tempo = 24
 	project_grid_columns = 3
 	project_grid_rows = 3
-	view_main.camera = -4
-	view_second.camera = -5
+	view_main.camera = view_camera_work
+	view_second.camera = view_camera_active
 	
 	app_update_step = 0
 	
@@ -61,6 +61,7 @@ function project_reset()
 		{
 			with (musicres)
 				res_remove_lists()
+			
 			musicres.creator = bench_settings
 		}
 	}
@@ -77,6 +78,14 @@ function project_reset()
 	with (obj_timeline)
 		instance_destroy()
 	
+	var key = ds_map_find_first(render_item_vbuffer_map);
+	while (!is_undefined(key))
+	{
+		vbuffer_destroy(render_item_vbuffer_map[?key])
+		key = ds_map_find_next(render_item_vbuffer_map, key)
+	}
+	ds_map_clear(render_item_vbuffer_map)
+	
 	with (obj_resource)
 		if (id != mc_res && id != musicres)
 			instance_destroy()
@@ -87,28 +96,49 @@ function project_reset()
 	with (obj_marker)
 		instance_destroy()
 	
-	project_reset_render()
-	project_reset_background()
+	with (mc_res)
+	{
+		count = 0
+		res_clear_pack_res_textures()
+	}
+	
+	texture_page_reset()
+
+	render_apply_settings(render_default_settings, e_renderer.STANDARD)
+	render_apply_settings(render_default_settings, e_renderer.REALISTIC)
+	render_apply_settings(render_default_settings, e_renderer.COMMON)
+	
+	project_render_preset[e_renderer.QUICK] = render_preset_default
+	project_render_preset[e_renderer.STANDARD] = render_preset_default
+	project_render_preset[e_renderer.REALISTIC] = render_preset_default
+	
+	project_reset_environment()
 	project_update_counts()
 	
 	timeline.hor_scroll.value = 0
 	timeline.ver_scroll.value = 0
 	
 	action_tl_play_break()
+	
 	timeline_repeat = false
 	timeline_marker = 0
-	timeline_marker_previous = 0
+	timeline_marker_previous = -1
+	timeline_marker_length = 0
 	timeline_length = 0
 	timeline_zoom = 16
 	timeline_zoom_goal = 16
+	
 	timeline_camera = null
-	copy_kf_amount = 0
-	timeline_marker_length = 0
+	timeline_environment = null
+	
+	tl_camera_effects_reset()
 	
 	timeline_intervals_show = false
 	timeline_interval_size = 24
 	timeline_interval_offset = 0
 	timeline_hide_color_tag = array_create(9, false)
+	
+	copy_kf_amount = 0
 	
 	properties.library.list.column_sort = null
 	properties.resources.list.column_sort = null

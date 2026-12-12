@@ -1,4 +1,3 @@
-/// project_load_find_save_ids()
 /// @desc Updates the references to objects within the project.
 
 function project_load_find_save_ids(isproject = false)
@@ -36,26 +35,24 @@ function project_load_find_save_ids(isproject = false)
 	// Set project pack
 	if (is_string(project_pack))
 	{
-		var pack = save_id_find(save_id_map[?project_pack])
+		var pack = save_id_find(save_id_map[?project_pack]);
 		project_pack = pack != null ? pack : mc_res
 	}
 
 	// Set background references
-	if (background_loaded)
+	if (env_loaded)
 	{
-		background_image = save_id_find(save_id_map[?background_image])
+		env_background_image = save_id_find(save_id_map[?env_background_image])
 		
-		background_ground_tex = save_id_find(save_id_map[?background_ground_tex])
-		
-		background_ground_tex_material = save_id_find(save_id_map[?background_ground_tex_material])
-		
-		background_ground_tex_normal = save_id_find(save_id_map[?background_ground_tex_normal])
+		env_ground_tex = save_id_find(save_id_map[?env_ground_tex])
+		env_ground_tex_material = save_id_find(save_id_map[?env_ground_tex_material])
+		env_ground_tex_normal = save_id_find(save_id_map[?env_ground_tex_normal])
 		
 		if (load_format >= e_project.FORMAT_100_DEMO_4)
 		{
-			background_sky_sun_tex = save_id_find(save_id_map[?background_sky_sun_tex])
-			background_sky_moon_tex = save_id_find(save_id_map[?background_sky_moon_tex])
-			background_sky_clouds_tex = save_id_find(save_id_map[?background_sky_clouds_tex])
+			env_sky_sun_tex = save_id_find(save_id_map[?env_sky_sun_tex])
+			env_sky_moon_tex = save_id_find(save_id_map[?env_sky_moon_tex])
+			env_sky_clouds_tex = save_id_find(save_id_map[?env_sky_clouds_tex])
 		}
 	}
 	
@@ -122,21 +119,26 @@ function project_load_find_save_ids(isproject = false)
 		// Equipment was formerly saved as a special block
 		if (type = e_tl_type.SPECIAL_BLOCK && temp != null && temp.type = e_temp_type.EQUIPMENT)
 			type = e_tl_type.EQUIPMENT
+
+		tl_update_value_types()
 		
 		// Model part
 		part_of = save_id_find(save_id_map[?part_of])
-		if (type = e_tl_type.BLOCK && part_of = null && !has_temp)
+		
+		if (has_block_tex && part_of = null)
 		{
 			block_tex = save_id_find(save_id_map[?block_tex])
 			block_tex_material = save_id_find(save_id_map[?block_tex_material])
 			block_tex_normal = save_id_find(save_id_map[?block_tex_normal])
 		}
-		else if (type = e_tl_type.SPECIAL_BLOCK && part_of = null && !has_temp)
+		else if (has_model_tex && part_of = null)
 		{
 			model_tex = save_id_find(save_id_map[?model_tex])
 			model_tex_material = save_id_find(save_id_map[?model_tex_material])
 			model_tex_normal = save_id_find(save_id_map[?model_tex_normal])
 		}
+		else if (type = e_tl_type.TEXT && part_of = null && !has_temp)
+			text_font = save_id_find(save_id_map[?text_font])
 		
 		// Part root(Update special blocks in old projects)
 		if (load_format < e_project.FORMAT_122)
@@ -149,6 +151,23 @@ function project_load_find_save_ids(isproject = false)
 		}
 		else
 			part_root = save_id_find(save_id_map[?part_root])
+		
+		// Enchantment glint
+		if (glint_mode = e_glint.NONE)
+		{
+			glint_mode = e_glint.ITEM
+			
+			if (type = e_tl_type.EQUIPMENT || (part_root != null && part_root.type = e_tl_type.EQUIPMENT) ||
+				(part_of != null && part_of.type = e_tl_type.EQUIPMENT))
+				glint_mode = e_glint.ARMOR
+		}
+		
+		// Text AA setting
+		if (type = e_tl_type.TEXT && has_temp && temp != null && text_aa)
+		{
+			temp.text_aa = true
+			text_aa = false
+		}
 		
 		// Default textures
 		if (value_default[e_value.TEXTURE_OBJ] = "none")
@@ -168,14 +187,19 @@ function project_load_find_save_ids(isproject = false)
 
 		if (!animated)
 		{
-			var references = [e_value.PATH_OBJ, e_value.ATTRACTOR, e_value.IK_TARGET, e_value.IK_TARGET_ANGLE, e_value.SOUND_OBJ, e_value.TEXT_FONT];
-			for (var v = 0; v < array_length(references); v++)
+			for (var v = 0; v < e_value.amount; v++)
 			{
-				var index = references[v];
-				if (value_default[index] != null)
-					value_default[index] = save_id_find(save_id_map[?value_default[index]])
+				if (!tl_value_is_obj(v))
+					continue
+				
+				if (!tl_value_is_texture(v) && value_default[v] != null)
+					value_default[v] = save_id_find(save_id_map[?value_default[v]])
+				
+				if (tl_value_is_texture(v) && value[v] = "none")
+					value[v] = 0
+				else if (value[v] != null)
+					value[v] = save_id_find(save_id_map[?value[v]])
 			}
-			value = array_copy_1d(value_default)
 		}
 		
 		// Glint
@@ -188,14 +212,14 @@ function project_load_find_save_ids(isproject = false)
 		
 		// Set parent
 		parent = save_id_find(save_id_map[?parent])
-		if (parent = null)
+		if (parent = null || parent = project_pack_res)
 			parent = app
 		
 		if (!is_array(parent.tree_array)) // Initialize array
-			parent.tree_array = array();
+			parent.tree_array = []
 		
 		if (parent_tree_index < 0)
-			parent.tree_array[array_length(parent.tree_array)] = id
+			array_push(parent.tree_array, id)
 		else
 			parent.tree_array[parent_tree_index] = id
 	}
@@ -246,7 +270,6 @@ function project_load_find_save_ids(isproject = false)
 		
 		sprite_tex = save_id_find(save_id_map[?sprite_tex])
 		sprite_template_tex = save_id_find(save_id_map[?sprite_template_tex])
-		
 	}
 	
 	// Set marker IDs
@@ -262,6 +285,7 @@ function project_load_find_save_ids(isproject = false)
 		
 		ds_list_add(app.timeline_marker_list, id)
 	}
+	
 	if (markersort)
 		marker_list_sort()
 	
@@ -283,9 +307,9 @@ function project_load_find_save_ids(isproject = false)
 				tl_update_hide()
 	
 	// Viewport cameras
-	if (view_main.camera != -4 && view_main.camera != -5 && !instance_exists(view_main.camera))
+	if (view_main.camera != view_camera_work && view_main.camera != view_camera_active && !instance_exists(view_main.camera))
 		view_main.camera = save_id_find(view_main.camera)
 	
-	if (view_second.camera != -4 && view_second.camera != -5 && !instance_exists(view_second.camera))
+	if (view_second.camera != view_camera_work && view_second.camera != view_camera_active && !instance_exists(view_second.camera))
 		view_second.camera = save_id_find(view_second.camera)
 }

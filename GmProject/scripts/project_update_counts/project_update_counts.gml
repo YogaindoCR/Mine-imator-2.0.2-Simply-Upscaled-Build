@@ -1,4 +1,3 @@
-/// project_update_counts()
 /// @desc Perform a project-wide update of all usage counters for templates and resources.
 
 function project_update_counts()
@@ -17,7 +16,7 @@ function project_update_counts()
 		if (creator = app.bench_settings)
 			continue
 
-		var refs = array(
+		var refs = [
 			model,
 			model_tex,
 			item_tex,
@@ -25,7 +24,7 @@ function project_update_counts()
 			scenery,
 			shape_tex,
 			text_font
-		);
+		];
 		
 		if (app.project_render_material_maps)
 		{
@@ -44,7 +43,7 @@ function project_update_counts()
 			if (refs[i] = null)
 				continue
 				
-			var res = res_eval(refs[i])
+			var res = res_eval(refs[i]);
 			if (instance_exists(res) && res.object_index = obj_resource)
 				res.count++
 		}
@@ -59,17 +58,17 @@ function project_update_counts()
 		if (temp > 0 && instance_exists(temp) && temp.object_index = obj_template)
 			temp.count++
 
-		var refs = array(
+		var refs = [
 			sprite_tex,
 			sprite_template_tex
-		);
+		];
 		
 		for (var i = 0; i < array_length(refs); i++)
 		{
 			if (refs[i] = null)
 				continue
 				
-			var res = res_eval(refs[i])
+			var res = res_eval(refs[i]);
 			if (instance_exists(res) && res.object_index = obj_resource)
 				res.count++
 		}
@@ -81,35 +80,39 @@ function project_update_counts()
 		if (temp != null && instance_exists(temp) && temp.object_index = obj_template && part_of = null)
 			temp.count++
 
-		var refs = array(
+		var refs = [
 			glint_tex
-		);
+		];
 		
-		if (type = e_tl_type.BLOCK && part_of = null && !has_temp)
+		if (has_block_tex && part_of = null)
 		{
 			array_add(refs, block_tex)
+			
 			if (app.project_render_material_maps)
 			{
 				array_add(refs, block_tex_material)
 				array_add(refs, block_tex_normal)
 			}
 		}
-		else if (type = e_tl_type.SPECIAL_BLOCK && part_of = null && !has_temp)
+		else if (has_model_tex && part_of = null)
 		{
 			array_add(refs, model_tex)
+			
 			if (app.project_render_material_maps)
 			{
 				array_add(refs, model_tex_material)
 				array_add(refs, model_tex_normal)
 			}
 		}
+		else if (type = e_tl_type.TEXT && part_of = null && !has_temp)
+			array_add(refs, text_font)
 
 		for (var i = 0; i < array_length(refs); i++)
 		{
 			if (refs[i] = null)
 				continue
 				
-			var res = res_eval(refs[i])
+			var res = res_eval(refs[i]);
 			if (instance_exists(res) && res.object_index = obj_resource)
 				res.count++
 		}
@@ -118,11 +121,11 @@ function project_update_counts()
 	// Count resources used by keyframes
 	with (obj_keyframe)
 	{
-		var refs = array(
+		var refs = [
 			value[e_value.TEXTURE_OBJ],
 			value[e_value.SOUND_OBJ],
 			value[e_value.TEXT_FONT]
-		);
+		];
 		
 		if (app.project_render_material_maps)
 		{
@@ -135,7 +138,7 @@ function project_update_counts()
 			if (refs[i] = null)
 				continue
 				
-			var res = res_eval(refs[i])
+			var res = res_eval(refs[i]);
 			if (instance_exists(res) && res.object_index = obj_resource)
 				res.count++
 		}
@@ -144,18 +147,18 @@ function project_update_counts()
 	// Count background resources
 	with (app)
 	{
-		var refs = array(
-			background_image,
-			background_sky_sun_tex,
-			background_sky_moon_tex,
-			background_sky_clouds_tex,
-			background_ground_tex
-		);
+		var refs = [
+			env_background_image,
+			env_sky_sun_tex,
+			env_sky_moon_tex,
+			env_sky_clouds_tex,
+			env_ground_tex
+		];
 		
 		if (app.project_render_material_maps)
 		{
-			array_add(refs, background_ground_tex_material)
-			array_add(refs, background_ground_tex_normal)
+			array_add(refs, env_ground_tex_material)
+			array_add(refs, env_ground_tex_normal)
 		}
 		
 		for (var i = 0; i < array_length(refs); i++)
@@ -163,7 +166,7 @@ function project_update_counts()
 			if (refs[i] = null)
 				continue
 			
-			var res = res_eval(refs[i])
+			var res = res_eval(refs[i]);
 			if (instance_exists(res) && res.object_index = obj_resource)
 				res.count++
 		}
@@ -172,5 +175,5 @@ function project_update_counts()
 	// Project pack
 	res_eval(project_pack_res).count = -1
 	
-	debug_timer_stop("update counts")
+	//debug_timer_stop("update counts")
 }

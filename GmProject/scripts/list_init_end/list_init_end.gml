@@ -1,9 +1,8 @@
-/// list_init_end()
-
 function list_init_end()
 {
-	var list = list_edit;
-	var name = "";
+	var list, name;
+	list = list_edit
+	name = ""
 	
 	if (menu_filter != "")
 	{
@@ -37,9 +36,9 @@ function list_init_end()
 				if (filtersort)
 				{
 					if (string_contains(name, string_lower(menu_filter)))
-						array_add(varmatchlist, list.item[|i])
+						array_push(varmatchlist, list.item[|i])
 					else
-						array_add(nomatchlist, list.item[|i])
+						array_push(nomatchlist, list.item[|i])
 				}
 				else if (!string_contains(name, string_lower(menu_filter)))
 				{

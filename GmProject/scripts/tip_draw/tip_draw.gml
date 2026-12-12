@@ -1,9 +1,7 @@
-/// tip_draw()
-
 function tip_draw()
 {
 	if (tip_window != window_get_current())
-		return 0;
+		return 0
 	
 	if (tip_show)
 		tip_alpha = test_reduced_motion(1, min(1, tip_alpha + 0.1 * delta))
@@ -16,7 +14,7 @@ function tip_draw()
 		return 0
 	}
 	
-	if (tip_final_x = -1)
+	if (tip_final_x = -1 || point_distance(tip_final_x, tip_final_y, tip_x, tip_y) > 100)
 	{
 		tip_final_x = tip_x
 		tip_final_y = tip_y

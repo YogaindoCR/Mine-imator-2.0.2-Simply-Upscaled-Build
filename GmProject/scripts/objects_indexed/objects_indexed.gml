@@ -1,13 +1,10 @@
-/// objects_indexed()
-/// Defines which object types require a type-wide instance index for:
-///		with (object)
-///		instance_exists(object)
-///		instance_number(object)
+/// @desc Defines which object types require a type-wide instance index for.
+
 function objects_indexed()
 {
 	globalvar objects_indexed_array;
 	
-	objects_indexed_array = array(
+	objects_indexed_array = [
 		obj_bench_settings,
 		obj_biome,
 		obj_context_menu_level,
@@ -34,10 +31,9 @@ function objects_indexed()
 		obj_theme,
 		obj_timeline,
 		obj_toast,
-		obj_videoquality,
 		obj_videotemplate,
 		obj_view
-	);
+	]
 	
 	// No type-wide use:
 	//	app, obj_block, obj_block_load_element,
@@ -47,5 +43,5 @@ function objects_indexed()
 	//  obj_builder, obj_builder_thread, obj_category, obj_colorpicker, obj_data,
 	//  obj_deactivate, obj_list, obj_micro_animation, obj_minecraft_assets, obj_model,
 	//  obj_model_file, obj_model_part, obj_model_shape, obj_model_state,
-	//  obj_particle_template, obj_sortlist, obj_swatch, obj_textbox
+	//  obj_particle_template, obj_render_surface_pool, obj_sortlist, obj_swatch, obj_textbox
 }

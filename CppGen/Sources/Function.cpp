@@ -74,6 +74,9 @@ bool Function::assignScope(StringId scope, Function* func, int line, bool foundI
 			return false;
 
 	this->scopeAssignments.add(makeObject<ScopeAssignment>(scope, func, line));
+	if (Program::hotReloading)
+		Program::hotReloadSignaturesChanged = true;
+
 	return true;
 }
 
@@ -107,6 +110,21 @@ void Function::writeCppArguments(DeclarationList::WriteFormat format)
 
 void Function::writeCppHeader()
 {
+	for (StringId argName : this->constRefArgs)
+	{
+		bool found = false;
+		if (!this->isCppSeparate && !this->varArgs && this->args != nullptr)
+			for (Declaration* arg : this->args->declarations)
+				if (arg->name == argName && !arg->isReference)
+					found = true;
+
+		if (!found)
+		{
+			Console::writeLine("FATAL ERROR: ConstRef {0} must name an ordinary argument of a generated function in {1}", argName, this->sourceFile);
+			std::exit(1);
+		}
+	}
+
 	if (!this->isCppSeparate)
 	{
 		// Name
@@ -130,6 +148,44 @@ bool Function::writeCppImplementation()
 	if (this->implWritten)
 		return false;
 	this->implWritten = true;
+
+	// Cache only declared instance arrays and leave nested with scopes independent
+	for (StringId member : this->arrRefs)
+	{
+		StringId scope = getScope();
+		Variable* var = Program::findVariable(scope, member, this, Statement::Location(), 0);
+		bool valid = scope != STR(global) && this->structObject == nullptr;
+		if (var != nullptr)
+			valid = valid && var->scope != STR(global) && var->scope != this->name && var->type->cppType == DataType::CppType::ArrType;
+		else
+		{
+			bool found = false;
+			for (Object* obj : Program::objects.values)
+			{
+				if (obj->instanceVars.containsKey(member))
+				{
+					found = true;
+					valid = valid && obj->instanceVars[member]->type->cppType == DataType::CppType::ArrType;
+				}
+			}
+			valid = (valid && found && scope == STR(any));
+		}
+		
+		String cached = "_cppArrRef_" + CodeObject::nameToCpp(member);
+		for (Variable* local : this->vars)
+			if (local->name == member || CodeObject::nameToCpp(local->name) == cached)
+				valid = false;
+		
+		if (!valid)
+		{
+			Console::writeLine("FATAL ERROR: ArrRef {0} must name an unshadowed instance ArrType in {1} ({2})", member, this->name, this->sourceFile);
+			std::exit(1);
+		}
+		
+		String access = scope == STR(any) ? "sArr(" + CodeObject::nameToCpp(member) + ")" :
+			(scope == STR(app) ? "global::_app->" : "self->") + CodeObject::nameToCpp(member);
+		this->cppLinesBegin.add("ArrType& " + cached + " = " + access + ";");
+	}
 
 	// Name
 	if (this->isConstructor)
@@ -240,7 +296,22 @@ void Function::resolve(ResolveScope* scope, const NullableList<DataType*>& input
 	// Resolve arguments with given input
 	bool argsChanged = false, scopeChanged = false;
 	if (this->args != nullptr)
-		argsChanged = this->args->resolve(scope, this->name, inputPars) && !scope->isCalled(this->name);
+	{
+		argsChanged = this->args->resolve(scope, this->name, inputPars);
+		if (Program::hotReloading && argsChanged)
+			Program::hotReloadSignaturesChanged = true;
+
+		argsChanged = argsChanged && !scope->isCalled(this->name);
+	}
+
+	// Update cached signatures without resolving unchanged bodies
+	if (Program::hotReloading && !Program::hotReloadTargets.contains(this))
+	{
+		if (this->hasInstanceVars)
+			assignScope(scope->current, func, line);
+
+		return;
+	}
 
 	if (this->isTraversed && this->hasInstanceVars) // Assign new scope
 		scopeChanged = assignScope(scope->current, func, line);
@@ -263,7 +334,11 @@ void Function::resolve(ResolveScope* scope, const NullableList<DataType*>& input
 void Function::assignReturnType(const DataType& type, Function* func, int line)
 {
 	if (this->cppSeparateReturnType == nullptr)
-		this->returnType->assign(type, func, line);
+	{
+		const bool changed = this->returnType->assign(type, func, line);
+		if (Program::hotReloading && changed)
+			Program::hotReloadSignaturesChanged = true;
+	}
 }
 
 DataType* Function::getReturnType()
@@ -743,7 +818,6 @@ Accessor* Function::parseAccessor()
 			case Token::Type::ArrayRef: isRef = true; break;
 			case Token::Type::BitwiseOr: arrAccType = DataType::Type::List; break;
 			case Token::Type::Ternary: arrAccType = DataType::Type::AnyMap; break;
-			case Token::Type::HashTag: arrAccType = DataType::Type::Grid; break;
 			default: break;
 		}
 		if (isRef || arrAccType != DataType::Type::Array)
@@ -849,7 +923,7 @@ Expression* Function::parseExprMulDiv()
 {
 	Expression* expr = parseExprModInvNegate();
 	if (peekToken() == Token::Type::Mul || peekToken() == Token::Type::Div || peekToken() == Token::Type::DivInt ||
-		peekToken() == Token::Type::BitwiseAnd || peekToken() == Token::Type::BitwiseOr ||
+		peekToken() == Token::Type::BitwiseAnd || peekToken() == Token::Type::BitwiseOr || peekToken() == Token::Type::BitwiseXor ||
 		peekToken() == Token::Type::ShiftLeft || peekToken() == Token::Type::ShiftRight)
 	{
 		Token::Type parsedOperation = this->lastPeeked;

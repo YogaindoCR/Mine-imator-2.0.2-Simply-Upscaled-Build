@@ -1,29 +1,30 @@
-/// project_load_legacy_template()
-
 function project_load_legacy_template()
 {
 	with (new_obj(obj_template))
 	{
 		loaded = true
-		block_center = true
-		block_center_legacy = true
+		
 		load_id = buffer_read_int()
 		save_id_map[?load_id] = load_id
 		
 		var typename = buffer_read_string_int();
-		if (typename = "bodypart")
-			typename = "modelpart"
+		if (ds_map_exists(legacy_type_name_map, typename))
+			typename = legacy_type_name_map[?typename]
+		
 		type = ds_list_find_index(temp_type_name_list, typename)
 		
 		name = buffer_read_string_int()
+		
 		if (load_format = e_project.FORMAT_100_DEMO_2)
 			/*count = */buffer_read_int()
 		
 		model_tex = project_load_legacy_save_id()
+		
 		if (load_format >= e_project.FORMAT_100_DEBUG)
 			legacy_model_name = buffer_read_string_int()
 		else 
 			legacy_model_name = project_load_legacy_model_name(buffer_read_int())
+		
 		legacy_model_part_id = buffer_read_int()
 		
 		// Find new model name and state
@@ -36,9 +37,10 @@ function project_load_legacy_template()
 				if (!is_undefined(modelmap[?"state"]))
 					model_state = string_get_state_vars(modelmap[?"state"])
 				else
-					model_state = array()
+					model_state = []
 				
 				model_version = 0
+				
 				project_load_template_update_model()
 
 				// Equipment was formerly saved as a special block
@@ -62,12 +64,15 @@ function project_load_legacy_template()
 		}
 		
 		item_tex = project_load_legacy_save_id()
+		
 		if (load_format >= e_project.FORMAT_100_DEBUG)
 			legacy_item_sheet = buffer_read_byte()
+		
 		item_slot = buffer_read_int()
 		item_3d = buffer_read_byte()
 		item_face_camera = buffer_read_byte()
 		item_bounce = buffer_read_byte()
+		item_spin = false
 		
 		// Read legacy block
 		var bid, bdata;
@@ -94,35 +99,45 @@ function project_load_legacy_template()
 		block_repeat[Y] = buffer_read_int()
 		block_repeat[Z] = buffer_read_int()
 		
+		block_center = true
+		block_center_legacy = true
+		
 		shape_tex = buffer_read_int()
 		if (shape_tex = 0)
 			shape_tex = null
+		
 		if (load_format >= e_project.FORMAT_100_DEBUG)
 		{
 			shape_tex_mapped = buffer_read_byte()
 			shape_tex_hoffset = buffer_read_double()
 			shape_tex_voffset = buffer_read_double()
 		}
+		
 		shape_tex_hrepeat = buffer_read_double()
 		shape_tex_vrepeat = buffer_read_double()
 		shape_tex_hmirror = buffer_read_byte()
 		shape_tex_vmirror = buffer_read_byte()
+		
 		if (load_format >= e_project.FORMAT_100_DEBUG)
 			shape_closed = buffer_read_byte()
+		
 		shape_invert = buffer_read_byte()
 		shape_detail = buffer_read_int()
+		
 		if (load_format >= e_project.FORMAT_100_DEBUG)
 			shape_face_camera = buffer_read_byte()
 		
 		text_font = project_load_legacy_save_id()
 		if (text_font = "root")
 			text_font = null
+		
 		if (load_format < e_project.FORMAT_100_DEMO_4)
 		{
 			buffer_read_string_int() // system font name
 			buffer_read_byte() // system font bold
 			buffer_read_byte() // system font italic
 		}
+		
 		text_face_camera = buffer_read_byte()
 		
 		if (type = e_temp_type.PARTICLE_SPAWNER)

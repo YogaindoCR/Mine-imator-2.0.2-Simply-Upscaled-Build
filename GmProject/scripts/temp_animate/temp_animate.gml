@@ -1,4 +1,3 @@
-/// temp_animate()
 /// @desc Adds a new timeline from the template.
 
 function temp_animate()
@@ -8,10 +7,23 @@ function temp_animate()
 		type = other.type
 		temp = other.id
 		has_temp = true
-		animated = !type_is_block(type)
+		animated = type_is_animated(type)
+		
+		if (type = e_tl_type.TEXT)
+		{
+			value[e_value.TEXT] = text_get("frame_editor/text/sample")
+			value[e_value.TEXT_OUTLINE] = temp.text_outline
+			value[e_value.TEXT_OUTLINE_COLOR] = temp.text_outline_color
+			value[e_value.TEXT_OUTLINE_SIZE] = temp.text_outline_size
+			value[e_value.TEXT_HALIGN] = temp.text_halign
+			value[e_value.TEXT_VALIGN] = temp.text_valign
+		}
 		
 		if (type = e_tl_type.EQUIPMENT)
+		{
 			inherit_pose = true
+			glint_mode = e_glint.ARMOR
+		}
 		
 		if (type_is_block(type))
 		{
@@ -55,7 +67,7 @@ function temp_animate()
 				if (temp.scenery != null)
 				{
 					if (temp.scenery.ready)
-						tl_animate_scenery()
+						tl_scenery_animate()
 					else
 						scenery_animate = true
 				}

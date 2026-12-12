@@ -1,4 +1,3 @@
-/// minecraft_assets_load()
 /// @desc Loads assets from an archive.
 
 function minecraft_assets_load()
@@ -10,7 +9,8 @@ function minecraft_assets_load()
 			// Unzip archive
 			case "unzip":
 			{
-				if (current_step < 5)
+				// Present the loading window before extracting resources
+				if (current_step < 2)
 					break
 				
 				// Check already unzipped
@@ -45,29 +45,46 @@ function minecraft_assets_load()
 			case "biomes":
 			{
 				with (mc_res)
-					minecraft_assets_load_biomes(biome_list, load_assets_map[?"biomes"]);
+				{
+					var biomemap, dimensionkey;
+					biomemap = load_assets_map[?"biomes"]
+					if (ds_map_valid(biomemap))
+					{
+						minecraft_assets_load_biomes(biome_list, biomemap[?"overworld"], "overworld")
+						dimensionkey = ds_map_find_first(biomemap)
+						while (!is_undefined(dimensionkey))
+						{
+							if (dimensionkey != "overworld")
+								minecraft_assets_load_biomes(biome_list, biomemap[?dimensionkey], dimensionkey)
+							dimensionkey = ds_map_find_next(biomemap, dimensionkey)
+						}
+					}
+					else if (ds_list_valid(biomemap))
+						minecraft_assets_load_biomes(biome_list, biomemap, "legacy")
+				}
 				
-				if (find_biome(default_biome))
-					app.background_biome = default_biome
+				if (find_biome(overworld_biome))
+					app.env_biome = overworld_biome
 				else
-					app.background_biome = biome_list[|1].name
+					app.env_biome = biome_list[|1].name
 				
-				app.background_foliage_color = c_plains_biome_foliage
-				app.background_dry_foliage_color = c_plains_biome_dry_foliage
-				app.background_grass_color = c_plains_biome_grass
-				app.background_water_color = c_plains_biome_water
-				
-				app.background_leaves_oak_color = c_plains_biome_foliage
-				app.background_leaves_spruce_color = c_plains_biome_foliage_2
-				app.background_leaves_birch_color = c_plains_biome_foliage_2
-				app.background_leaves_jungle_color = c_plains_biome_foliage
-				app.background_leaves_acacia_color = c_plains_biome_foliage
-				app.background_leaves_dark_oak_color = c_plains_biome_foliage
-				app.background_leaves_mangrove_color = c_plains_biome_foliage
+				app.env_color_list = [
+					c_plains_biome_grass,
+					c_plains_biome_foliage,
+					c_plains_biome_dry_foliage,
+					c_plains_biome_water,
+					c_plains_biome_foliage,
+					c_plains_biome_foliage_2,
+					c_plains_biome_foliage_2,
+					c_plains_biome_foliage,
+					c_plains_biome_foliage,
+					c_plains_biome_foliage,
+					c_plains_biome_foliage
+				]
 				
 				load_assets_stage = "textures"
 				load_assets_progress = 0.4
-				break;
+				break
 			}
 			
 			// Load textures
@@ -84,8 +101,8 @@ function minecraft_assets_load()
 				ds_list_copy(model_texture_list, modeltextureslist)
 				
 				// Block textures
-				var blocksheetsizekeylist = array("block_sheet_size", "block_32_sheet_size", "block_64_sheet_size")
-				var blocktexturekeylist = array("block_textures", "block_32_textures", "block_64_textures")
+				var blocksheetsizekeylist = [ "block_sheet_size", "block_32_sheet_size", "block_64_sheet_size" ];
+				var blocktexturekeylist = [ "block_textures", "block_32_textures", "block_64_textures" ];
 				for (var size = 0; size < e_block_sheet.static_amount; size++)
 				{
 					var sheetsize = load_assets_map[?blocksheetsizekeylist[size]];
@@ -148,12 +165,26 @@ function minecraft_assets_load()
 				
 				ds_map_copy(block_texture_color_map, blocktexturescolormap)
 				
-				// Convert from hex
+				// Reserve indices for custom colors from block_textures_color
+				ds_list_clear(block_texture_color_list)
 				var key = ds_map_find_first(block_texture_color_map);
 				while (!is_undefined(key))
 				{
 					if (string_char_at(block_texture_color_map[?key], 1) = "#")
 						block_texture_color_map[?key] = hex_to_color(block_texture_color_map[?key])
+
+					var col = block_texture_color_map[?key];
+					if (is_real(col) && ds_list_find_index(block_texture_color_list, col) = -1)
+					{
+						if (e_color_palette.amount + ds_list_size(block_texture_color_list) >= 255)
+						{
+							log("Too many block texture colors")
+							return false
+						}
+
+						ds_list_add(block_texture_color_list, col)
+					}
+
 					key = ds_map_find_next(block_texture_color_map, key)
 				}
 				
@@ -163,8 +194,8 @@ function minecraft_assets_load()
 					ds_map_copy(block_texture_preview_map, blocktexturepreviewmap)
 				
 				// Item textures
-				var itemsheetsizekeylist = array("item_sheet_size", "item_32_sheet_size")
-				var itemtexturekeylist = array("item_textures", "item_32_textures")
+				var itemsheetsizekeylist = [ "item_sheet_size", "item_32_sheet_size" ];
+				var itemtexturekeylist = [ "item_textures", "item_32_textures" ];
 				for (var size = 0; size < e_item_sheet.amount; size++)
 				{
 					var itemsheetsize = load_assets_map[?itemsheetsizekeylist[size]];
@@ -218,7 +249,10 @@ function minecraft_assets_load()
 				// Create sheets and texture depth
 				with (mc_res)
 				{
-					var cachefile = file_directory + app.setting_minecraft_assets_version + ".zip.packcache"
+					texture_page_set_current(pack_texture_page)
+					res_load_pack_render_textures()
+					
+					var cachefile = packcache_directory + app.setting_minecraft_assets_version + ".zip.packcache";
 					pack_cache_loaded = file_exists_lib(cachefile) && res_load_pack_cache(cachefile)
 					if (pack_cache_loaded)
 					{
@@ -231,6 +265,7 @@ function minecraft_assets_load()
 						res_load_pack_model_textures()
 						res_load_pack_block_textures()
 						res_load_pack_item_textures("diffuse", "")
+						
 						for (var size = 0; size < e_item_sheet.amount; size++)
 						{
 							if (item_sheet_texture[size] != null)
@@ -239,20 +274,31 @@ function minecraft_assets_load()
 									texture_free(item_sheet_texture_material[size])
 								if (item_sheet_texture_normal[size] != null)
 									texture_free(item_sheet_texture_normal[size])
-								item_sheet_texture_material[size] = sprite_duplicate(spr_default_material)
-								item_sheet_texture_normal[size] = sprite_duplicate(spr_default_normal)
+								item_sheet_texture_material[size] = null
+								item_sheet_texture_normal[size] = null
 							}
 						}
 					}
 					
 					minecraft_assets_load_particles(particleslist)
+					
 					if (!pack_cache_loaded)
 					{
 						res_load_pack_particle_textures()
 						res_load_pack_misc()
+						
+						if (is_cpp())
+							res_load_pack_block_jsons(load_assets_dir)
+						
 						res_save_pack_cache(cachefile)
 					}
+					
+					if (block_state_id_model_map = null)
+						block_state_id_model_map = ds_int_map_create()
+					
 					res_update_colors(biome_list[|1].name)
+					
+					texture_page_reset()
 				}
 				
 				load_assets_stage = "misc"
@@ -263,6 +309,69 @@ function minecraft_assets_load()
 			// Misc. assets
 			case "misc":
 			{	
+				// Snowy blocks
+				var snowylist = load_assets_map[?"blocks_snowy"];
+				ds_list_clear(block_snowy_list)
+				if (ds_list_valid(snowylist))
+					ds_list_copy(block_snowy_list, snowylist)
+				
+				// Waterlogged blocks
+				var waterloggedlist = load_assets_map[?"blocks_waterlogged"];
+				ds_list_clear(block_waterlogged_list)
+				if (ds_list_valid(waterloggedlist))
+					ds_list_copy(block_waterlogged_list, waterloggedlist)
+					
+				// Block timeline types enabled
+				var timelinelist = load_assets_map[?"blocks_timeline_enabled"];
+				ds_list_clear(block_timeline_enabled_list)
+				if (ds_list_valid(timelinelist))
+					ds_list_copy(block_timeline_enabled_list, timelinelist)
+
+				// Build tool blocks
+				var buildmap = load_assets_map[?"blocks_build"];
+				if (ds_map_valid(buildmap))
+				{
+					ds_map_destroy(block_build_map)
+					block_build_map = buildmap
+					ds_map_delete(load_assets_map, "blocks_build")
+				}
+
+				// Index IDs for display names, including item aliases
+				var buildaliases = block_build_map[?"ids"];
+				ds_map_clear(block_build_id_map)
+				for (var c = 0; c < array_length(block_build_lists); c++)
+				{
+					var buildlist = block_build_map[?block_build_lists[c]];
+					if (!ds_list_valid(buildlist))
+						continue
+
+					for (var b = 0; b < ds_list_size(buildlist); b++)
+					{
+						var buildkey = buildlist[|b];
+						if (!is_string(buildkey))
+							continue
+						
+						if (ds_map_valid(buildaliases) && ds_map_exists(buildaliases, buildkey))
+							buildkey = buildaliases[?buildkey]
+						
+						if (is_string(buildkey))
+							block_build_id_map[?buildkey] = true
+					}
+				}
+				
+				
+				// State picker
+				var pickerlist = load_assets_map[?"state_picker"];
+				ds_list_clear(state_picker_list)
+				if (ds_list_valid(pickerlist))
+					ds_list_copy(state_picker_list, pickerlist)
+				
+				// Build tool states
+				var buildstates = load_assets_map[?"build_states"];
+				ds_list_clear(build_state_list)
+				if (ds_list_valid(buildstates))
+					ds_list_copy(build_state_list, buildstates)
+
 				// Pattern designs
 				var patternlist = load_assets_map[?"patterns"];
 				if (!ds_list_valid(patternlist))
@@ -291,7 +400,7 @@ function minecraft_assets_load()
 				// Armor trims
 				var armormap = load_assets_map[?"armor_trims"];
 				if (!ds_map_valid(armormap))
-					armormap = load_assets_map[?"armor"];
+					armormap = load_assets_map[?"armor"]
 				if (!ds_map_valid(armormap))
 				{
 					log("No armor data found")
@@ -349,7 +458,7 @@ function minecraft_assets_load()
 					s.color_names = []
 					s.map = ds_map_create()
 					
-					colors = swatch[?"colors"];
+					colors = swatch[?"colors"]
 					
 					for (var j = 0; j < ds_list_size(colors); j++)
 					{
@@ -372,24 +481,24 @@ function minecraft_assets_load()
 					return false
 				}
 				
-				break;
+				break
 			}
 			
 			// Load models
 			case "models":
 			{
 				// Characters
-				var characterslist = load_assets_map[?"characters"];
-				if (!ds_list_valid(characterslist))
+				var charlist = load_assets_map[?"characters"];
+				if (!ds_list_valid(charlist))
 				{
 					log("No character list found")
 					return false
 				}
 				
 				debug_timer_start()
-				for (var i = 0; i < ds_list_size(characterslist); i++)
+				for (var i = 0; i < ds_list_size(charlist); i++)
 				{
-					var model = model_load(characterslist[|i], load_assets_dir + mc_character_directory);
+					var model = model_load(charlist[|i], load_assets_dir + mc_character_directory);
 					if (!model) // Something went wrong!
 					{
 						log("Could not load model")
@@ -423,17 +532,18 @@ function minecraft_assets_load()
 				}
 				
 				// Special blocks
-				var specialblockslist = load_assets_map[?"special_blocks"];
-				if (!ds_list_valid(specialblockslist))
+				var spblocklist = load_assets_map[?"special_blocks"];
+				if (!ds_list_valid(spblocklist))
 				{
 					log("No special block list found")
 					return false
 				}
 				
 				debug_timer_start()
-				for (var i = 0; i < ds_list_size(specialblockslist); i++)
+				for (var i = 0; i < ds_list_size(spblocklist); i++)
 				{
-					var model = model_load(specialblockslist[|i], load_assets_dir + mc_special_block_directory);
+					var model, entity;
+					model = model_load(spblocklist[|i], load_assets_dir + mc_special_block_directory)
 					if (!model) // Something went wrong!
 					{
 						log("Could not load model")
@@ -443,6 +553,10 @@ function minecraft_assets_load()
 					model_name_map[?model.name] = model
 					
 					ds_list_add(special_block_list, model)
+
+					entity = spblocklist[|i][?"entity"]
+					if (is_string(entity))
+						entity_model_map[?string_lower(string_replace(entity, "minecraft:", ""))] = model
 				}
 				debug_timer_stop("Load special blocks")
 				
@@ -456,23 +570,25 @@ function minecraft_assets_load()
 			case "blocks":
 			{
 				// Blocks
-				var blockslist = load_assets_map[?"blocks"];
-				if (!ds_list_valid(blockslist))
+				var blocklist = load_assets_map[?"blocks"];
+				if (!ds_list_valid(blocklist))
 				{
 					log("No block list found")
 					return false
 				}
 				
-				repeat (20)
+				// Load in batches of ~0.2 seconds to stay responsive
+				var batchtimer = get_timer();
+				while (get_timer() - batchtimer < 200000)
 				{
-					if (load_assets_block_index = ds_list_size(blockslist))
+					if (load_assets_block_index = ds_list_size(blocklist))
 					{
 						load_assets_stage = "done"
 						break
 					}
 					
 					var blockmap, block;
-					blockmap = blockslist[|load_assets_block_index]
+					blockmap = blocklist[|load_assets_block_index]
 					block = block_load(blockmap, load_assets_type_map)
 					if (!block)
 					{
@@ -488,14 +604,14 @@ function minecraft_assets_load()
 					load_assets_block_index++
 				}
 				
-				load_assets_progress = 0.6 + 0.4 * (load_assets_block_index / ds_list_size(blockslist))
+				load_assets_progress = 0.6 + 0.4 * (load_assets_block_index / ds_list_size(blocklist))
 				
-				if (dev_mode_skip_blocks && load_assets_block_index >= dev_mode_max_blocks)
+				if (debug_skip_blocks && load_assets_block_index >= debug_max_blocks)
 					load_assets_stage = "done"
 				
 				// Skip to the last 10 blocks to debug newer blocks
-				//if (dev_mode_skip_blocks && load_assets_stage != "done")
-				//	load_assets_block_index = (ds_list_size(blockslist) - 10)
+				//if (debug_skip_blocks && load_assets_stage != "done")
+				//	load_assets_block_index = (ds_list_size(blocklist) - 10)
 				
 				if (load_assets_stage = "done")
 				{
@@ -508,7 +624,7 @@ function minecraft_assets_load()
 					block_liquid_slot_map[?"flowing_lava"] = ds_list_find_index(block_texture_ani_list, "block/lava_flow")
 					
 					// Grass paths renamed to dirt path in 1.17
-					if (!dev_mode_skip_blocks)
+					if (!debug_skip_blocks)
 						block_id_map[?"minecraft:grass_path"] = block_id_map[?"minecraft:dirt_path"]
 					
 					// Legacy block ID mapping
@@ -561,21 +677,12 @@ function minecraft_assets_load()
 					
 					debug_timer_stop("Load blocks")
 					
-					// Clean up loaded model file objects
-					key = ds_map_find_first(load_assets_model_file_map)
-					while (!is_undefined(key))
-					{
-						with (load_assets_model_file_map[?key])
-							instance_destroy()
-						key = ds_map_find_next(load_assets_model_file_map, key)
-					}
-					
 					// Dev mode: Look for newly added block states and model files
-					if (dev_mode_debug_unused)
+					if (debug_unused && !debug_skip_blocks)
 					{
 						// Blockstates
 						var filesarr = file_find(load_assets_dir + mc_blockstates_directory, ".json");
-						var unusedlist = ds_list_create()
+						var unusedlist = ds_list_create();
 						
 						for (var f = 0; f < array_length(filesarr); f++)
 							if (!ds_map_exists(load_assets_state_file_map, filename_name(filesarr[f])))
@@ -591,11 +698,11 @@ function minecraft_assets_load()
 						}
 						
 						// Block models
-						filesarr = file_find(load_assets_dir + mc_models_directory + "block/", ".json");
+						filesarr = file_find(load_assets_dir + mc_models_directory + "block/", ".json")
 						ds_list_clear(unusedlist)
 						
 						for (var f = 0; f < array_length(filesarr); f++)
-							if (!ds_map_exists(load_assets_model_file_map, filename_name(filesarr[f])))
+							if (!ds_map_exists(mc_res.block_model_file_map, mc_models_directory + "block/" + filename_name(filesarr[f])))
 								ds_list_add(unusedlist, filesarr[f])
 						
 						if (ds_list_size(unusedlist) > 0)
@@ -613,7 +720,6 @@ function minecraft_assets_load()
 					file_copy_temp = !is_cpp()
 					
 					ds_map_destroy(load_assets_state_file_map)
-					ds_map_destroy(load_assets_model_file_map)
 					ds_map_destroy(load_assets_map)
 					ds_map_destroy(load_assets_type_map)
 					for (var size = 0; size < e_block_sheet.static_amount; size++)
@@ -632,185 +738,4 @@ function minecraft_assets_load()
 		window_taskbar_progress_value_set(load_assets_progress)
 		return true
 	}
-}
-
-/// minecraft_assets_build_block_texture_slot_maps()
-/// @desc Builds face texture lookups while preserving the render-model fallback order.
-function minecraft_assets_build_block_texture_slot_maps()
-{
-	ds_map_clear(mc_assets.block_texture_slot_map)
-	ds_map_clear(mc_assets.block_texture_opaque_slot_map)
-
-	var staticcount = ds_list_size(mc_assets.block_texture_list[e_block_sheet.STATIC16])
-	var animatedcount = ds_list_size(mc_assets.block_texture_ani_list)
-	var texturename, basename
-
-	// Each value encodes its texture-sheet page and slot. Add fallbacks from lowest
-	// to highest priority. Traversing backwards preserves
-	// ds_list_find_index's first-match behavior when a list has duplicate names.
-	for (var t = animatedcount - 1; t >= 0; t--)
-	{
-		texturename = mc_assets.block_texture_ani_list[|t]
-		basename = minecraft_assets_block_texture_tag_base(texturename, " nocull")
-		if (!is_undefined(basename))
-		{
-			mc_assets.block_texture_slot_map[?basename] = minecraft_assets_block_texture_slot_encode(e_block_sheet.ANIMATED, t)
-			mc_assets.block_texture_opaque_slot_map[?basename] = minecraft_assets_block_texture_slot_encode(e_block_sheet.ANIMATED, t)
-		}
-	}
-
-	for (var t = animatedcount - 1; t >= 0; t--)
-	{
-		texturename = mc_assets.block_texture_ani_list[|t]
-		basename = minecraft_assets_block_texture_tag_base(texturename, " opaque")
-		if (!is_undefined(basename))
-		{
-			mc_assets.block_texture_slot_map[?basename] = minecraft_assets_block_texture_slot_encode(e_block_sheet.ANIMATED, t)
-			mc_assets.block_texture_opaque_slot_map[?basename] = minecraft_assets_block_texture_slot_encode(e_block_sheet.ANIMATED, t)
-		}
-	}
-
-	for (var t = animatedcount - 1; t >= 0; t--)
-	{
-		texturename = mc_assets.block_texture_ani_list[|t]
-		mc_assets.block_texture_slot_map[?texturename] = minecraft_assets_block_texture_slot_encode(e_block_sheet.ANIMATED, t)
-		mc_assets.block_texture_opaque_slot_map[?texturename] = minecraft_assets_block_texture_slot_encode(e_block_sheet.ANIMATED, t)
-	}
-
-	for (var t = staticcount - 1; t >= 0; t--)
-	{
-		texturename = mc_assets.block_texture_list[e_block_sheet.STATIC16][|t]
-		mc_assets.block_texture_slot_map[?texturename] = minecraft_assets_block_texture_slot_encode(e_block_sheet.STATIC16, t)
-		mc_assets.block_texture_opaque_slot_map[?texturename] = minecraft_assets_block_texture_slot_encode(e_block_sheet.STATIC16, t)
-	}
-
-	for (var t = staticcount - 1; t >= 0; t--)
-	{
-		texturename = mc_assets.block_texture_list[e_block_sheet.STATIC16][|t]
-		basename = minecraft_assets_block_texture_tag_base(texturename, " nocull")
-		if (!is_undefined(basename))
-		{
-			mc_assets.block_texture_slot_map[?basename] = minecraft_assets_block_texture_slot_encode(e_block_sheet.STATIC16, t)
-			mc_assets.block_texture_opaque_slot_map[?basename] = minecraft_assets_block_texture_slot_encode(e_block_sheet.STATIC16, t)
-		}
-	}
-
-	for (var t = staticcount - 1; t >= 0; t--)
-	{
-		texturename = mc_assets.block_texture_list[e_block_sheet.STATIC16][|t]
-		basename = minecraft_assets_block_texture_tag_base(texturename, " noalpha")
-		if (!is_undefined(basename))
-		{
-			mc_assets.block_texture_slot_map[?basename] = minecraft_assets_block_texture_slot_encode(e_block_sheet.STATIC16, t)
-			mc_assets.block_texture_opaque_slot_map[?basename] = minecraft_assets_block_texture_slot_encode(e_block_sheet.STATIC16, t)
-		}
-	}
-
-	for (var t = staticcount - 1; t >= 0; t--)
-	{
-		texturename = mc_assets.block_texture_list[e_block_sheet.STATIC16][|t]
-		basename = minecraft_assets_block_texture_tag_base(texturename, " opaque")
-		if (!is_undefined(basename))
-			mc_assets.block_texture_opaque_slot_map[?basename] = minecraft_assets_block_texture_slot_encode(e_block_sheet.STATIC16, t)
-	}
-
-	// High-resolution pages
-	for (var size = e_block_sheet.STATIC32; size < e_block_sheet.static_amount; size++)
-	{
-		var texturecount = ds_list_size(mc_assets.block_texture_list[size])
-		for (var t = texturecount - 1; t >= 0; t--)
-		{
-			texturename = mc_assets.block_texture_list[size][|t]
-			mc_assets.block_texture_slot_map[?texturename] = minecraft_assets_block_texture_slot_encode(size, t)
-			mc_assets.block_texture_opaque_slot_map[?texturename] = minecraft_assets_block_texture_slot_encode(size, t)
-		}
-	}
-}
-
-/// minecraft_assets_block_texture_slot_encode(e_block_sheet, Real)
-/// @desc Encodes a texture-sheet page and its cell slot for the texture lookup maps.
-function minecraft_assets_block_texture_slot_encode(texturepage, slot)
-{
-	return slot * e_block_sheet.amount + texturepage
-}
-
-/// minecraft_assets_texture_picker_slot_decode(Real, Array)
-/// @desc Returns the sheet index and sheet-local slot for a contiguous picker slot.
-function minecraft_assets_texture_picker_slot_decode(slot, slotlists)
-{
-	for (var sheet = 0; sheet < array_length(slotlists); sheet++)
-	{
-		var slotcount = ds_list_size(slotlists[sheet])
-		if (slot < slotcount)
-			return array(sheet, slot)
-		slot -= slotcount
-	}
-
-	return array(-1, -1)
-}
-
-/// minecraft_assets_texture_picker_slot_find(StringType, Array)
-/// @desc Returns a contiguous picker slot for a texture name, or -1 when absent.
-function minecraft_assets_texture_picker_slot_find(texturename, slotlists)
-{
-	var slotoffset = 0
-	for (var sheet = 0; sheet < array_length(slotlists); sheet++)
-	{
-		var slot = ds_list_find_index(slotlists[sheet], texturename)
-		if (slot >= 0)
-			return slotoffset + slot
-		slotoffset += ds_list_size(slotlists[sheet])
-	}
-
-	return -1
-}
-
-/// minecraft_assets_block_texture_picker_slot_decode(Real)
-/// @desc Decodes a contiguous block picker slot, including the animated page.
-function minecraft_assets_block_texture_picker_slot_decode(slot)
-{
-	for (var sheet = 0; sheet < e_block_sheet.static_amount; sheet++)
-	{
-		var slotcount = ds_list_size(mc_assets.block_texture_list[sheet])
-		if (slot < slotcount)
-			return array(sheet, slot)
-		slot -= slotcount
-	}
-
-	if (slot < ds_list_size(mc_assets.block_texture_ani_list))
-		return [e_block_sheet.ANIMATED, slot]
-	return array(-1, -1)
-}
-
-/// minecraft_assets_block_texture_picker_slot_find(StringType)
-/// @desc Returns the contiguous block picker slot for a texture name, or -1 when absent.
-function minecraft_assets_block_texture_picker_slot_find(texturename)
-{
-	var slotoffset = 0
-	for (var sheet = 0; sheet < e_block_sheet.static_amount; sheet++)
-	{
-		var slot = ds_list_find_index(mc_assets.block_texture_list[sheet], texturename)
-		if (slot >= 0)
-			return slotoffset + slot
-		slotoffset += ds_list_size(mc_assets.block_texture_list[sheet])
-	}
-
-	var slot = ds_list_find_index(mc_assets.block_texture_ani_list, texturename)
-	return slot >= 0 ? slotoffset + slot : -1
-}
-
-/// minecraft_assets_block_texture_tag_base(StringType, StringType)
-/// @desc Returns a texture name without a trailing render tag, if it has one.
-function minecraft_assets_block_texture_tag_base(texturename, tag)
-{
-	var taglength = string_length(tag)
-	var namelength = string_length(texturename)
-	if (namelength <= taglength)
-		return undefined
-
-	var tagstart = namelength - taglength + 1
-	if (string_copy(texturename, tagstart, taglength) != tag)
-		return undefined
-
-	return string_delete(texturename, tagstart, taglength)
 }

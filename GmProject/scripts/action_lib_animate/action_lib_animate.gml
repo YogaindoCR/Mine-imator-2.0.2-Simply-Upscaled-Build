@@ -1,5 +1,3 @@
-/// action_lib_animate([place])
-
 function action_lib_animate(place = false)
 {
 	if (history_undo)
@@ -12,7 +10,7 @@ function action_lib_animate(place = false)
 				instance_destroy()
 
 		if (history_data.scenery_replace_ground)
-			background_ground_show = history_data.scenery_ground_show
+			env_ground_show = history_data.scenery_ground_show
 	}
 	else
 	{
@@ -26,19 +24,21 @@ function action_lib_animate(place = false)
 			par = save_id_find(history_data.parent_save_id)
 			if (par = null)
 				par = app
+			
 			sceneryreplaceground = history_data.scenery_replace_ground
 		}
 		else
 		{
 			hobj = history_set(action_lib_animate)
-			hobj.value_default = array()
+			hobj.value_default = []
 			hobj.parent_save_id = save_id_get(app)
+			
 			if (temp_edit.type = e_temp_type.SCENERY && temp_edit.scenery != null && setting_scenery_replace_ground &&
 				temp_edit.scenery.scenery_size[X] > scenery_large_threshold && temp_edit.scenery.scenery_size[Y] > scenery_large_threshold)
 			{
 				sceneryreplaceground = true
 				hobj.scenery_replace_ground = true
-				hobj.scenery_ground_show = background_ground_show
+				hobj.scenery_ground_show = env_ground_show
 			}
 		}
 		
@@ -50,7 +50,7 @@ function action_lib_animate(place = false)
 		
 		if (sceneryreplaceground)
 			with (tl)
-				tl_replace_ground()
+				tl_scenery_replace_ground()
 
 		with (hobj)
 			tl_save_id = save_id_get(tl)
@@ -79,12 +79,12 @@ function action_lib_animate(place = false)
 			}
 		}
 
-		if (place && !history_redo && setting_place_new && !keyboard_check(vk_shift) &&
+		if (is_cpp() && place && !history_redo && setting_place_new && !keyboard_check(vk_shift) &&
 			(tl.type != e_tl_type.SCENERY || tl.temp.scenery != null) &&
 			(tl.type != e_tl_type.MODEL || tl.temp.model != null) &&
 			!sceneryreplaceground &&
 			tl.value_type[e_value_type.TRANSFORM_POS])
-			app_start_place(false, tl, true)
+			app_place_start(false, tl, true)
 		
 		if (!history_redo)
 			hobj.tl_animated = tl.animated
@@ -92,5 +92,6 @@ function action_lib_animate(place = false)
 	
 	tl_update_list()
 	tl_update_matrix()
+	
 	project_update_counts()
 }

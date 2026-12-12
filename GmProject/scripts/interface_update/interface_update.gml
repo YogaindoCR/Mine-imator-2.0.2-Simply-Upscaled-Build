@@ -1,22 +1,4 @@
-/// interface_update()
-/// @desc Updates interface colors based on selected theme
-
-function color_ease(color, colorgoal)
-{
-	var rgb_old, rgb_new;
-	rgb_old = [color_get_red(color), color_get_green(color), color_get_blue(color)]
-	rgb_new = [color_get_red(colorgoal), color_get_green(colorgoal), color_get_blue(colorgoal)]
-	
-	for (var i = 0; i <= 2; i++)
-		rgb_old[i] += (rgb_new[i] - rgb_old[i]) / max(1, 4 / delta)
-	
-	return make_color_rgb(rgb_old[0], rgb_old[1], rgb_old[2])
-}
-
-function alpha_ease(old, goal)
-{
-	return old + (goal - old) / max(1, 4 / delta)
-}
+/// @desc Updates interface colors based on selected theme.
 
 function interface_update()
 {
@@ -26,6 +8,7 @@ function interface_update()
 		c_level_middle = color_ease(c_level_middle, level_middle)
 		c_level_bottom = color_ease(c_level_bottom, level_bottom)
 		c_input_background = color_ease(c_input_background, input_background)
+		c_toolbar = color_ease(c_toolbar, toolbar)
 		//c_viewport_top = color_ease(c_viewport_top, viewport_top)
 		//c_viewport_bottom = color_ease(c_viewport_bottom, viewport_bottom)
 		

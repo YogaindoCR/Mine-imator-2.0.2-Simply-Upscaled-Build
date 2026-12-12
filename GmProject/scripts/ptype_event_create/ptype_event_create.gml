@@ -1,4 +1,3 @@
-/// ptype_event_create()
 /// @desc Create event of obj_particle_type.
 
 function ptype_event_create()
@@ -9,7 +8,7 @@ function ptype_event_create()
 	
 	name = ""
 	temp = particle_template
-	text = text_get("particleeditortypetextsample")
+	text = text_get("particle_editor/type/text_sample")
 	spawn_rate = 0
 	sprite_vbuffer_amount = 0
 	sprite_vbuffer[0] = null
@@ -136,8 +135,13 @@ function ptype_event_create()
 	orbit = false
 	
 	text_vbuffer = null
-	text_texture = [null, null]
+	text_texture = [ null, null ]
 	text_string = ""
 	text_res = null
 	text_3d = false
+	text_3d_prev = false
+	text_halign_prev = "center"
+	text_valign_prev = "center"
+	text_aa_prev = true
+	text_outline_size_prev = 3
 }

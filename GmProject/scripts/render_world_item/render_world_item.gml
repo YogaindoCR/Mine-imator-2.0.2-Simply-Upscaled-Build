@@ -1,6 +1,7 @@
-/// render_world_item(vbuffer, resource, sheet, is3d, facecamera, bounce, rotate, [realtime])
-/// @arg vbuffer
-/// @arg resource
+/// @arg vertexbuffer
+/// @arg diffuse
+/// @arg normal
+/// @arg material
 /// @arg sheet
 /// @arg is3d
 /// @arg facecamera
@@ -8,92 +9,72 @@
 /// @arg rotate
 /// @arg [realtime]
 
-function render_world_item(vbuffer, res, sheet, is3d, facecamera, bounce, rotate, realtime = false)
+function render_world_item(vbuf, resdif, resnorm, resmat, sheet, is3d, facecamera, bounce, rotate, realtime = false)
 {
-	for (var c = e_texture_channel.DIFFUSE; c <= e_texture_channel.MATERIAL; c++)
-		res[c] = res_eval(res[c])
+	if (render_fast_pass)
+		return render_world_item_fast(vbuf, resdif, sheet, is3d, facecamera, bounce, rotate, realtime)
 	
-	if (facecamera)
-	{
-		var mat, rotz, rotmat;
-		mat = matrix_get(matrix_world)
-		rotz = 90 + point_direction(mat[MAT_X], mat[MAT_Y], proj_from[X], proj_from[Y])
-		rotmat = matrix_build(-8, -0.5 * is3d, 0, 0, 0, 0, 1, 1, 1);
-		rotmat = matrix_multiply(rotmat, matrix_build(8, 0.5 * is3d, 0, 0, 0, rotz, 1, 1, 1))
-		matrix_world_multiply_pre(rotmat)
-	}
+	var texmat, texnorm;
+	resdif = res_eval(resdif)
+	resnorm = res_eval(resnorm)
+	resmat = res_eval(resmat)
 	
-	else if (rotate)
-	{
-		var d, t, offz, mat, rotz, rotmat;
-		d = 60 * 6
-		t = (realtime ? current_step : app.background_time) mod d * 360
-		offz = t/360
-		mat = matrix_get(matrix_world)
-		rotmat = matrix_build(-8, -0.5 * is3d, 0, 0, 0, 0, 1, 1, 1);
-		rotmat = matrix_multiply(rotmat, matrix_build(8, 0.5 * is3d, 0, 0, 0, offz, 1, 1, 1))
-		matrix_world_multiply_pre(rotmat)
-	}
+	texmat = ((resmat.type = e_res_type.PACK && !resmat.pack_has_materials) ? 0 : resmat.item_sheet_texture_material[sheet])
+	texnorm = ((resnorm.type = e_res_type.PACK && !resnorm.pack_has_normals) ? 0 : resnorm.item_sheet_texture_normal[sheet])
+
+	if (texmat = null && resmat.type != e_res_type.PACK)
+		texmat = resmat.texture
+
+	if (texnorm = null && resnorm.type != e_res_type.PACK)
+		texnorm = resnorm.texture
 	
-	if (bounce)
-	{
-		var d, t, offz;
-		d = 60 * 3
-		t = (realtime ? current_step : app.background_time) mod d * 2
-		if (t < d)
-			offz = ease("easeinoutquad", t / d) * 2 - 1
-		else
-			offz = 1 - ease("easeinoutquad", (t - d) / d) * 2
-		matrix_world_multiply_post(matrix_build(0, 0, (realtime ? 0 : 2) + offz * 1.5, 0, 0, 0, 1, 1, 1))
-	}
+	render_apply_res(resdif)
 	
-	if (res[e_texture_channel.DIFFUSE].item_sheet_texture[sheet] != null)
-		render_set_texture(res[e_texture_channel.DIFFUSE].item_sheet_texture[sheet])
+	if (facecamera || bounce || rotate)
+		matrix_set(matrix_world, render_world_get_item_transform(matrix_get(matrix_world), facecamera, bounce, rotate, true, is3d, realtime))
+	
+	if (resdif.item_sheet_texture[sheet] != null)
+		render_set_texture(resdif, resdif.item_sheet_texture[sheet])
 	else
-		render_set_texture(res[e_texture_channel.DIFFUSE].texture)
+		render_set_texture(resdif, resdif.texture)
 	
-	if (res[e_texture_channel.MATERIAL] != null && res[e_texture_channel.MATERIAL] != mc_res)
+	if (texmat != null && texmat != 0)
 	{
 		if (shader_uniform_metallic != 0)
 		{
 			shader_uniform_metallic = 0
-			render_set_uniform("uMetallic", shader_uniform_metallic)
+			render_set_uniform(e_uniform.METALLIC, shader_uniform_metallic)
 		}
 		
 		if (shader_uniform_roughness != 0)
 		{
 			shader_uniform_roughness = 0
-			render_set_uniform("uRoughness", shader_uniform_roughness)
+			render_set_uniform(e_uniform.ROUGHNESS, shader_uniform_roughness)
 		}
 		
 		if (shader_uniform_emissive != 0)
 		{
 			shader_uniform_emissive = 0
-			render_set_uniform("uEmissive", shader_uniform_emissive)
+			render_set_uniform(e_uniform.EMISSIVE, shader_uniform_emissive)
 		}
 		
-		if (res[e_texture_channel.MATERIAL].item_sheet_texture_material[sheet] != null)
-			render_set_texture(res[e_texture_channel.MATERIAL].item_sheet_texture_material[sheet], "Material")
-		else
-			render_set_texture(res[e_texture_channel.MATERIAL].texture, "Material")
+		if (shader_uniform_normal_strength != 0)
+		{
+			shader_uniform_normal_strength = 0
+			render_set_uniform(e_uniform.NORMAL_STRENGTH, shader_uniform_normal_strength)
+		}
 		
-		render_set_uniform_int("uMaterialFormat", res[e_texture_channel.MATERIAL].material_format)
+		render_set_texture(resmat, texmat, e_texture_channel.MATERIAL)
+		
+		render_set_uniform_int(e_uniform.MATERIAL_FORMAT, resmat.material_format)
 	}
 	else
 	{
-		render_set_texture(spr_default_material, "Material")
-		render_set_uniform_int("uMaterialFormat", e_material.FORMAT_NONE)
+		render_set_texture(null, 0, e_texture_channel.MATERIAL)
+		render_set_uniform_int(e_uniform.MATERIAL_FORMAT, e_material.FORMAT_NONE)
 	}
 	
-	if (res[e_texture_channel.NORMAL] != null && res[e_texture_channel.NORMAL] != mc_res)
-	{
-		if (res[e_texture_channel.NORMAL].item_sheet_texture_normal[sheet] != null)
-			render_set_texture(res[e_texture_channel.NORMAL].item_sheet_texture_normal[sheet], "Normal")
-		else
-			render_set_texture(res[e_texture_channel.NORMAL].texture, "Normal")
-	}
-	else
-		render_set_texture(spr_default_normal, "Normal")
+	render_set_texture(resnorm, texnorm, e_texture_channel.NORMAL)
 	
-	vbuffer_render(vbuffer)
+	vbuffer_render(vbuf)
 }

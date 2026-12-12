@@ -1,8 +1,6 @@
-/// action_bench_particles_import()
-
 function action_bench_particles_import()
 {
-	var fn, temp, presetname;
+	var fn, presetname, temp;
 	fn = file_dialog_open_particles()
 	if (!file_exists_lib(fn))
 		return 0
@@ -15,8 +13,8 @@ function action_bench_particles_import()
 		type = e_temp_type.PARTICLE_SPAWNER
 		temp_particles_init()
 		
-		if (text_exists("benchparticles" + presetname))
-			name = text_get("benchparticles" + presetname)
+		if (text_exists("bench/particles/" + presetname))
+			name = text_get("bench/particles/" + presetname)
 		else
 			name = presetname
 		
@@ -27,6 +25,7 @@ function action_bench_particles_import()
 
 	with (temp)
 		temp_add_lists()
+	
 	bench_settings.particle_preset = temp
 	action_bench_particles_folder("project")
 }

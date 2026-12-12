@@ -1,4 +1,3 @@
-/// action_tl_select(timeline)
 /// @arg timeline
 
 function action_tl_select(tl)
@@ -15,22 +14,30 @@ function action_tl_select(tl)
 	}
 	else
 	{
-		var shift, par, hobj;
+		var hobj, shift, par;
 		hobj = null
 		
 		if (history_redo)
 		{
 			tl = save_id_find(history_data.tl_save_id)
+			if (tl = null)
+				return 0
+
 			shift = history_data.shift
 		}
 		else
 		{
+			if (tl.selected)
+				return 0
+
 			shift = keyboard_check(vk_shift)
 			hobj = history_set(action_tl_select)
+			
 			with (hobj)
 			{
-				id.tl_save_id = save_id_get(tl)
-				id.shift = shift
+				self.tl_save_id = save_id_get(tl)
+				self.shift = shift
+				
 				history_save_tl_select()
 				extend_amount = 0
 			}
@@ -46,15 +53,15 @@ function action_tl_select(tl)
 				extend_value[extend_amount] = par.tree_extend
 				extend_amount++
 			}
+			
 			par.tree_extend = true
 			par = par.parent
 		}
 		
 		// Select
 		if (!shift)
-		{
 			tl_deselect_all()
-		}
+		
 		with (tl)
 		{
 			tl_update_recursive_select()
@@ -65,12 +72,8 @@ function action_tl_select(tl)
 	app_update_tl_edit()
 	
 	// Pick as structure for build tool
-	if (place_build && tl_edit != null && instance_exists(tl_edit) && type_is_structure(tl_edit.type))
-	{
-		action_build_structure(tl_edit, true)
-		place_target_tl = null
-		place_view_pos = null
-	}
+	if (place_build && tl_edit != null && instance_exists(tl_edit))
+		action_build_structure_select(tl_edit)
 
 	tl_update_list()
 }

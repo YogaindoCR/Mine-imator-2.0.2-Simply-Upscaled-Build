@@ -1,5 +1,3 @@
-/// tl_value_spawn()
-
 function tl_value_spawn()
 {
 	// Cameras copy the work camera
@@ -14,6 +12,7 @@ function tl_value_spawn()
 			app.cam_work_roll,
 			app.cam_work_angle_look_xy - 90
 		))
+		value[e_value.CAM_FOV] = app.setting_work_camera_fov
 	}
 	
 	// Model part values
@@ -31,9 +30,9 @@ function tl_value_spawn()
 	}
 	
 	// Background objects inherit current settings
-	else if (type = e_tl_type.BACKGROUND)
+	else if (type = e_tl_type.ENVIRONMENT)
 	{
-		for (var v = e_value.BG_SKY_MOON_PHASE; v <= e_value.BG_TEXTURE_ANI_SPEED; v++)
+		for (var v = e_value.ENV_SKY_MOON_PHASE; v <= e_value.ENV_BRIGHTNESS; v++)
 			value[v] = tl_value_default(v)
 	}
 	

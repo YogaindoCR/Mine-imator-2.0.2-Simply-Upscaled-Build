@@ -1,6 +1,3 @@
-/// project_load_timeline(map)
-/// @arg map
-
 function project_load_timeline(map)
 {
 	if (!ds_map_valid(map))
@@ -13,29 +10,61 @@ function project_load_timeline(map)
 		save_id_map[?load_id] = load_id
 		
 		var typename = value_get_string(map[?"type"]);
-		if (typename = "bodypart")
-			typename = "modelpart"
+		if (ds_map_exists(legacy_type_name_map, typename))
+			typename = legacy_type_name_map[?typename]
+		
 		type = ds_list_find_index(tl_type_name_list, typename)
 		name = value_get_string(map[?"name"], name)
 		
 		temp = value_get_save_id(map[?"temp"], temp)
 		has_temp = value_get_real(map[?"has_temp"], type < e_temp_type.amount)
 		animated = value_get_real(map[?"animated"], animated)
-		if (type = e_tl_type.AUDIO_TRACK || type = e_tl_type.BACKGROUND)
+		
+		if (type = e_tl_type.AUDIO_TRACK)
 			animated = true
+		
 		color_tag = value_get_real(map[?"color_tag"], color_tag)
 		hide = value_get_real(map[?"hide"], hide)
 		lock = value_get_real(map[?"lock"], lock)
 		ghost = value_get_real(map[?"ghost"], ghost)
-		depth = value_get_real(map[?"depth"], depth)
+		
+		if (load_format >= e_project.FORMAT_210)
+		{
+			render_depth = value_get_real(map[?"render_depth"], render_depth)
+			render_depth_custom = value_get_real(map[?"render_depth_custom"], render_depth_custom)
+		}
+		else
+			render_depth = value_get_real(map[?"depth"], render_depth)
 		
 		if (type = e_tl_type.MODEL_PART)
 			model_part_name = value_get_string(map[?"model_part_name"], model_part_name)
 		
-		if (type = e_tl_type.TEXT)
-			text = value_get_string(map[?"text"], text)
+		else if (type = e_tl_type.TEXT)
+		{
+			if (load_format < e_project.FORMAT_210)
+			{
+				value_default[e_value.TEXT_OUTLINE_COLOR] = c_white
+				value[e_value.TEXT_OUTLINE_COLOR] = c_white
+			}
+			value_default[e_value.TEXT] = value_get_string(map[?"text"], value_default[e_value.TEXT])
+			text_aa = value_get_real(map[?"text_aa"], text_aa)
+		}
+		
+		else if (type = e_tl_type.CAMERA_EFFECT)
+			camera_effect_type = value_get_real(map[?"camera_effect_type"], e_cam_fx.FADE)
 		
 		part_of = value_get_save_id(map[?"part_of"], part_of)
+		
+		block_build_name = value_get_string(map[?"block_build_name"], "")
+		block_build_state = value_get_state_vars(map[?"block_build_state"])
+		
+		if (block_build_name != "")
+		{
+			var builddata = block_get_name_state(block_build_name, block_build_state);
+			block_build_name = builddata[0]
+			block_build_state = builddata[1]
+		}
+		
 		if (((type = e_tl_type.EQUIPMENT || type = e_tl_type.SPECIAL_BLOCK) && part_of != null) ||
 			(type = e_tl_type.SPECIAL_BLOCK && !has_temp))
 		{
@@ -73,38 +102,40 @@ function project_load_timeline(map)
 
 			if (pattern_type != "")
 			{
-				var base_color, pattern_list, color_list;
+				var basecolor, patternlist, colorlist;
 				
 				if (load_format < e_project.FORMAT_200_PRE_5)
 				{
-					base_color = value_get_string(map[?"banner_base_color"], "white")
-					pattern_list = map[?"banner_pattern_list"]
-					color_list = map[?"banner_color_list"]
+					basecolor = value_get_string(map[?"banner_base_color"], "white")
+					patternlist = map[?"banner_pattern_list"]
+					colorlist = map[?"banner_color_list"]
 				}
 				else
 				{
-					base_color = value_get_string(map[?"pattern_base_color"], "white")
-					pattern_list = map[?"pattern_pattern_list"]
-					color_list = map[?"pattern_color_list"]
+					basecolor = value_get_string(map[?"pattern_base_color"], "white")
+					patternlist = map[?"pattern_pattern_list"]
+					colorlist = map[?"pattern_color_list"]
 				}
 
-				pattern_base_color = minecraft_swatch_dyes.map[?base_color]
+				pattern_base_color = minecraft_swatch_dyes.map[?basecolor]
 
-				if (ds_list_valid(pattern_list))
+				if (ds_list_valid(patternlist))
 				{
-					pattern_pattern_list = array()
-					for (var p = 0; p < ds_list_size(pattern_list); p++)
-						array_add(pattern_pattern_list, pattern_list[|p])
+					pattern_pattern_list = []
+					for (var p = 0; p < ds_list_size(patternlist); p++)
+						array_add(pattern_pattern_list, patternlist[|p])
 				}
 				
-				if (ds_list_valid(color_list))
+				if (ds_list_valid(colorlist))
 				{
-					pattern_color_list = array()
-					for (var c = 0; c < ds_list_size(color_list); c++)
-						array_add(pattern_color_list, minecraft_swatch_dyes.map[? color_list[|c]])
+					pattern_color_list = []
+					for (var c = 0; c < ds_list_size(colorlist); c++)
+						array_add(pattern_color_list, minecraft_swatch_dyes.map[? colorlist[|c]])
 				}
 			}
 		}
+		
+		// Block part
 		else if (part_of != null && type = e_tl_type.BLOCK)
 		{
 			var blockmap = map[?"block"];
@@ -132,6 +163,8 @@ function project_load_timeline(map)
 				}
 			}
 		}
+		
+		// Block without template
 		else if (type = e_tl_type.BLOCK && !has_temp)
 		{
 			var directblockmap = map[?"block"];
@@ -143,11 +176,97 @@ function project_load_timeline(map)
 				block_tex_material = value_get_save_id(directblockmap[?"tex_material"], project_pack_res)
 				block_tex_normal = value_get_save_id(directblockmap[?"tex_normal"], project_pack_res)
 				block_randomize = value_get_real(directblockmap[?"randomize"], true)
+				block_transform = value_get_real(directblockmap[?"transform"], block_transform)
 				block_repeat_enable = value_get_real(directblockmap[?"repeat_enable"], false)
 				block_repeat = value_get_point3D(directblockmap[?"repeat"], vec3(1))
 				block_center_legacy = false
 				block_center = value_get_real(directblockmap[?"center"], false)
-				block_vbuffer = null
+			}
+		}
+		
+		// Text
+		else if (type = e_tl_type.TEXT && !has_temp && part_of = null)
+		{
+			text_font = value_get_save_id(map[?"text_font"], project_pack_res)
+			text_3d = value_get_real(map[?"text_3d"], false)
+			text_face_camera = value_get_real(map[?"text_face_camera"], false)
+		}
+
+		if (type = e_tl_type.STRUCTURE)
+		{
+			block_tex = value_get_save_id(map[?"block_tex"], project_pack_res)
+			block_tex_material = value_get_save_id(map[?"block_tex_material"], project_pack_res)
+			block_tex_normal = value_get_save_id(map[?"block_tex_normal"], project_pack_res)
+		}
+
+		// Map legacy block
+		if (type = e_tl_type.BLOCK && (part_of != null || !has_temp))
+		{
+			var blockdata = block_get_name_state(block_name, block_state);
+			block_name = blockdata[0]
+			block_state = blockdata[1]
+		}
+
+		// Added blocks to structures and scenery
+		if (type_is_structure(type))
+		{
+			var palette, blocks;
+			palette = map[?"blocks_added_palette"]
+			blocks = map[?"blocks_added"]
+
+			if (ds_list_valid(palette) && ds_list_valid(blocks))
+			{
+				blocks_added_palette = []
+				blocks_added = []
+
+				for (var i = 0; i < ds_list_size(palette); i++)
+				{
+					var entry, block, vars, stateid;
+					entry = palette[|i]
+					block = null
+					vars = []
+					stateid = 0
+
+					if (ds_list_valid(entry) && ds_list_size(entry) > 0)
+					{
+						for (var s = 1; s < ds_list_size(entry); s++)
+						{
+							if (!is_string(entry[|s]))
+								continue
+
+							var prop = string_get_state_vars(entry[|s]);
+							if (is_array(prop))
+								state_vars_add(vars, prop)
+						}
+
+						// Map legacy block
+						var blockdata = block_get_name_state(entry[|0], vars);
+						block = mc_assets.block_name_map[?blockdata[0]]
+						vars = blockdata[1]
+					}
+
+					if (is_undefined(block))
+						block = null
+
+					if (block != null)
+						stateid = block_get_state_id(block, vars)
+
+					array_add(blocks_added_palette, [ block != null ? block.block_id : 0, stateid, state_vars_get_value(vars, "waterlogged") = "true" ], false)
+				}
+
+				for (var i = 0; i < ds_list_size(blocks); i++)
+				{
+					var entry = blocks[|i];
+					if (!ds_list_valid(entry) || ds_list_size(entry) != 2)
+						continue
+
+					var pos, index;
+					pos = value_get_point3D(entry[|0])
+					index = value_get_real(entry[|1], -1)
+					
+					if (pos != null && index >= 0 && index < array_length(blocks_added_palette) && index = floor(index))
+						array_add(blocks_added, [ pos, index ], false)
+				}
 			}
 		}
 		
@@ -160,16 +279,59 @@ function project_load_timeline(map)
 		}
 		
 		// Default values
-		project_load_values(map[?"default_values"], value_default)
+		if (type = e_tl_type.ENVIRONMENT && load_format < e_project.FORMAT_210)
+		{
+			value_default[e_value.ENV_SKY_TIME] = -45
+			value_default[e_value.ENV_SKY_ROTATION] = 0
+			value_default[e_value.ENV_SKY_CLOUDS_OFFSET_Z] = 1024
+		}
+
+		var defaultmap = map[?"default_values"];
+		project_load_values(defaultmap, value_default)
+		project_load_values_update_default(defaultmap, value_default)
+		
+		if (!animated)
+		{
+			value = array_copy_1d(value_default)
+			var currentmap = map[?"current_values"];
+			if (ds_map_valid(currentmap))
+				project_load_values(currentmap, value)
+		}
+		
+		if (load_format < e_project.FORMAT_210 && type = e_tl_type.CAMERA)
+		{
+			legacy_camera_effect_default = array_create(e_cam_fx.amount, false)
+			legacy_camera_effect_available = array_create(e_cam_fx.amount, false)
+			legacy_camera_effect_default[e_cam_fx.FADE] = (value_default[e_value.ALPHA] < 1 || value_default[e_value.MIX_PERCENT] > 0)
+			
+			for (var fx = e_cam_fx.SHAKE; fx < e_cam_fx.amount; fx++)
+				if (ds_map_valid(defaultmap))
+					legacy_camera_effect_default[fx] = value_get_real(defaultmap[?camera_effect_legacy_name_list[|fx]], false)
+			
+			for (var fx = 0; fx < e_cam_fx.amount; fx++)
+				legacy_camera_effect_available[fx] = legacy_camera_effect_default[fx]
+		}
+		
+		// Preserve anti-aliasing from legacy frame values
+		if (type = e_tl_type.TEXT && ds_map_valid(defaultmap))
+			text_aa = text_aa || value_get_real(defaultmap[?"TEXT_AA"], false)
 		
 		// Keyframes
-		var kfmap = map[?"keyframes"];
+		var kfmap, texttemplatesettings;
+		kfmap = map[?"keyframes"]
+		texttemplatesettings = value_get_real(map[?"text_template_settings"], false)
+		
 		if (ds_map_valid(kfmap))
 		{
 			var key = ds_map_find_first(kfmap);
 			keyframe_array = 0
 			while (!is_undefined(key))
 			{
+				var framemap = kfmap[?key];
+				
+				if (type = e_tl_type.TEXT && ds_map_valid(framemap))
+					text_aa = text_aa || value_get_real(framemap[?"TEXT_AA"], false)
+					
 				with (new_obj(obj_keyframe))
 				{
 					position = string_get_real(key)
@@ -182,7 +344,26 @@ function project_load_timeline(map)
 						value[v] = other.value_default[v]
 					
 					project_load_values(kfmap[?key], value)
-					project_load_values_update()
+					project_load_values_update(kfmap[?key])
+					
+					if (load_format < e_project.FORMAT_210 && other.type = e_tl_type.CAMERA)
+					{
+						legacy_camera_effect_enabled = array_create(e_cam_fx.amount, false)
+						legacy_camera_effect_enabled[e_cam_fx.FADE] = (value[e_value.ALPHA] < 1 || value[e_value.MIX_PERCENT] > 0)
+						
+						for (var fx = e_cam_fx.SHAKE; fx < e_cam_fx.amount; fx++)
+							legacy_camera_effect_enabled[fx] = value_get_real(framemap[?camera_effect_legacy_name_list[|fx]], other.legacy_camera_effect_default[fx])
+						
+						for (var fx = 0; fx < e_cam_fx.amount; fx++)
+							if (legacy_camera_effect_enabled[fx])
+								other.legacy_camera_effect_available[fx] = true
+					}
+					
+					if (other.type = e_tl_type.TEXT && other.has_temp && !texttemplatesettings)
+					{
+						value[e_value.TEXT_CUSTOM_ALIGNMENT] = true
+						value[e_value.TEXT_CUSTOM_OUTLINE] = true
+					}
 					
 					other.keyframe_array[position] = id
 				}
@@ -193,6 +374,27 @@ function project_load_timeline(map)
 			for (var i = 0; i < array_length(keyframe_array); i++)
 				if (keyframe_array[i] > 0)
 					ds_list_add(keyframe_list, keyframe_array[i])
+		}
+		
+		// Convert sky and cloud defaults after legacy keyframes have inherited them
+		if (type = e_tl_type.ENVIRONMENT && load_format < e_project.FORMAT_210)
+		{
+			value_default[e_value.ENV_SKY_TIME] *= -1
+			value_default[e_value.ENV_SKY_CLOUDS_SPEED] *= -1
+			value_default[e_value.ENV_SKY_CLOUDS_OFFSET_Y] *= -1
+
+			if (!animated)
+			{
+				value[e_value.ENV_SKY_TIME] *= -1
+				value[e_value.ENV_SKY_CLOUDS_SPEED] *= -1
+				value[e_value.ENV_SKY_CLOUDS_OFFSET_Y] *= -1
+			}
+		}
+
+		if (type = e_tl_type.TEXT && has_temp && !texttemplatesettings)
+		{
+			value_default[e_value.TEXT_CUSTOM_ALIGNMENT] = true
+			value_default[e_value.TEXT_CUSTOM_OUTLINE] = true
 		}
 		
 		parent = value_get_save_id(map[?"parent"], parent)
@@ -220,8 +422,6 @@ function project_load_timeline(map)
 			inherit_pose = value_get_real(inheritmap[?"pose"], inherit_pose)
 		}
 		
-		scale_resize = value_get_real(map[?"scale_resize"], scale_resize)
-		
 		rot_point_custom = value_get_real(map[?"rot_point_custom"], rot_point_custom)
 		rot_point = value_get_point3D(map[?"rot_point"], rot_point)
 		
@@ -229,11 +429,13 @@ function project_load_timeline(map)
 		texture_blur = value_get_real(map[?"texture_blur"], texture_blur)
 		texture_filtering = value_get_real(map[?"texture_filtering"], texture_filtering)
 		shadows = value_get_real(map[?"shadows"], shadows)
+		realistic_falloff = value_get_real(map[?"realistic_falloff"], realistic_falloff)
 		ssao = value_get_real(map[?"ssao"], ssao)
 		glow = value_get_real(map[?"glow"], glow)
 		glow_texture = value_get_real(map[?"glow_texture"], glow_texture)
 		only_render_glow = value_get_real(map[?"only_render_glow"], only_render_glow)
-		glint_mode = value_get_real(map[?"glint_mode"], glint_mode)
+		glint_mode = value_get_real(map[?"glint_mode"], e_glint.NONE)
+		glint_enabled = value_get_real(map[?"glint_enabled"], glint_mode != e_glint.NONE)
 		glint_scale = value_get_real(map[?"glint_scale"], glint_scale)
 		glint_speed = value_get_real(map[?"glint_speed"], glint_speed)
 		glint_strength = value_get_real(map[?"glint_strength"], glint_strength)
@@ -248,15 +450,28 @@ function project_load_timeline(map)
 			wind_terrain = value_get_real(map[?"wind_terrain"], wind_terrain)
 		}
 		
-		hq_hiding = value_get_real(map[?"hq_hiding"], hq_hiding)
-		lq_hiding = value_get_real(map[?"lq_hiding"], lq_hiding)
-		
+		var modevisible = map[?"mode_visible"];
+		if (ds_list_valid(modevisible))
+		{
+			for (var i = 0; i < min(ds_list_size(modevisible), e_renderer.COMMON); i++)
+				mode_visible[i] = value_get_real(modevisible[|i], mode_visible[i])
+		}
+		else
+		{
+			// Convert legacy quality hiding flags to renderer visibility
+			mode_visible[e_renderer.QUICK] = !value_get_real(map[?"lq_hiding"], false)
+			mode_visible[e_renderer.STANDARD] = mode_visible[e_renderer.QUICK]
+			mode_visible[e_renderer.REALISTIC] = !value_get_real(map[?"hq_hiding"], false)
+		}
+
 		blend_mode = value_get_string(map[?"blend_mode"], blend_mode)
 		
 		if (load_format < e_project.FORMAT_200_PRE_5)
 			alpha_mode = e_alpha_mode.BLEND
 		else
 			alpha_mode = value_get_real(map[?"alpha_mode"], alpha_mode)
+
+		scale_resize = value_get_real(map[?"scale_resize"], scale_resize)
 		
 		var pathmap = map[?"path"];
 		if (ds_map_valid(pathmap))

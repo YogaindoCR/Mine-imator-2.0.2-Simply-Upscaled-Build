@@ -1,12 +1,8 @@
-/// asset_load([filename])
+/// @desc Adds a file to the project. A file browser appears if no filename is given.
 /// @arg [filename]
-/// @desc Adds a file to the project.
-/// A file browser appears if no filename is given.
 
-function asset_load()
+function asset_load(fn = "")
 {
-	var fn;
-	
 	if (history_undo)
 	{
 		with (history_data)
@@ -23,9 +19,7 @@ function asset_load()
 		fn = history_data.filename
 	else
 	{
-		if (argument_count > 0)
-			fn = argument[0]
-		else
+		if (fn = "")
 			fn = file_dialog_open_asset()
 	}
 	
@@ -56,7 +50,7 @@ function asset_load()
 			if (directory_exists_lib(unzip_directory + "assets"))
 				action_res_pack_load(fn)
 			else
-				error("erroropenassetzip")
+				error("error/open_asset_zip")
 			return false
 		}
 	}
@@ -85,7 +79,9 @@ function asset_load()
 			return true
 		
 		case ".schematic":
+		case ".schem":
 		case ".nbt":
+		case ".litematic":
 		case ".blocks":
 			log("Opening scenery", fn)
 			action_lib_scenery_load(fn)
@@ -117,8 +113,8 @@ function asset_load()
 		case ".jpeg":
 		case ".dat":
 			log("Opening image", fn)
-			ds_list_add(popup_importimage.filenames, fn);
-			popup_importimage_show(popup_importimage.filenames[|0])
+			ds_list_add(popup_import_image.filenames, fn)
+			popup_import_image_show(popup_import_image.filenames[|0])
 			return true
 	}
 	

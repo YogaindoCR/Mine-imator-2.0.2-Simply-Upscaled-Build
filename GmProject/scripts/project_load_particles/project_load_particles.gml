@@ -1,6 +1,3 @@
-/// project_load_particles(map)
-/// @arg map
-
 function project_load_particles(map)
 {
 	if (!ds_map_valid(map))
@@ -49,8 +46,8 @@ function project_load_particles(map)
 			name = value_get_string(ptypemap[?"name"], name)
 			
 			// Translate name
-			if (other.id = app.bench_settings && text_exists("particletype" + name))
-				name = text_get("particletype" + name)
+			if (other.id = app.bench_settings && text_exists("particle/type/" + name))
+				name = text_get("particle/type/" + name)
 			
 			if (load_format < e_project.FORMAT_123_PRE_2)
 			{
@@ -61,7 +58,6 @@ function project_load_particles(map)
 			else
 			{
 				var temptype = value_get_string(ptypemap[?"temp_type"], "sheet");
-				
 				if (temptype = "sheet")
 					temp = particle_sheet
 				else if (temptype = "template")

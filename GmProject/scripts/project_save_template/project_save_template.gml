@@ -1,5 +1,3 @@
-/// project_save_template()
-
 function project_save_template()
 {
 	json_save_object_start()
@@ -32,7 +30,7 @@ function project_save_template()
 			if (pattern_type != "")
 			{
 				var color = ds_map_find_key(minecraft_swatch_dyes.map, pattern_base_color);
-				if (color != undefined)
+				if (!is_undefined(color))
 					json_save_var("pattern_base_color", color)
 				else
 					json_save_var("pattern_base_color", "white")
@@ -85,7 +83,7 @@ function project_save_template()
 				
 				if (res_eval(item_tex).type = e_res_type.PACK)
 				{
-					var decodedslot = minecraft_assets_texture_picker_slot_decode(item_slot, mc_assets.item_texture_list)
+					var decodedslot = minecraft_assets_texture_picker_slot_decode(item_slot, mc_assets.item_texture_list);
 					if (decodedslot[0] >= 0)
 						json_save_var("name", mc_assets.item_texture_list[decodedslot[0]][|decodedslot[1]])
 					else
@@ -109,6 +107,7 @@ function project_save_template()
 				json_save_var_save_id("tex_material", block_tex_material)
 				json_save_var_save_id("tex_normal", block_tex_normal)
 				json_save_var_bool("randomize", block_randomize)
+				json_save_var_bool("transform", block_transform)
 				json_save_var_bool("repeat_enable", block_repeat_enable)
 				json_save_var_point3D("repeat", block_repeat)
 				json_save_var_bool("center", block_center)
@@ -160,6 +159,12 @@ function project_save_template()
 				json_save_var_save_id("font", text_font)
 				json_save_var_bool("3d", text_3d)
 				json_save_var_bool("face_camera", text_face_camera)
+				json_save_var_bool("aa", text_aa)
+				json_save_var_bool("outline", text_outline)
+				json_save_var_color("outline_color", text_outline_color)
+				json_save_var("outline_size", text_outline_size)
+				json_save_var("halign", text_halign)
+				json_save_var("valign", text_valign)
 			json_save_object_done()
 		}
 		else if (type = e_temp_type.PARTICLE_SPAWNER)

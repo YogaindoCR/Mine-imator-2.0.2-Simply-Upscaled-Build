@@ -1,21 +1,7 @@
-/// project_load_update()
 /// @desc Update program after reading a file.
 
 function project_load_update()
 {
-	// Doesn't use custom render settings
-	if (project_render_settings != "") 
-	{
-		// Load file
-		if (file_exists(render_directory + project_render_settings + ".mirender"))
-			action_load_render_settings(render_directory + project_render_settings + ".mirender")
-		else // Doesn't exist, set render settings to program default
-		{
-			project_render_settings = render_default
-			action_load_render_settings(render_default_file)
-		}
-	}
-	
 	// Load resources
 	with (obj_resource)
 		if (loaded)
@@ -26,18 +12,23 @@ function project_load_update()
 	
 	if (ds_priority_size(load_queue) > 0)
 		load_start(ds_priority_find_max(load_queue), res_load_start)
-	else if (popup != null)
+	
+	else if (popup_current != null)
 		popup_close()
 	
-	tl_update_list()
+	// Legacy cameras
+	if (load_format < e_project.FORMAT_210)
+		with (obj_timeline)
+			if (loaded && type = e_tl_type.CAMERA && is_array(legacy_camera_effect_available))
+				project_load_legacy_camera()
 	
 	// Update sky
-	if (background_loaded)
+	if (env_loaded)
 	{
-		background_sky_update_clouds()
-		background_ground_update_texture()
-		background_ground_update_texture_material()
-		background_ground_update_texture_normal()
+		env_sky_update_clouds()
+		env_ground_update_texture()
+		env_ground_update_texture_material()
+		env_ground_update_texture_normal()
 	}
 	
 	// Update scenery parts
@@ -67,12 +58,36 @@ function project_load_update()
 		
 		temp_update_armor(id)
 	}
+
+	tl_update_list()
 	
 	with (obj_timeline)
 	{
 		if (!loaded)
 			continue
+
+		// Restore model part tool defaults after binding the loaded model
+		if (type = e_tl_type.MODEL_PART && part_of != null && model_part != null)
+			show_tool_position = model_part.show_position
 		
+		// Restore custom depth where legacy timelines used it for transparency
+		if (load_format < e_project.FORMAT_210)
+		{
+			render_depth_custom = (render_depth != 0)
+			
+			if (!render_depth_custom)
+			{
+				for (var i = 0; i < ds_list_size(keyframe_list); i++)
+				{
+					if (keyframe_list[|i].value[e_value.ALPHA] < 1)
+					{
+						render_depth_custom = true
+						break
+					}
+				}
+			}
+		}
+
 		// Convert legacy bending
 		if (load_format < e_project.FORMAT_113 && model_part != null && model_part.bend_part != null)
 		{
@@ -115,7 +130,7 @@ function project_load_update()
 		if (type = e_tl_type.SCENERY && temp.scenery != null && load_format < e_project.FORMAT_110_PRE_1)
 		{
 			if (temp.scenery.ready)
-				tl_animate_scenery()
+				tl_scenery_animate()
 			else
 				scenery_animate = true
 		}
@@ -135,9 +150,9 @@ function project_load_update()
 		if (loaded)
 			ptype_update_sprite_vbuffers()
 	
-	tl_update_length()
-	
 	app.update_matrix = true
+	tl_update_length()
 	tl_update_matrix()
+	
 	project_update_counts()
 }

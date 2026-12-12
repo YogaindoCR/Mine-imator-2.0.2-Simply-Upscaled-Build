@@ -1,4 +1,3 @@
-/// res_load([reload])
 /// @desc Loads the file for the resource.
 
 function res_load(reload = false)
@@ -7,8 +6,14 @@ function res_load(reload = false)
 	fn = load_folder + "/" + filename
 	res = id
 	
-	debug("Loading " + res_type_name_list[|type], fn)
+	load_directory = load_folder
+	scenery_import_hobj = null
 	
+	if (type != e_res_type.SCHEMATIC)
+		debug("Loading " + res_type_name_list[|type], fn)
+	
+	res_clear_asset_picker_textures()
+
 	// Load from file
 	switch (type)
 	{
@@ -18,6 +23,8 @@ function res_load(reload = false)
 			ready = false
 			load_reload = reload
 			pack_cache_loaded = false
+			pack_has_materials = false
+			pack_has_normals = false
 			
 			with (app)
 			{
@@ -63,8 +70,10 @@ function res_load(reload = false)
 			{
 				if (block_sheet_texture[size] != null)
 					texture_free(block_sheet_texture[size])
+				
 				if (block_sheet_texture_material[size] != null)
 					texture_free(block_sheet_texture_material[size])
+				
 				if (block_sheet_texture_normal[size] != null)
 					texture_free(block_sheet_texture_normal[size])
 
@@ -78,7 +87,9 @@ function res_load(reload = false)
 				block_sheet_texture[e_block_sheet.STATIC16] = res_load_legacy_block_sheet(fn, load_format)
 				if (load_folder = save_folder)
 					filename = filename_new_ext(filename_name(fn), "_converted" + filename_ext(fn))
+				
 				texture_export(block_sheet_texture[e_block_sheet.STATIC16], save_folder + "/" + filename)
+				
 				type = e_res_type.BLOCK_SHEET
 			}
 			else
@@ -100,28 +111,62 @@ function res_load(reload = false)
 		case e_res_type.SCHEMATIC:
 		case e_res_type.FROM_WORLD:
 		{
+			res_update_display_name()
+
+			var hassource, packready;
+			hassource = file_exists_lib(fn)
+			packready = (!is_cpp() || app.project_pack = mc_res || (app.project_pack.ready && app.project_pack.block_json_map != null))
+
 			scenery_instant = false
-			if (type = e_res_type.SCHEMATIC && file_exists_lib(fn))
-				scenery_instant = file_get_size(fn) < scenery_instant_threshold
+			if (packready && type = e_res_type.SCHEMATIC && hassource && ds_priority_size(load_queue) = 0)
+				scenery_instant = (file_get_size(fn) < scenery_instant_threshold)
 			
 			// Load from cached mesh
-			var cachefn = fn + ".meshcache";
-			if (!reload && file_exists_lib(cachefn) && res_load_block_cache(cachefn))
-				break
+			var cachefn, loadcache;
+			cachefn = fn + ".meshcache"
+			loadcache = (packready || !hassource)
+
+			// Missing cache
+			if (!file_exists_lib(cachefn))
+				loadcache = false
+
+			// Skip cache on manual reload
+			else if (reload || world_reload)
+				loadcache = false
 				
+			// Legacy .nbt without metadata
+			else if (hassource && filename_ext(fn) = ".nbt" && !scenery_structure)
+				loadcache = false
+
+			// Rebuild missing metadata from the source
+			else if (hassource && (ds_map_size(scenery_block_map) = 0 || !scenery_tl_types_count_ready))
+				loadcache = false
+
+			if (loadcache && res_load_block_cache(cachefn, hassource))
+			{
+				res_load_scenery_filter_mask()
+
+				if (type = e_res_type.SCHEMATIC)
+					debug("Loaded schematic cache", cachefn)
+
+				break
+			}
+
 			ready = false
 			if (scenery_instant)
 			{
 				load_stage = "open"
-				while (!ready && load_stage != "")
+				while (!ready && load_stage != "" && scenery_instant)
 					res_load_scenery()
 			}
 			else
+			{
 				with (app)
 				{
 					ds_priority_add(load_queue, other.id, 1)
 					load_start(other.id, res_load_start)
 				}
+			}
 			
 			break
 		}
@@ -153,7 +198,7 @@ function res_load(reload = false)
 				
 				if (!map)
 				{
-					error("errorloadmap")
+					error("error/load_map")
 					break
 				}
 				else
@@ -229,43 +274,9 @@ function res_load(reload = false)
 				model_block_map = null
 			}
 			
-			// Create texture map (file.png/jpg->texture)
-			if (model_texture_map != null)
-			{
-				var key = ds_map_find_first(model_texture_map);
-				while (!is_undefined(key))
-				{
-					texture_free(model_texture_map[?key])
-					key = ds_map_find_next(model_texture_map, key)
-				}
-				ds_map_destroy(model_texture_map)
-				model_texture_map = null
-			}
-			
-			if (model_texture_material_map != null)
-			{
-				var key = ds_map_find_first(model_texture_material_map);
-				while (!is_undefined(key))
-				{
-					texture_free(model_texture_material_map[?key])
-					key = ds_map_find_next(model_texture_material_map, key)
-				}
-				ds_map_destroy(model_texture_material_map)
-				model_texture_material_map = null
-			}
-			
-			if (model_texture_normal_map != null)
-			{
-				var key = ds_map_find_first(model_texture_normal_map);
-				while (!is_undefined(key))
-				{
-					texture_free(model_texture_normal_map[?key])
-					key = ds_map_find_next(model_texture_normal_map, key)
-				}
-				ds_map_destroy(model_texture_normal_map)
-				model_texture_normal_map = null
-			}
-			
+			// Free model textures
+			res_clear_model_textures()
+
 			// Load model from .mimodel or block .json
 			if (filename_ext(fn) = ".mimodel")
 			{
@@ -273,7 +284,7 @@ function res_load(reload = false)
 				model_file = model_file_load(fn, id) // model_file will be null if unsuccessful
 				
 				if (model_file = null)
-					error("errorloadmodel")
+					error("error/load_model")
 				
 				// Create texture name maps
 				if (model_texture_name_map != null)
@@ -313,13 +324,11 @@ function res_load(reload = false)
 			{
 				model_format = e_model_format.BLOCK
 				model_file = null
-				block_vbuffer = null
-				
 				// Load model file
 				var blockmodel = block_load_model_file(fn, id);
 				if (blockmodel = null)
 				{
-					error("errorloadmodel")
+					error("error/load_model")
 					break
 				}
 				
@@ -329,13 +338,13 @@ function res_load(reload = false)
 				var rendermodel = block_load_render_model(blockmodel, vec3(0), false, false, 0, id);
 				
 				// Generate triangles from render model
-				block_vbuffer_start()
+				block_meshes_num = vec3(1)
+				block_meshes_start()
 				with (mc_builder)
 				{
-					build_size_x = 1
-					build_size_y = 1
-					build_size_z = 1
+					build_size = vec3(1)
 					build_randomize = other.scenery_randomize
+					build_transform = false
 					
 					builder_start()
 					builder_spawn_threads(1)
@@ -349,7 +358,7 @@ function res_load(reload = false)
 					
 					build_randomize = false
 				}
-				block_vbuffer_done()
+				block_meshes_done()
 				
 				// Freeze block vbuffer map
 				var key = ds_map_find_first(model_block_map);
