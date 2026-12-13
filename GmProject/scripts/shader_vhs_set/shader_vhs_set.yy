@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"shader_vhs_set",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"shader_vhs_set",
+  "parent":{
+    "name":"Effects",
+    "path":"folders/Scripts/Render/Shaders/Set/Effects.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

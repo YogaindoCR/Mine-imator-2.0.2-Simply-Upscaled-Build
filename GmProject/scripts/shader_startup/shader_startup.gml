@@ -71,6 +71,7 @@ function shader_startup()
 		new_shader("shader_noise")
 		new_shader("shader_ca")
 		new_shader("shader_distort")
+		new_shader("shader_vhs")
 		new_shader("shader_high_aa")
 		new_shader("shader_high_lighting_apply")
 		new_shader("shader_high_samples_unpack")
@@ -458,6 +459,15 @@ function shader_startup()
 		new_shader_uniform(e_uniform.DISTORT_AMOUNT)
 		new_shader_uniform(e_uniform.REPEAT_IMAGE)
 		new_shader_uniform(e_uniform.ZOOM_AMOUNT)
+	}
+	
+	with (shader_map[?shader_vhs])
+	{
+		new_shader_uniform(e_uniform.SCREEN_SIZE)
+		new_shader_uniform(e_uniform.DISTORTION)
+		new_shader_uniform(e_uniform.NOISE)
+		new_shader_uniform(e_uniform.SCANLINES)
+		new_shader_uniform(e_uniform.CHROMA_SHIFT)
 	}
 	
 	with (shader_map[?shader_high_lighting_apply])

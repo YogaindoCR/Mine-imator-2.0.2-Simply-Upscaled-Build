@@ -554,6 +554,39 @@ function tab_frame_editor_camera_effect_type(fxtype)
 			
 			break
 		}
+		
+		// VHS
+		case e_cam_fx.VHS:
+		{
+			tab_control_switch()
+			draw_button_collapse("frame_editor/vhs", collapse_map[?"frame_editor/vhs"], null, true, nameprefix + "vhs", nameprefix + "vhs/tip")
+			tab_next()
+
+			if (collapse_map[?"frame_editor/vhs"])
+			{
+				tab_collapse_start()
+
+				tab_control_meter()
+				draw_meter(nameprefix + "vhs/distortion", dx, dy, dw, round(tl_edit.value[e_value.CAM_FX_VHS_DISTORTION] * 100), -100, 100, 50, 1, tab.camera_effects.tbx_vhs_distortion, action_tl_frame_cam_fx_vhs_distortion)
+				tab_next()
+
+				tab_control_meter()
+				draw_meter(nameprefix + "vhs/noise", dx, dy, dw, round(tl_edit.value[e_value.CAM_FX_VHS_NOISE] * 100), -100, 100, 50, 1, tab.camera_effects.tbx_vhs_noise, action_tl_frame_cam_fx_vhs_noise)
+				tab_next()
+
+				tab_control_meter()
+				draw_meter(nameprefix + "vhs/scanlines", dx, dy, dw, round(tl_edit.value[e_value.CAM_FX_VHS_SCANLINES] * 100), -100, 100, 50, 1, tab.camera_effects.tbx_vhs_scanlines, action_tl_frame_cam_fx_vhs_scanlines)
+				tab_next()
+
+				tab_control_meter()
+				draw_meter(nameprefix + "vhs/chroma_shift", dx, dy, dw, round(tl_edit.value[e_value.CAM_FX_VHS_CHROMA_SHIFT] * 100), -300, 300, 50, 1, tab.camera_effects.tbx_vhs_chroma_shift, action_tl_frame_cam_fx_vhs_chroma_shift)
+				tab_next()
+
+				tab_collapse_end()
+			}
+			
+			break
+		}
 	}
 	
 	context_menu_group_temp = null

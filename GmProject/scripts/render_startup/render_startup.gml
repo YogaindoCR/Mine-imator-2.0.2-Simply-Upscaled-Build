@@ -16,7 +16,7 @@ function render_startup()
 	
 	globalvar render_effects, render_fx_done, render_fx_list, render_fx_progress, render_camera_bloom, render_camera_dof,
 			  render_glow, render_glint, render_camera_ca, render_camera_distort, render_camera_cc, render_camera_grain,
-			  render_camera_vignette, render_overlay, render_camera_lens_dirt, render_camera_lens_dirt_bloom, render_camera_lens_dirt_glow,
+			  render_camera_vignette, render_camera_vhs, render_overlay, render_camera_lens_dirt, render_camera_lens_dirt_bloom, render_camera_lens_dirt_glow,
 			  render_ssao, render_shadows, render_indirect, render_reflections, render_resolution_factors, render_pass,
 			  render_tonemapper, render_tonemapper_names, render_exposure, render_gamma, render_auxiliary, render_auxiliary_material,
 			  render_fog_combined, render_sun_combined, render_color_combined, render_custom_blend_mode, render_place_parent_list;
@@ -83,6 +83,7 @@ function render_startup()
 	render_camera_cc = false
 	render_camera_grain = false
 	render_camera_vignette = false
+	render_camera_vhs = false
 	render_overlay = false
 	render_camera_lens_dirt = true
 	render_camera_lens_dirt_bloom = true

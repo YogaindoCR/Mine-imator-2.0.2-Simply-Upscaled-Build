@@ -5178,6 +5178,14 @@
 				"saturation": "Saturation",
 				"vibrance": "Vibrance",
 				"color_burn": "Color burn"
+			},
+			"vhs": "VHS",
+			"vhs/": {
+				"tip": "Simulates an analog VHS tape with wobble, scanlines, noise and color bleeding.",
+				"distortion": "Distortion",
+				"noise": "Noise",
+				"scanlines": "Scanlines",
+				"chroma_shift": "Chroma shift"
 			}
 		},
 		"sound": "SOUND",
