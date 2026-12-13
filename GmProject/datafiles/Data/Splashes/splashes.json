@@ -1,28 +1,19 @@
 {
-	"splashes": [
-		{
-			"file": "ice_caves.png",
-			"credits": "Nimi"
-		},
-		{
-			"file": "hween.png",
-			"credits": "David & mbanders"
-		},
-		{
-			"file": "end.png",
-			"credits": "mbanders"
-		},
-		{
-			"file": "wilderness_bound.png",
-			"credits": "mbanders"
-		},
-		{
-			"file": "sunset.png",
-			"credits": "mbanders"
-		},
-		{
-			"file": "taiga.png",
-			"credits": "chrisation"
-		}
-	]
+    "splashes": [
+        {
+            "file": "Mysu-1.png",
+            "credits": "Wolviza",
+            "description": "Use 0.02 Bias and high shadow blur size for a cool style!"
+        },
+        {
+            "file": "Mysu-2.png",
+            "credits": "Wolviza",
+            "description": "Spotlight is faster than Pointlight, but pointlight is easier to use"
+        },
+        {
+            "file": "Mysu-3.png",
+            "credits": "Wolviza",
+            "description": "Always disable Glow in Render Settings when you don't need it"
+        }
+    ]
 }

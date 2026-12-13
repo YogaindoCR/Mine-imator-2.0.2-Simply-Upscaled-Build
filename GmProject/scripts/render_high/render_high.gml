@@ -258,35 +258,35 @@ function render_high()
 		
 		if (render_use_samples)
 			render_high_samples_add()
+	ad
+		// Apply basic post-process effects
+		if (!render_pass)
+		{
+			render_fx_refresh(false, true)
+			finalsurf = render_fx(finalsurf, false, true)
+		
+			if (app.project_render_aa && app.project_render_aa_mode = e_aa_mode.FXAA)
+				finalsurf = render_fx_aa(finalsurf)
+		
+			render_target = surface_require(render_target, render_width, render_height)
+			if (finalsurf != render_target)
+			{
+				gpu_set_blendmode_ext(bm_one, bm_zero)
+				surface_set_target(render_target)
+				{
+					draw_clear_alpha(c_black, 0)
+					draw_surface_exists(finalsurf, 0, 0)
+				}
+				surface_reset_target()
+				gpu_set_blendmode(bm_normal)
+			}
+		}
 	}
 	
 	if (render_use_samples)
 	{
 		render_high_samples_unpack()
 		finalsurf = render_target
-	}
-	
-	// Apply basic post-process effects
-	if (!render_pass)
-	{
-		render_fx_refresh(false, true)
-		finalsurf = render_fx(finalsurf, false, true)
-		
-		if (app.project_render_aa && app.project_render_aa_mode = e_aa_mode.FXAA)
-			finalsurf = render_fx_aa(finalsurf)
-		
-		render_target = surface_require(render_target, render_width, render_height)
-		if (finalsurf != render_target)
-		{
-			gpu_set_blendmode_ext(bm_one, bm_zero)
-			surface_set_target(render_target)
-			{
-				draw_clear_alpha(c_black, 0)
-				draw_surface_exists(finalsurf, 0, 0)
-			}
-			surface_reset_target()
-			gpu_set_blendmode(bm_normal)
-		}
 	}
 	
 	// Reset progressive AA matrix

@@ -44,6 +44,8 @@ function res_event_create()
 	model_shape_vbuffer_map = null
 	model_shape_alpha_map = null
 	
+	model_use_blend_color = false
+	
 	player_skin = false
 	
 	pack_texture_page = -1

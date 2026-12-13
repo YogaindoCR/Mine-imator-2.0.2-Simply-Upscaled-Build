@@ -1,22 +1,172 @@
 function popup_startup_draw()
 {
 	var bannerheight, panelwidth, panelheight, buttonwidth, buttonx;
-	bannerheight = 200
+	bannerheight = 350
 	panelwidth = 240
 	panelheight = 348
 	buttonwidth = panelwidth - (36 * 2)
 	buttonx = dx + 36
 	
-	// Splash
+	// Banners
+	// Background
 	if (popup_startup.splash != null)
-		draw_texture(popup_startup.splash, dx, dy, dw / texture_width(popup_startup.splash), bannerheight / texture_height(popup_startup.splash))
+	{
+		var texwid = texture_width(popup_startup.splash);
+		var texhei = texture_height(popup_startup.splash);
+
+		// Cover banner while preserving aspect ratio
+		var texsca = max(dw / texwid, bannerheight / texhei);
+
+		var drawwid = texwid * texsca;
+		var drawhei = texhei * texsca;
+
+		var drawx = dx + (dw - drawwid) / 2;
+		var drawy = dy + (bannerheight - drawhei) / 2;
+
+		draw_texture(
+			popup_startup.splash,
+			drawx, drawy,
+			texsca
+		);
+	}
 	else
-		draw_box(dx, dy, dw, bannerheight, false, c_overlay, a_overlay)
+	{
+		draw_box(
+			dx, dy,
+			dw, bannerheight,
+			false, c_overlay, a_overlay
+		);
+	}
+
+	// Top gradient
+	draw_gradient(
+		dx, dy,
+		dw, 128,
+		c_black,
+		0.5, 0.5, 0.0, 0.0
+	);
+
+	// Bottom gradient
+	draw_gradient(
+		dx, dy + bannerheight - 64,
+		dw, 64,
+		c_black,
+		0.0, 0.0, 1.0, 1.0
+	);
+
+	// Branding
+	draw_sprite_ext(
+		spr_load_assets, 0,
+		dx + 62, dy + 72,
+		0.5, 0.5,
+		0, c_white, 1
+	);
+	/*
+	draw_sprite_ext(
+		spr_ave_x, 0,
+		dx + 30, dy + 92,
+		0.07, 0.07,
+		0, c_white, 1
+	);
+	*/
+
+	var afterlogo = 122;
+
+	var trial = (trial_version ? " " + text_get("startup/trial") : "");
 	
-	// Logo
-	gpu_set_tex_filter(true)
-	draw_sprite_ext(spr_logo, 0, dx + dw / 2, dy + bannerheight / 2, 518 / sprite_get_width(spr_logo), 66 / sprite_get_height(spr_logo), 0, c_white, draw_get_alpha())
-	gpu_set_tex_filter(false)
+	// Main version
+	draw_label(
+		"Mine-imator " + string(mineimator_version) + trial,
+		dx + afterlogo, dy + 37,
+		fa_left, fa_bottom,
+		c_white, a_text_main,
+		font_heading
+	);
+
+	// Version subtitle
+	if (mineimator_version_sub != "")
+	{
+		draw_label(
+			string_upper(mineimator_version_sub),
+			dx + afterlogo, dy + 57,
+			fa_left, fa_bottom,
+			c_white, a_text_main,
+			font_subheading
+		);
+	}
+
+	// Extra version information
+	if (mineimator_version_extra != "")
+	{
+		draw_label(
+			string_upper(mineimator_version_extra),
+			dx + afterlogo, dy + 77,
+			fa_left, fa_bottom,
+			c_white, a_text_secondary,
+			font_subheading
+		);
+	}
+
+	// Character heads
+	/*
+	var totalhead = 3;
+
+	for (var i = 0; i < sprite_get_number(spr_head); i++)
+	{
+		draw_sprite_ext(
+			spr_head, i,
+			dx + dw - (totalhead * 20) - 20 + (i * 20) + 10,
+			dy + 14,
+			2, 2,
+			0, c_white, 0.5
+		);
+	}
+	*/
+	
+	if (popup_startup.description != "")
+	{
+		draw_label(
+			popup_startup.description,
+			dx + 12,
+			dy + bannerheight - 10,
+			fa_left, fa_bottom,
+			c_white, a_text_secondary,
+			font_caption,
+			12,
+			dw - 24
+		);
+
+		if (popup_startup.credit != "")
+		{
+			draw_label(
+				popup_startup.credit,
+				dx + dw - 12,
+				dy + bannerheight - 10,
+				fa_right, fa_bottom,
+				c_white, a_text_tertiary,
+				font_caption
+			);
+		}
+	}
+	else if (popup_startup.credit != "")
+	{
+		draw_label(
+			popup_startup.credit,
+			dx + dw - 18,
+			dy + bannerheight - 22,
+			fa_right, fa_bottom,
+			c_white, a_text_tertiary,
+			font_caption
+		);
+	}
+
+	// Banner border
+	draw_outline(
+		dx, dy,
+		dw, bannerheight,
+		1, c_border, a_border, true
+	);
+
 	
 	// Recent projects
 	var listx, listy, listwidth, listheight;
@@ -109,8 +259,8 @@ function popup_startup_draw()
 		open_url(link_discord)
 	
 	// Version
-	var trial = (trial_version ? " " + text_get("startup/trial") : "");
-	draw_label("v" + version_get() + trial, content_x + 8, content_y + content_height - 8, fa_left, fa_bottom, c_text_secondary, a_text_secondary, font_caption)
+	// var trial = (trial_version ? " " + text_get("startup/trial") : "");
+	// draw_label("v" + version_get() + trial, content_x + 8, content_y + content_height - 8, fa_left, fa_bottom, c_text_secondary, a_text_secondary, font_caption)
 
 	// Border
 	draw_outline(content_x, content_y, content_width, content_height, 1, c_border, a_border, true)

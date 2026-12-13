@@ -166,7 +166,7 @@ void main()
 				if (difMask > 0.0)
 				{
 					// Calculate bias
-					float bias = 1.0;
+					float bias = 0.0;
 					
 					// Shadow
 					float sampleDepth;

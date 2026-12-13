@@ -28,7 +28,7 @@
   "option_windows_splash_screen":"${options_dir}/windows/splash.png",
   "option_windows_start_fullscreen":false,
   "option_windows_steam_use_alternative_launcher":false,
-  "option_windows_texture_page":"4096x4096",
+  "option_windows_texture_page":"8192x8192",
   "option_windows_use_raw_mouse":false,
   "option_windows_use_splash":false,
   "option_windows_version":"2.0.0.0",

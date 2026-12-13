@@ -702,6 +702,43 @@ function app_startup_interface_tabs()
 	frame_editor = new_tab(setting_frame_editor_location, false)
 	with (frame_editor)
 	{
+		// Transform
+		transform = tab_add_category("frame_editor/transform", icons.TRANSFORM_SMALL, tab_frame_editor_transform, false)
+		with (transform)
+		{
+			// Position
+			tbx_pos_x = new_textbox_ndecimals()
+			tbx_pos_y = new_textbox_ndecimals()
+			tbx_pos_z = new_textbox_ndecimals()
+			
+			// Rotation
+			tbx_rot_x = new_textbox_ndecimals()
+			tbx_rot_x.suffix = "°"
+			tbx_rot_y = new_textbox_ndecimals()
+			tbx_rot_y.suffix = "°"
+			tbx_rot_z = new_textbox_ndecimals()
+			tbx_rot_z.suffix = "°"
+			
+			// Scale
+			scale_all = true
+			tbx_sca_x = new_textbox_decimals()
+			tbx_sca_y = new_textbox_decimals()
+			tbx_sca_z = new_textbox_decimals()
+			
+			// Bend
+			bend_sliders = false
+			tbx_bend[0] = new_textbox_ndecimals()
+			tbx_bend[0].suffix = "°"
+			tbx_bend[1] = new_textbox_ndecimals()
+			tbx_bend[1].suffix = "°"
+			tbx_bend[2] = new_textbox_ndecimals()
+			tbx_bend[2].suffix = "°"
+			
+			tbx_path_point_angle = new_textbox_ndecimals()
+			tbx_path_point_angle.suffix = "°"
+			tbx_path_point_scale = new_textbox_decimals()
+		}
+		
 		// Item
 		item = tab_add_category("frame_editor/item", icons.ITEM_SMALL, tab_frame_editor_item, false)
 		with (item)
@@ -890,43 +927,6 @@ function app_startup_interface_tabs()
 
 		// Environment
 		environment = tab_add_category("frame_editor/environment", icons.WORLD_SMALL, tab_frame_editor_environment, true)
-
-		// Transform
-		transform = tab_add_category("frame_editor/transform", icons.TRANSFORM_SMALL, tab_frame_editor_transform, false)
-		with (transform)
-		{
-			// Position
-			tbx_pos_x = new_textbox_ndecimals()
-			tbx_pos_y = new_textbox_ndecimals()
-			tbx_pos_z = new_textbox_ndecimals()
-			
-			// Rotation
-			tbx_rot_x = new_textbox_ndecimals()
-			tbx_rot_x.suffix = "°"
-			tbx_rot_y = new_textbox_ndecimals()
-			tbx_rot_y.suffix = "°"
-			tbx_rot_z = new_textbox_ndecimals()
-			tbx_rot_z.suffix = "°"
-			
-			// Scale
-			scale_all = true
-			tbx_sca_x = new_textbox_decimals()
-			tbx_sca_y = new_textbox_decimals()
-			tbx_sca_z = new_textbox_decimals()
-			
-			// Bend
-			bend_sliders = false
-			tbx_bend[0] = new_textbox_ndecimals()
-			tbx_bend[0].suffix = "°"
-			tbx_bend[1] = new_textbox_ndecimals()
-			tbx_bend[1].suffix = "°"
-			tbx_bend[2] = new_textbox_ndecimals()
-			tbx_bend[2].suffix = "°"
-			
-			tbx_path_point_angle = new_textbox_ndecimals()
-			tbx_path_point_angle.suffix = "°"
-			tbx_path_point_scale = new_textbox_decimals()
-		}
 		
 		// Constraints
 		constraints = tab_add_category("frame_editor/constraints", icons.JOINT_SMALL, tab_frame_editor_constraints, false)

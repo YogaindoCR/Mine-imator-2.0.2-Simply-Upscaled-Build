@@ -5,11 +5,13 @@ function app_startup_interface_popups()
 	popup_add_button(popup_welcome, "welcome/continue", null, popup_welcome_continue)
 	
 	// Startup
-	popup_startup = new_popup("startup", popup_startup_draw, 760, 548, true, true, false, false)
+	popup_startup = new_popup("startup", popup_startup_draw, 760, 698, true, true, false, false)
 	with (popup_startup)
 	{
 		splash = null
 		recent_scrollbar = new_obj(obj_scrollbar)
+		description = ""
+		credit = ""
 	}
 	
 	if (file_exists_lib(splash_directory + "splashes.json"))
@@ -25,7 +27,11 @@ function app_startup_interface_popups()
 				splashfile = splash_directory + splashmap[?"file"]
 				
 				if (file_exists_lib(splashfile))
+				{
 					popup_startup.splash = texture_create(splashfile, false, false)
+					popup_startup.credit = splashmap[?"credits"]
+					popup_startup.description = splashmap[?"description"]
+				}
 			}
 			ds_map_destroy(map)
 		}
