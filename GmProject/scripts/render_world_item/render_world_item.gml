@@ -16,8 +16,8 @@ function render_world_item(vbuf, resdif, resnorm, resmat, sheet, is3d, facecamer
 	
 	var texmat, texnorm;
 	resdif = res_eval(resdif)
-	resnorm = res_eval(resnorm)
-	resmat = res_eval(resmat)
+	resnorm = res_eval(resnorm, e_texture_channel.NORMAL)
+	resmat = res_eval(resmat, e_texture_channel.MATERIAL)
 	
 	texmat = ((resmat.type = e_res_type.PACK && !resmat.pack_has_materials) ? 0 : resmat.item_sheet_texture_material[sheet])
 	texnorm = ((resnorm.type = e_res_type.PACK && !resnorm.pack_has_normals) ? 0 : resnorm.item_sheet_texture_normal[sheet])

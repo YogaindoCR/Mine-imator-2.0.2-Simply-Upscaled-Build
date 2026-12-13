@@ -18,6 +18,9 @@ function shader_high_light_spot_set()
 	render_set_uniform_int(e_uniform.SHADOW_BLUR_QUALITY, app.project_render_shadows_jittered ? 0 : app.project_render_shadows_blur_quality)
 	render_set_uniform(e_uniform.PCSS_KERNEL, render_pcss_kernel_rotated)
 	render_set_uniform(e_uniform.GAMMA, render_gamma)
+	render_set_uniform_int(e_uniform.GOBO_ENABLED, render_light_gobo_enabled)
+	render_set_uniform_vec2(e_uniform.GOBO_OFFSET, render_light_gobo_offset_x, render_light_gobo_offset_y)
+	render_set_uniform_vec2(e_uniform.GOBO_REPEAT, render_light_gobo_repeat_x, render_light_gobo_repeat_y)
 	
 	render_set_uniform(e_uniform.LIGHT_NEAR, render_light_near)
 	render_set_uniform(e_uniform.LIGHT_FAR, render_light_far)
@@ -28,4 +31,8 @@ function shader_high_light_spot_set()
 	texture_set_stage(sampler_handle[e_sampler.DEPTH_BUFFER], surface_get_texture(render_surface_spot_buffer))
 	render_set_uniform(e_uniform.DEPTH_BUFFER_SIZE, app.project_render_shadows_spot_buffer_size)
 	gpu_set_texfilter_ext(sampler_handle[e_sampler.DEPTH_BUFFER], false)
+	var gobosampler = sampler_handle[e_sampler.LIGHT_GOBO];
+	texture_set_stage(gobosampler, sprite_get_texture(render_light_gobo_texture, 0))
+	gpu_set_texfilter_ext(gobosampler, true)
+	gpu_set_texrepeat_ext(gobosampler, true)
 }

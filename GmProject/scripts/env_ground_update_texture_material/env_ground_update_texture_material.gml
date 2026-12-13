@@ -2,7 +2,7 @@
 
 function env_ground_update_texture_material()
 {
-	var texres  = res_eval(env_ground_tex_material);
+	var texres  = res_eval(env_ground_tex_material, e_texture_channel.MATERIAL);
 	if (!texres.ready || (env_ground_slot = env_ground_slot_material && texres.save_id = env_ground_tex_material_prev))
 		return 0
 	

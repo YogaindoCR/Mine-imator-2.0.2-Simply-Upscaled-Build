@@ -13,6 +13,10 @@ uniform float uShadowRadius; // static
 uniform vec3 uShadowPosition; // static
 uniform float uLightSpecular;
 uniform float uLightSize;
+uniform sampler2D uLightGobo; // static
+uniform int uGoboEnabled; // static
+uniform vec2 uGoboOffset; // static
+uniform vec2 uGoboRepeat; // static
 
 uniform mat4 uShadowMatrix; // static
 uniform sampler2D uDepthBuffer; // static
@@ -109,6 +113,15 @@ void main()
 	vec2 tex = vTexCoord;
 	vec4 baseColor = texture2D(uTexture, tex) * vColor;
 	vec3 lightCol = uLightColor.rgb * uLightStrength;
+	vec3 goboMask = vec3(1.0);
+	if (uGoboEnabled != 0 && vScreenCoord.w > 0.0)
+	{
+		vec2 goboCoord = (vec2(vScreenCoord.x, -vScreenCoord.y) / max(vScreenCoord.z, 0.0001) + 1.0) * 0.5;
+		goboCoord = fract(goboCoord * uGoboRepeat + uGoboOffset);
+		vec4 goboColor = texture2D(uLightGobo, goboCoord);
+		goboMask = goboColor.rgb * goboColor.a;
+		lightCol *= goboMask;
+	}
 	float shadowFragDepth = min(vShadowCoord.z, uLightFar);
 	vec2 shadowFragCoord = (vec2(vShadowCoord.x, -vShadowCoord.y) / max(vShadowCoord.z, 0.0001) + 1.0) * 0.5;
 	vec2 depthSlope = getPCSSSpotSlope(uShadowMatrix, vShadowCoord.xyz, normalize(vNormal));
@@ -195,7 +208,7 @@ void main()
 			vec3 sphereLightDir = getSphereLightDirection(normal, uCameraPosition, vPosition, uLightPosition - vPosition, uLightSize * 0.5, roughness, sphereNormalization);
 			vec3 specular = getSpecular(normal, sphereLightDir, uCameraPosition, vPosition, specularF0, roughness) * sphereNormalization;
 			float specularStrength = uLightSpecular * (uLightRealisticFalloff > 0 ? uLightStrength : 1.0);
-			spec = uLightColor.rgb * shadow * specularStrength * dif * specular;
+			spec = uLightColor.rgb * goboMask * shadow * specularStrength * dif * specular;
 		}
 	}
 	

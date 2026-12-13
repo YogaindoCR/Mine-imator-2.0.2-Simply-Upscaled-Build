@@ -50,7 +50,7 @@ function tab_frame_editor_texture_material()
 				
 				tex = texobj.block_preview_texture
 				
-				var blockmatres = res_eval(tl_edit.render_res_material);
+				var blockmatres = res_eval(tl_edit.render_res_material, e_texture_channel.MATERIAL);
 				sliders = (blockmatres.material_format = e_material.FORMAT_NONE ||
 					(blockmatres.type = e_res_type.PACK && !blockmatres.pack_has_materials))
 				
@@ -66,14 +66,14 @@ function tab_frame_editor_texture_material()
 				if (texobj = null)
 					texobj = tl_edit.temp.item_tex_material
 				
-				texobj = res_eval(texobj)
+				texobj = res_eval(texobj, e_texture_channel.MATERIAL)
 				tex = texobj.block_preview_texture
 				
 				if (tex = null)
 					tex = texobj.texture
 				
 				var itemmatres, itemsheet;
-				itemmatres = res_eval(tl_edit.item_material_res)
+				itemmatres = res_eval(tl_edit.item_material_res, e_texture_channel.MATERIAL)
 				itemsheet = (tl_edit.item_vbuffer = null ? tl_edit.temp.item_sheet : tl_edit.item_sheet)
 				if (itemmatres.type = e_res_type.PACK)
 					sliders = (!itemmatres.pack_has_materials || itemmatres.item_sheet_texture_material[itemsheet] = null)

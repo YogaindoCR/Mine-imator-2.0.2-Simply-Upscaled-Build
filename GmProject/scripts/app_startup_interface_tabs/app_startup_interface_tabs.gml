@@ -932,6 +932,8 @@ function app_startup_interface_tabs()
 			tbx_spot_radius = new_textbox_decimals()
 			tbx_spot_sharpness = new_textbox_integer()
 			tbx_spot_sharpness.suffix = "%"
+			tbx_spot_gobo_offset = new_textbox_ndecimals()
+			tbx_spot_gobo_repeat = new_textbox_decimals()
 		}
 
 		// Environment

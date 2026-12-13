@@ -24,8 +24,8 @@ function render_world_block_meshes(obj, resdif, resnorm, resmat, meshoffset = 0,
 
 	if (!render_fast_pass)
 	{
-		resmat = res_eval(resmat)
-		resnorm = res_eval(resnorm)
+		resmat = res_eval(resmat, e_texture_channel.MATERIAL)
+		resnorm = res_eval(resnorm, e_texture_channel.NORMAL)
 		hasmat = (resmat.type != e_res_type.PACK || resmat.pack_has_materials)
 		hasnorm = (resnorm.type != e_res_type.PACK || resnorm.pack_has_normals)
 	}

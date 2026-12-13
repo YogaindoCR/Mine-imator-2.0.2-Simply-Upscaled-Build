@@ -751,11 +751,18 @@ function list_init(name)
 		case "environment/ground_tex_material":
 		case "environment/ground_tex_normal":
 		{
+			var defaultchannel = e_texture_channel.DIFFUSE;
+			if (name = "environment/ground_tex_material")
+				defaultchannel = e_texture_channel.MATERIAL
+			else if (name = "environment/ground_tex_normal")
+				defaultchannel = e_texture_channel.NORMAL
+			var defaultres = res_eval(project_pack_res, defaultchannel);
+
 			// Import from file
 			menu_add_item(e_option.BROWSE, text_get("list/browse"), null, icons.FOLDER)
 			
 			// Default
-			menu_add_item(project_pack_res, text_get("list/default", res_eval(project_pack_res).display_name), res_eval(project_pack_res).block_preview_texture)
+			menu_add_item(project_pack_res, text_get("list/default", defaultres.display_name), defaultres.block_preview_texture)
 			
 			// Add existing resources
 			for (var i = 0; i < ds_list_size(res_list.display_list); i++)
@@ -764,17 +771,17 @@ function list_init(name)
 				
 				if (name = "environment/ground_tex_material") // Material
 				{
-					if (res != res_eval(project_pack_res) && res.block_sheet_texture_material[e_block_sheet.STATIC16] != null)
+					if (res != defaultres && res.block_sheet_texture_material[e_block_sheet.STATIC16] != null)
 						menu_add_item(res, res.display_name, res.block_preview_texture)
 				}
 				else if (name = "environment/ground_tex_normal") // Normal
 				{
-					if (res != res_eval(project_pack_res) && res.block_sheet_texture_normal[e_block_sheet.STATIC16] != null)
+					if (res != defaultres && res.block_sheet_texture_normal[e_block_sheet.STATIC16] != null)
 						menu_add_item(res, res.display_name, res.block_preview_texture)
 				}
 				else // Diffuse
 				{
-					if (res != res_eval(project_pack_res) && res.block_sheet_texture[e_block_sheet.STATIC16] != null)
+					if (res != defaultres && res.block_sheet_texture[e_block_sheet.STATIC16] != null)
 						menu_add_item(res, res.display_name, res.block_preview_texture)
 				}
 			}
@@ -966,7 +973,7 @@ function list_init(name)
 			// Default
 			var texsource, texobj;
 			texsource = temp.model_tex_material
-			texobj = res_eval(texsource)
+			texobj = res_eval(texsource, e_texture_channel.MATERIAL)
 			
 			// Animatable special block in scenery
 			if ((tl_edit.type = e_tl_type.SPECIAL_BLOCK || tl_edit.type = e_tl_type.MODEL_PART) && tl_edit.part_root != null)
@@ -975,12 +982,12 @@ function list_init(name)
 				{
 					with (tl_edit.part_root.temp)
 					{
-						if (res_eval(block_tex_material).type = e_res_type.PACK)
+						if (res_eval(block_tex_material, e_texture_channel.MATERIAL).type = e_res_type.PACK)
 							texsource = block_tex_material
 						else
 							texsource = model_tex_material
 					}
-					texobj = res_eval(texsource)
+					texobj = res_eval(texsource, e_texture_channel.MATERIAL)
 				}
 			}
 			
@@ -1037,7 +1044,7 @@ function list_init(name)
 			// Default
 			var texsource, texobj;
 			texsource = temp.model_tex_normal
-			texobj = res_eval(texsource)
+			texobj = res_eval(texsource, e_texture_channel.NORMAL)
 			
 			// Animatable special block in scenery
 			if ((tl_edit.type = e_tl_type.SPECIAL_BLOCK || tl_edit.type = e_tl_type.MODEL_PART) && tl_edit.part_root != null)
@@ -1046,12 +1053,12 @@ function list_init(name)
 				{
 					with (tl_edit.part_root.temp)
 					{
-						if (res_eval(block_tex_normal).type = e_res_type.PACK)
+						if (res_eval(block_tex_normal, e_texture_channel.NORMAL).type = e_res_type.PACK)
 							texsource = block_tex_normal
 						else
 							texsource = model_tex_normal
 					}
-					texobj = res_eval(texsource)
+					texobj = res_eval(texsource, e_texture_channel.NORMAL)
 				}
 			}
 			
@@ -1100,21 +1107,28 @@ function list_init(name)
 		case "frame_editor/block_tex":
 		case "frame_editor/block_tex_material":
 		case "frame_editor/block_tex_normal":
-		{	
-			var temp, texsource, texobj;
+		{
+			var temp, texsource, texobj, texchannel;
 			temp = tl_edit.temp
 			if (tl_edit.type = e_tl_type.STRUCTURE)
 				temp = tl_edit
+			texchannel = e_texture_channel.DIFFUSE
 			
 			// Default
 			if (name = "frame_editor/block_tex_material")
+			{
 				texsource = temp.block_tex_material
+				texchannel = e_texture_channel.MATERIAL
+			}
 			else if (name = "frame_editor/block_tex_normal")
+			{
 				texsource = temp.block_tex_normal
+				texchannel = e_texture_channel.NORMAL
+			}
 			else if (name = "frame_editor/block_tex")
 				texsource = temp.block_tex
 			
-			texobj = res_eval(texsource)
+			texobj = res_eval(texsource, texchannel)
 			
 			// Animatable block in scenery
 			if (tl_edit.type = e_tl_type.BLOCK && tl_edit.block_timeline)
@@ -1123,12 +1137,12 @@ function list_init(name)
 				{
 					if (name = "frame_editor/block_tex_material")
 					{
-						if (res_eval(block_tex_material).type = e_res_type.PACK || res_eval(block_tex_material).type = e_res_type.BLOCK_SHEET)
+						if (res_eval(block_tex_material, e_texture_channel.MATERIAL).type = e_res_type.PACK || res_eval(block_tex_material, e_texture_channel.MATERIAL).type = e_res_type.BLOCK_SHEET)
 							texsource = block_tex_material
 					}
 					else if (name = "frame_editor/block_tex_normal")
 					{
-						if (res_eval(block_tex_normal).type = e_res_type.PACK || res_eval(block_tex_normal).type = e_res_type.BLOCK_SHEET)
+						if (res_eval(block_tex_normal, e_texture_channel.NORMAL).type = e_res_type.PACK || res_eval(block_tex_normal, e_texture_channel.NORMAL).type = e_res_type.BLOCK_SHEET)
 							texsource = block_tex_normal
 					}
 					else if (name = "frame_editor/block_tex")
@@ -1138,7 +1152,7 @@ function list_init(name)
 					}
 				}
 
-				texobj = res_eval(texsource)
+				texobj = res_eval(texsource, texchannel)
 			}
 			
 			menu_add_item(texsource, text_get("list/default", texobj.display_name), texobj.block_preview_texture)
@@ -1160,15 +1174,24 @@ function list_init(name)
 		case "frame_editor/item_tex_normal":
 		{
 			// Default
-			var texobj, texsource;
+			var texobj, texsource, texchannel;
 			
 			if (name = "frame_editor/item_tex_material")
+			{
 				texsource = tl_edit.temp.item_tex_material
+				texchannel = e_texture_channel.MATERIAL
+			}
 			else if (name = "frame_editor/item_tex_normal")
+			{
 				texsource = tl_edit.temp.item_tex_normal
+				texchannel = e_texture_channel.NORMAL
+			}
 			else
+			{
 				texsource = tl_edit.temp.item_tex
-			texobj = res_eval(texsource)
+				texchannel = e_texture_channel.DIFFUSE
+			}
+			texobj = res_eval(texsource, texchannel)
 			
 			if (texobj.type = e_res_type.TEXTURE)
 				menu_add_item(null, text_get("list/default", texobj.display_name), texobj.texture)
@@ -1396,6 +1419,21 @@ function list_init(name)
 					if (res.type = e_res_type.PACK && !file_exists_lib(packs_directory_get() + res.filename))
 						menu_add_item(res.filename, res.filename, res.block_preview_texture)
 				}
+			}
+
+			break
+		}
+
+		case "project/pack_material":
+		case "project/pack_normal":
+		{
+			menu_add_item("", text_get("project/pack_none"), mc_res.block_preview_texture)
+
+			for (var i = 0; i < ds_list_size(res_list.display_list); i++)
+			{
+				var res = res_list.display_list[|i];
+				if (res != mc_res && res.type = e_res_type.PACK)
+					menu_add_item(res.filename, res.display_name, res.block_preview_texture)
 			}
 
 			break

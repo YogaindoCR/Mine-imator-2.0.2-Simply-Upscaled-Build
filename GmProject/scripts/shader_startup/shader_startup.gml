@@ -333,6 +333,7 @@ function shader_startup()
 		shader_startup_material_uniforms()
 		
 		new_shader_sampler(e_sampler.DEPTH_BUFFER)
+		new_shader_sampler(e_sampler.LIGHT_GOBO)
 		
 		new_shader_uniform(e_uniform.IS_SKY)
 		new_shader_uniform(e_uniform.LIGHT_MATRIX)
@@ -352,6 +353,9 @@ function shader_startup()
 		new_shader_uniform(e_uniform.SHADOW_BLUR_QUALITY)
 		new_shader_uniform(e_uniform.PCSS_KERNEL)
 		new_shader_uniform(e_uniform.GAMMA)
+		new_shader_uniform(e_uniform.GOBO_ENABLED)
+		new_shader_uniform(e_uniform.GOBO_OFFSET)
+		new_shader_uniform(e_uniform.GOBO_REPEAT)
 	}
 
 	with (shader_map[?shader_high_ssao])

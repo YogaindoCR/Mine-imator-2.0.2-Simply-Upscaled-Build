@@ -15,6 +15,8 @@ function project_load_project(map)
 	project_grid_columns = value_get_real(map[?"grid_columns"], project_grid_columns)
 	project_grid_rows = value_get_real(map[?"grid_rows"], project_grid_rows)
 	project_pack = value_get_save_id(map[?"pack"], mc_res)
+	project_pack_material = value_get_save_id(map[?"pack_material"], mc_res)
+	project_pack_normal = value_get_save_id(map[?"pack_normal"], mc_res)
 	view_main.camera = value_get_save_id(map[?"view_main_camera"], view_camera_work)
 	view_second.camera = value_get_save_id(map[?"view_second_camera"], view_camera_active)
 	

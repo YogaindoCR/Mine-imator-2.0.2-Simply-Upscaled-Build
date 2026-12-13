@@ -14,8 +14,8 @@ function render_world_ground()
 	world_raycast_set_tl(0)
 
 	var materialres, normalres, res, hasmat, hasnorm;
-	materialres = res_eval(env_ground_tex_material)
-	normalres = res_eval(env_ground_tex_normal)
+	materialres = res_eval(env_ground_tex_material, e_texture_channel.MATERIAL)
+	normalres = res_eval(env_ground_tex_normal, e_texture_channel.NORMAL)
 	res = res_eval(env_ground_tex)
 	hasmat = (materialres.type != e_res_type.PACK || materialres.pack_has_materials) &&
 		(env_ground_material_ani ? env_ground_ani_texture_material[0] != null : env_ground_texture_material != null)

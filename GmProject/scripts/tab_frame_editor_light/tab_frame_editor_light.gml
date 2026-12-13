@@ -30,6 +30,42 @@ function tab_frame_editor_light()
 		tab_control_meter()
 		draw_meter("frame_editor/light/spot_sharpness", dx, dy, dw, floor(tl_edit.value[e_value.LIGHT_SPOT_SHARPNESS] * 100), 0, 100, 50, 1, tab.light.tbx_spot_sharpness, action_tl_frame_light_spot_sharpness)
 		tab_next()
+
+		var texobj, tex;
+		texobj = tl_edit.value[e_value.TEXTURE_OBJ]
+		tex = null
+		if (texobj != null)
+		{
+			content_text = texobj.display_name
+			tex = texobj.texture
+		}
+		else
+			content_text = text_get("list/none")
+		if (texobj = null)
+			content_text = text_get("list/default", content_text)
+
+		tab_control_menu(ui_large_height)
+		draw_button_menu("frame_editor/light/gobo/texture", e_menu.LIST, dx, dy, dw, ui_large_height, texobj, content_text, action_tl_frame_texture_obj, false, tex)
+		tab_next()
+
+		if (texobj != null)
+		{
+			axis_edit = X
+			textfield_group_add("frame_editor/light/gobo/offset/x", tl_edit.value[e_value.LIGHT_SPOT_GOBO_H_OFFSET], 0, action_tl_frame_light_spot_gobo_offset, axis_edit, tab.light.tbx_spot_gobo_offset, null, 0.1, -no_limit, no_limit)
+			axis_edit = Y
+			textfield_group_add("frame_editor/light/gobo/offset/y", tl_edit.value[e_value.LIGHT_SPOT_GOBO_V_OFFSET], 0, action_tl_frame_light_spot_gobo_offset, axis_edit, tab.light.tbx_spot_gobo_offset, null, 0.1, -no_limit, no_limit)
+			tab_control_textfield_group(true)
+			draw_textfield_group("frame_editor/light/gobo/offset", dx, dy, dw, null, null, null, snap_min, true, 1, 3)
+			tab_next()
+
+			axis_edit = X
+			textfield_group_add("frame_editor/light/gobo/repeat/x", tl_edit.value[e_value.LIGHT_SPOT_GOBO_H_REPEAT], 1, action_tl_frame_light_spot_gobo_repeat, axis_edit, tab.light.tbx_spot_gobo_repeat, null, 0.1, 0, no_limit)
+			axis_edit = Y
+			textfield_group_add("frame_editor/light/gobo/repeat/y", tl_edit.value[e_value.LIGHT_SPOT_GOBO_V_REPEAT], 1, action_tl_frame_light_spot_gobo_repeat, axis_edit, tab.light.tbx_spot_gobo_repeat, null, 0.1, 0, no_limit)
+			tab_control_textfield_group(true)
+			draw_textfield_group("frame_editor/light/gobo/repeat", dx, dy, dw, null, null, null, snap_min, true, 1, 3)
+			tab_next()
+		}
 	}
 	
 	tab_control_dragger()

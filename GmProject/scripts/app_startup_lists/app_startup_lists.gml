@@ -231,7 +231,11 @@ function app_startup_lists()
 		"EASE_IN_X",
 		"EASE_IN_Y",
 		"EASE_OUT_X",
-		"EASE_OUT_Y"
+		"EASE_OUT_Y",
+		"LIGHT_SPOT_GOBO_H_OFFSET",
+		"LIGHT_SPOT_GOBO_V_OFFSET",
+		"LIGHT_SPOT_GOBO_H_REPEAT",
+		"LIGHT_SPOT_GOBO_V_REPEAT"
 	)
 	
 	// Camera values

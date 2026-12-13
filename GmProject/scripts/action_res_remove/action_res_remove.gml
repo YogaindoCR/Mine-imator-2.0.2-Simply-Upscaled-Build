@@ -1,12 +1,16 @@
 function action_res_remove()
 {
-	var hobj, projectpack;
+	var hobj, projectpack, projectpackmaterial, projectpacknormal;
 	hobj = null
 	projectpack = false
+	projectpackmaterial = false
+	projectpacknormal = false
 	
 	if (history_undo)
 	{
 		projectpack = history_data.project_pack_default
+		projectpackmaterial = history_data.project_pack_material_default
+		projectpacknormal = history_data.project_pack_normal_default
 		with (history_data)
 			res_edit = history_restore_res(save_res)
 	}
@@ -17,6 +21,8 @@ function action_res_remove()
 		{
 			save_res = history_save_res(res_edit)
 			project_pack_default = (app.project_pack = res_edit)
+			project_pack_material_default = (app.project_pack_material = res_edit)
+			project_pack_normal_default = (app.project_pack_normal = res_edit)
 			part_amount = 0
 			part_child_amount = 0
 			
@@ -67,6 +73,12 @@ function action_res_remove()
 		projectpack = (app.project_pack = res_edit)
 		if (projectpack)
 			app.project_pack = mc_res
+		projectpackmaterial = (app.project_pack_material = res_edit)
+		if (projectpackmaterial)
+			app.project_pack_material = mc_res
+		projectpacknormal = (app.project_pack_normal = res_edit)
+		if (projectpacknormal)
+			app.project_pack_normal = mc_res
 
 		with (res_edit)
 			instance_destroy()
@@ -86,6 +98,20 @@ function action_res_remove()
 			action_project_pack(res_edit, false)
 		else
 			action_project_pack(mc_res, false)
+	}
+	if (projectpackmaterial)
+	{
+		if (history_undo)
+			action_project_pack_material(res_edit, false)
+		else
+			action_project_pack_material(mc_res, false)
+	}
+	if (projectpacknormal)
+	{
+		if (history_undo)
+			action_project_pack_normal(res_edit, false)
+		else
+			action_project_pack_normal(mc_res, false)
 	}
 
 	project_update_counts()

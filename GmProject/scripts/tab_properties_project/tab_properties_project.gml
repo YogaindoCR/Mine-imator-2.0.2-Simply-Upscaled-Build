@@ -80,6 +80,31 @@ function tab_properties_project()
 	draw_button_menu("project/pack", e_menu.LIST, dx, dy, dw, ui_large_height, packfilename, project_pack.display_name, action_project_pack, false, project_pack.block_preview_texture)
 	tab_next()
 
+	if (project_render_material_maps > 0)
+	{
+		var packmaterialfilename = "", packmaterialname = text_get("project/pack_none");
+		if (project_pack_material != mc_res)
+		{
+			packmaterialfilename = project_pack_material.filename
+			packmaterialname = project_pack_material.display_name
+		}
+
+		tab_control_menu(ui_large_height)
+		draw_button_menu("project/pack_material", e_menu.LIST, dx, dy, dw, ui_large_height, packmaterialfilename, packmaterialname, action_project_pack_material, false, project_pack_material.block_preview_texture)
+		tab_next()
+
+		var packnormalfilename = "", packnormalname = text_get("project/pack_none");
+		if (project_pack_normal != mc_res)
+		{
+			packnormalfilename = project_pack_normal.filename
+			packnormalname = project_pack_normal.display_name
+		}
+
+		tab_control_menu(ui_large_height)
+		draw_button_menu("project/pack_normal", e_menu.LIST, dx, dy, dw, ui_large_height, packnormalfilename, packnormalname, action_project_pack_normal, false, project_pack_normal.block_preview_texture)
+		tab_next()
+	}
+
 	// Renderer settings
 	tab_control_switch()
 	draw_edit_button("project/edit_render_settings", dx, dy, renderer_settings.show, tab_toggle, renderer_settings, "project/edit_render_settings_tip")

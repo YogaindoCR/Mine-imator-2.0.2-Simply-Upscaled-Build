@@ -17,6 +17,12 @@ function render_world_start_light(from, to, offset, tl)
 	render_light_size = tl.value[e_value.LIGHT_SIZE]
 	render_light_fade_size = tl.value[e_value.LIGHT_FADE_SIZE]
 	render_light_realistic_falloff = tl.realistic_falloff
+	render_light_gobo_texture = spr_shape
+	render_light_gobo_enabled = false
+	render_light_gobo_offset_x = 0
+	render_light_gobo_offset_y = 0
+	render_light_gobo_repeat_x = 1
+	render_light_gobo_repeat_y = 1
 	
 	if (tl.type = e_tl_type.POINT_LIGHT)
 	{
@@ -26,6 +32,16 @@ function render_world_start_light(from, to, offset, tl)
 	{
 		render_light_fov = tl.value[e_value.LIGHT_SPOT_RADIUS]
 		render_light_spot_sharpness = tl.value[e_value.LIGHT_SPOT_SHARPNESS]
+		var gobo = tl.value[e_value.TEXTURE_OBJ];
+		if (gobo != null)
+		{
+			render_light_gobo_texture = gobo.texture
+			render_light_gobo_enabled = true
+		}
+		render_light_gobo_offset_x = tl.value[e_value.LIGHT_SPOT_GOBO_H_OFFSET]
+		render_light_gobo_offset_y = tl.value[e_value.LIGHT_SPOT_GOBO_V_OFFSET]
+		render_light_gobo_repeat_x = tl.value[e_value.LIGHT_SPOT_GOBO_H_REPEAT]
+		render_light_gobo_repeat_y = tl.value[e_value.LIGHT_SPOT_GOBO_V_REPEAT]
 	}
 	
 	gpu_set_ztestenable(true)

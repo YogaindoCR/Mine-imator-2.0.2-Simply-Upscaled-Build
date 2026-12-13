@@ -14,6 +14,7 @@ function shader_startup_samplers()
 		"uFogBuffer",
 		"uGlintTexture",
 		"uLightBuffer",
+		"uLightGobo",
 		"uMask",
 		"uMaterialBuffer",
 		"uMetallicBuffer",

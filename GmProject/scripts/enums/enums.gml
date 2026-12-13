@@ -369,6 +369,10 @@ function enums()
 		EASE_IN_Y,
 		EASE_OUT_X,
 		EASE_OUT_Y,
+		LIGHT_SPOT_GOBO_H_OFFSET,
+		LIGHT_SPOT_GOBO_V_OFFSET,
+		LIGHT_SPOT_GOBO_H_REPEAT,
+		LIGHT_SPOT_GOBO_V_REPEAT,
 		amount
 	} // Update app_startup_lists() when adding values
 	
@@ -1019,6 +1023,7 @@ function enums()
 		FOG_BUFFER,
 		GLINT_TEXTURE,
 		LIGHT_BUFFER,
+		LIGHT_GOBO,
 		MASK,
 		MATERIAL_BUFFER,
 		METALLIC_BUFFER,
@@ -1123,6 +1128,9 @@ function enums()
 		GLOW_PASS,
 		GLOW_COLOR,
 		GLOW_TEXTURE,
+		GOBO_ENABLED,
+		GOBO_OFFSET,
+		GOBO_REPEAT,
 		HAS_NORMAL_MAP,
 		HSB_ADD,
 		HSB_MUL,
