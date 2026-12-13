@@ -57,7 +57,7 @@ function tab_frame_editor_texture_normal()
 				if (texobj = null)
 					texobj = tl_edit.temp.item_tex_normal
 				
-				texobj = res_eval(texobj)
+				texobj = res_eval(texobj, e_texture_channel.NORMAL)
 				tex = texobj.block_preview_texture
 				
 				if (tex = null)

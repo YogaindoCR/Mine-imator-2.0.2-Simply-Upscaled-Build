@@ -113,20 +113,20 @@ function tab_properties_library_character()
 	{
 		// Skin (Material map)
 		tex = null
-		with (res_eval(temp_edit.model_tex_material))
+		with (res_eval(temp_edit.model_tex_material, e_texture_channel.MATERIAL))
 			tex = res_get_model_texture_material(model_part_get_texture_material_name(temp_edit.model_file, temp_edit.model_texture_material_name_map))
 			
 		tab_control_menu(ui_large_height)
-		draw_button_menu(texmatcap, e_menu.LIST, dx, dy, dw, ui_large_height, temp_edit.model_tex_material, res_eval(temp_edit.model_tex_material).display_name, action_lib_model_tex_material, false, tex, null)
+		draw_button_menu(texmatcap, e_menu.LIST, dx, dy, dw, ui_large_height, temp_edit.model_tex_material, res_eval(temp_edit.model_tex_material, e_texture_channel.MATERIAL).display_name, action_lib_model_tex_material, false, tex, null)
 		tab_next()
 			
 		// Skin (Normal map)
 		tex = null
-		with (res_eval(temp_edit.model_tex_normal))
+		with (res_eval(temp_edit.model_tex_normal, e_texture_channel.NORMAL))
 			tex = res_get_model_texture_normal(model_part_get_texture_normal_name(temp_edit.model_file, temp_edit.model_texture_normal_name_map))
 			
 		tab_control_menu(ui_large_height)
-		draw_button_menu(texnormcap, e_menu.LIST, dx, dy, dw, ui_large_height, temp_edit.model_tex_normal, res_eval(temp_edit.model_tex_normal).display_name, action_lib_model_tex_normal, false, tex, null)
+		draw_button_menu(texnormcap, e_menu.LIST, dx, dy, dw, ui_large_height, temp_edit.model_tex_normal, res_eval(temp_edit.model_tex_normal, e_texture_channel.NORMAL).display_name, action_lib_model_tex_normal, false, tex, null)
 		tab_next()
 	}
 			

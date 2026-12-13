@@ -60,6 +60,8 @@ function minecraft_assets_load_startup()
 	// Packs
 	pack_image_map = ds_map_create()
 	project_pack = mc_res
+	project_pack_material = mc_res
+	project_pack_normal = mc_res
 	
 	return true
 }

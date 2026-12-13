@@ -38,6 +38,16 @@ function project_load_find_save_ids(isproject = false)
 		var pack = save_id_find(save_id_map[?project_pack]);
 		project_pack = pack != null ? pack : mc_res
 	}
+	if (is_string(project_pack_material))
+	{
+		var packmaterial = save_id_find(save_id_map[?project_pack_material]);
+		project_pack_material = packmaterial != null ? packmaterial : mc_res
+	}
+	if (is_string(project_pack_normal))
+	{
+		var packnormal = save_id_find(save_id_map[?project_pack_normal]);
+		project_pack_normal = packnormal != null ? packnormal : mc_res
+	}
 
 	// Set background references
 	if (env_loaded)

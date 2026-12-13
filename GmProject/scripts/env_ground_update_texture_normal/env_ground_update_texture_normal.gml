@@ -2,7 +2,7 @@
 
 function env_ground_update_texture_normal()
 {
-	var texres = res_eval(env_ground_tex_normal);
+	var texres = res_eval(env_ground_tex_normal, e_texture_channel.NORMAL);
 	if (!texres.ready || (env_ground_slot = env_ground_slot_normal && texres.save_id = env_ground_tex_normal_prev))
 		return 0
 	

@@ -520,15 +520,15 @@ function tab_properties_environment()
 		if (project_render_material_maps)
 		{
 			// Ground texture (material)
-			var groundmaterialname = res_eval(env_ground_tex_material).display_name;
+			var groundmaterialname = res_eval(env_ground_tex_material, e_texture_channel.MATERIAL).display_name;
 			tab_control_menu(ui_large_height)
-			draw_button_menu("environment/ground_tex_material", e_menu.LIST, dx, dy, dw, ui_large_height, env_ground_tex_material, groundmaterialname, action_env_ground_tex_material, false, res_eval(env_ground_tex_material).block_preview_texture)
+			draw_button_menu("environment/ground_tex_material", e_menu.LIST, dx, dy, dw, ui_large_height, env_ground_tex_material, groundmaterialname, action_env_ground_tex_material, false, res_eval(env_ground_tex_material, e_texture_channel.MATERIAL).block_preview_texture)
 			tab_next()
 			
 			// Ground texture (normal)
-			var groundnormalname = res_eval(env_ground_tex_normal).display_name;
+			var groundnormalname = res_eval(env_ground_tex_normal, e_texture_channel.NORMAL).display_name;
 			tab_control_menu(ui_large_height)
-			draw_button_menu("environment/ground_tex_normal", e_menu.LIST, dx, dy, dw, ui_large_height, env_ground_tex_normal, groundnormalname, action_env_ground_tex_normal, false, res_eval(env_ground_tex_normal).block_preview_texture)
+			draw_button_menu("environment/ground_tex_normal", e_menu.LIST, dx, dy, dw, ui_large_height, env_ground_tex_normal, groundnormalname, action_env_ground_tex_normal, false, res_eval(env_ground_tex_normal, e_texture_channel.NORMAL).block_preview_texture)
 			tab_next()
 		}
 		

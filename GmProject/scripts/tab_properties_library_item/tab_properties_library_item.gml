@@ -66,23 +66,23 @@ function tab_properties_library_item()
 	if (project_render_material_maps)
 	{
 		// Image (Material map)
-		res = res_eval(temp_edit.item_tex_material)
+		res = res_eval(temp_edit.item_tex_material, e_texture_channel.MATERIAL)
 		tex = res.block_preview_texture
 		if (tex = null)
 			tex = res.texture
 				
 		tab_control_menu(ui_large_height)
-		draw_button_menu("library/item_tex_material", e_menu.LIST, dx, dy, dw, ui_large_height, temp_edit.item_tex_material, res_eval(temp_edit.item_tex_material).display_name, action_lib_item_tex_material, false, tex)
+		draw_button_menu("library/item_tex_material", e_menu.LIST, dx, dy, dw, ui_large_height, temp_edit.item_tex_material, res_eval(temp_edit.item_tex_material, e_texture_channel.MATERIAL).display_name, action_lib_item_tex_material, false, tex)
 		tab_next()
 				
 		// Image (Normal map)
-		res = res_eval(temp_edit.item_tex_normal)
+		res = res_eval(temp_edit.item_tex_normal, e_texture_channel.NORMAL)
 		tex = res.block_preview_texture
 		if (tex = null)
 			tex = res.texture
 				
 		tab_control_menu(ui_large_height)
-		draw_button_menu("library/item_tex_normal", e_menu.LIST, dx, dy, dw, ui_large_height, temp_edit.item_tex_normal, res_eval(temp_edit.item_tex_normal).display_name, action_lib_item_tex_normal, false, tex)
+		draw_button_menu("library/item_tex_normal", e_menu.LIST, dx, dy, dw, ui_large_height, temp_edit.item_tex_normal, res_eval(temp_edit.item_tex_normal, e_texture_channel.NORMAL).display_name, action_lib_item_tex_normal, false, tex)
 		tab_next()
 	}
 			

@@ -5,7 +5,7 @@
 function temp_get_block_tex_normal_obj(val)
 {
 	if (val != null)
-		val = res_eval(val)
+		val = res_eval(val, e_texture_channel.NORMAL)
 
 	if (val = null || val.type = e_tl_type.CAMERA || val.block_sheet_texture_normal[e_block_sheet.STATIC16] = null)
 	{
@@ -15,15 +15,15 @@ function temp_get_block_tex_normal_obj(val)
 			with (part_of)
 			{
 				if (temp.block_tex_normal)
-					if (res_eval(temp.block_tex_normal).type = e_res_type.PACK || res_eval(temp.block_tex_normal).type = e_res_type.BLOCK_SHEET)
-						return res_eval(temp.block_tex_normal)
+					if (res_eval(temp.block_tex_normal, e_texture_channel.NORMAL).type = e_res_type.PACK || res_eval(temp.block_tex_normal, e_texture_channel.NORMAL).type = e_res_type.BLOCK_SHEET)
+						return res_eval(temp.block_tex_normal, e_texture_channel.NORMAL)
 			}
 		}
 		
 		if (block_tex_normal = null)
-			return res_eval(project_pack_res)
+			return res_eval(project_pack_res, e_texture_channel.NORMAL)
 		
-		return res_eval(block_tex_normal)
+		return res_eval(block_tex_normal, e_texture_channel.NORMAL)
 	}
 	
 	return val

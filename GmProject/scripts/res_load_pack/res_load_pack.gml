@@ -144,6 +144,10 @@ function res_load_pack()
 			{
 				if (project_pack = other.id)
 					action_project_pack(other.id)
+				if (project_pack_material = other.id)
+					action_project_pack_material(other.id)
+				if (project_pack_normal = other.id)
+					action_project_pack_normal(other.id)
 
 				if (env_ground_tex = other.id)
 					env_ground_update_texture()

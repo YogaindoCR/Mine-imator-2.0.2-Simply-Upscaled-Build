@@ -3991,6 +3991,9 @@
 		"tempo": "Tempo",
 		"tempo_tip": "The amount of frames that make a second in the animation.",
 		"pack": "Resource pack",
+		"pack_material": "Material map resource pack",
+		"pack_normal": "Normal map resource pack",
+		"pack_none": "None (Minecraft)",
 		"edit_render_settings": "Edit render settings",
 		"edit_render_settings_tip": "Configure renderer quality, special effects, graphics, and material appearance."
 	},
