@@ -30,7 +30,18 @@ function tab_frame_editor_light()
 		tab_control_meter()
 		draw_meter("frame_editor/light/spot_sharpness", dx, dy, dw, floor(tl_edit.value[e_value.LIGHT_SPOT_SHARPNESS] * 100), 0, 100, 50, 1, tab.light.tbx_spot_sharpness, action_tl_frame_light_spot_sharpness)
 		tab_next()
+	}
 
+	tab_control_dragger()
+	draw_dragger("frame_editor/light/strength", dx, dy, dragger_width, floor(tl_edit.value[e_value.LIGHT_STRENGTH] * 100), 0.1, 0, no_limit, 100, 1, tab.light.tbx_strength, action_tl_frame_light_strength)
+	tab_next()
+
+	tab_control_dragger()
+	draw_dragger("frame_editor/light/specular_strength", dx, dy, dragger_width, floor(tl_edit.value[e_value.LIGHT_SPECULAR_STRENGTH] * 100), 0.1, 0, no_limit, 100, 1, tab.light.tbx_specular_strength, action_tl_frame_light_specular_strength)
+	tab_next()
+
+	if (tab.light.has_spotlight)
+	{
 		var texobj, tex;
 		texobj = tl_edit.value[e_value.TEXTURE_OBJ]
 		tex = null
@@ -67,14 +78,6 @@ function tab_frame_editor_light()
 			tab_next()
 		}
 	}
-	
-	tab_control_dragger()
-	draw_dragger("frame_editor/light/strength", dx, dy, dragger_width, floor(tl_edit.value[e_value.LIGHT_STRENGTH] * 100), 0.1, 0, no_limit, 100, 1, tab.light.tbx_strength, action_tl_frame_light_strength)
-	tab_next()
-	
-	tab_control_dragger()
-	draw_dragger("frame_editor/light/specular_strength", dx, dy, dragger_width, floor(tl_edit.value[e_value.LIGHT_SPECULAR_STRENGTH] * 100), 0.1, 0, no_limit, 100, 1, tab.light.tbx_specular_strength, action_tl_frame_light_specular_strength)
-	tab_next()
 	
 	context_menu_group_temp = null
 }

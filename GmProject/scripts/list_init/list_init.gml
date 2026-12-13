@@ -1258,6 +1258,7 @@ function list_init(name)
 		
 		// Camera lens dirt texture
 		case "frame_editor/camera_effect/lens_dirt/texture":
+		case "frame_editor/light/gobo/texture":
 		{
 			menu_add_item(null, text_get("list/default", text_get("list/none")))
 			
