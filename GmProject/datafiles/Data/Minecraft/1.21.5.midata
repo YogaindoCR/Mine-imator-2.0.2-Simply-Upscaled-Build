@@ -2785,9 +2785,11 @@
 				"location": [ "north_west", "north_east", "south_west", "south_east" ],
 				"direction": [ "north", "south", "east", "west" ]
 			},
-			"default_state": "variant=oak,hinge=right,facing=west,open=false",
+			"default_state": "variant=oak,hinge=left,facing=west,open=false",
 			"timeline": {
-				"rotation_point": [ 1.5, 0, 1.5 ],
+				"type": "door",
+				"animated": true,
+				"rotation_point": [ 14.5, 0, 1.5 ],
 				"position": {
 					"location=north_west": [ 1.5, 0, 1.5 ],
 					"location=north_east": [ 14.5, 0, 1.5 ],
@@ -2795,10 +2797,10 @@
 					"location=south_east": [ 14.5, 0, 14.5 ]
 				},
 				"rotation": {
-					"direction=north": [ 0, 90, 0 ],
-					"direction=south": [ 0, -90, 0 ],
-					"direction=east": [ 0, 0, 0 ],
-					"direction=west": [ 0, 180, 0 ]
+					"direction=north": [ 0, -90, 0 ],
+					"direction=south": [ 0, 90, 0 ],
+					"direction=east": [ 0, 180, 0 ],
+					"direction=west": [ 0, 0, 0 ]
 				}
 			},
 			"id": {

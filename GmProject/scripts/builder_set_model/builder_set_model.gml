@@ -111,7 +111,7 @@ function builder_set_model(ongeneration = false)
 		if (statemodels != null)
 		{
 			var modelobj = statemodels[block_state_id_current];
-			if (modelobj != null && !is_undefined(modelobj))
+			if (modelobj != null && modelobj != noone && !is_undefined(modelobj))
 			{
 				var brightness, offset, offsetxy;
 				brightness = block_current.state_id_emissive[block_state_id_current]

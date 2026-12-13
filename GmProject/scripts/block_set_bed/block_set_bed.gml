@@ -76,10 +76,32 @@ function block_set_bed()
 	}
 
 	var statemodels = block_get_state_models(block_current);
+	if (statemodels = null || statemodels = noone)
+	{
+		if (part = "head" && block_current.timeline && block_current.tl_model_name != "")
+			return null
+		return 0
+	}
+
 	if (builder_scenery || build_edit)
 	{
 		// Cull each half against its own neighbors, without the standalone bed's offset
-		var model = statemodels[block_state_id_current].model[0];
+		var modelobj = statemodels[block_state_id_current];
+		if (is_undefined(modelobj) || modelobj = null || modelobj = noone || is_array(modelobj) || modelobj.model_amount = 0)
+		{
+			if (part = "head" && block_current.timeline && block_current.tl_model_name != "")
+				return null
+			return 0
+		}
+
+		var model = modelobj.model[0];
+		if (is_undefined(model) || model = null || model = noone)
+		{
+			if (part = "head" && block_current.timeline && block_current.tl_model_name != "")
+				return null
+			return 0
+		}
+
 		model.offset[X] = 0
 		model.offset[Y] = 0
 		return 0
@@ -89,9 +111,17 @@ function block_set_bed()
 		return null
 	
 	// Pick models
-	var headmodel, footmodel;
-	headmodel = statemodels[block_state_id_current].model[0]
-	footmodel = statemodels[connected[1]].model[0]
+	var headstate, footstate, headmodel, footmodel;
+	headstate = statemodels[block_state_id_current]
+	footstate = statemodels[connected[1]]
+	if (is_undefined(headstate) || headstate = null || headstate = noone || is_array(headstate) || headstate.model_amount = 0 ||
+		is_undefined(footstate) || footstate = null || footstate = noone || is_array(footstate) || footstate.model_amount = 0)
+		return 0
+
+	headmodel = headstate.model[0]
+	footmodel = footstate.model[0]
+	if (is_undefined(headmodel) || headmodel = null || headmodel = noone || is_undefined(footmodel) || footmodel = null || footmodel = noone)
+		return 0
 	
 	footmodel.offset[X] = offset[X] * block_size
 	footmodel.offset[Y] = offset[Y] * block_size
