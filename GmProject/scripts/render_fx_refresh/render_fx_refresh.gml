@@ -17,6 +17,7 @@ function render_fx_refresh(scenefx = true, postfx = true, hdr = false)
 		render_camera_cc && postfx && !hdr,
 		render_camera_grain && postfx && !hdr,
 		render_camera_vignette && postfx && !hdr,
+		render_camera_vhs && postfx && !hdr,
 		render_overlay && postfx && !hdr
 	)
 	
