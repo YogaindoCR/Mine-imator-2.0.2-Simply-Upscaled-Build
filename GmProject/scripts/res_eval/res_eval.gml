@@ -1,10 +1,18 @@
 /// @desc Evaluates a resource ID and returns an object.
 /// @arg resource
+/// @arg [channel]
 
-function res_eval(res)
+function res_eval(res, channel = e_texture_channel.DIFFUSE)
 {
 	if (res = project_pack_res)
-		res = app.project_pack
+	{
+		switch (channel)
+		{
+			case e_texture_channel.MATERIAL: res = app.project_pack_material; break
+			case e_texture_channel.NORMAL: res = app.project_pack_normal; break
+			default: res = app.project_pack; break
+		}
+	}
 	
 	if (res = mc_res || !instance_exists(res))
 		return mc_res

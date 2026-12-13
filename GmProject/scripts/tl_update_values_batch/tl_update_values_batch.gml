@@ -73,8 +73,15 @@ function tl_update_values_batch(transitions = false)
 
 		// Spotlight
 		if (value_type[e_value_type.SPOTLIGHT])
+		{
 			for (var vid = e_value.LIGHT_SPOT_RADIUS; vid <= e_value.LIGHT_SPOT_SHARPNESS; vid++)
 				tl_update_values_ease(vid, true)
+			tl_update_values_ease(e_value.TEXTURE_OBJ, true)
+			tl_update_values_ease(e_value.LIGHT_SPOT_GOBO_H_OFFSET, true)
+			tl_update_values_ease(e_value.LIGHT_SPOT_GOBO_V_OFFSET, true)
+			tl_update_values_ease(e_value.LIGHT_SPOT_GOBO_H_REPEAT, true)
+			tl_update_values_ease(e_value.LIGHT_SPOT_GOBO_V_REPEAT, true)
+		}
 	}
 
 	// Camera

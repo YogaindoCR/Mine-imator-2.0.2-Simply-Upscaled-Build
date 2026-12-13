@@ -19,6 +19,10 @@ function project_save_project()
 		
 		if (project_pack != mc_res)
 			json_save_var("pack", save_id_get(project_pack))
+		if (project_pack_material != mc_res)
+			json_save_var("pack_material", save_id_get(project_pack_material))
+		if (project_pack_normal != mc_res)
+			json_save_var("pack_normal", save_id_get(project_pack_normal))
 		
 		if (view_main.camera = view_camera_work || view_main.camera = view_camera_active)
 			json_save_var("view_main_camera", view_main.camera)

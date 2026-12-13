@@ -105,7 +105,7 @@ function bench_draw_settings_item()
 		if (tex = null)
 			tex = res.texture
 
-		draw_button_menu("bench/item_tex_material", e_menu.LIST, dx, dy, dw, ui_large_height, bench_settings.item_tex_material, res_eval(bench_settings.item_tex_material).display_name, action_bench_item_tex_material, false, res_eval(bench_settings.item_tex_material).block_preview_texture, null, "", null, null, content_capwid)
+		draw_button_menu("bench/item_tex_material", e_menu.LIST, dx, dy, dw, ui_large_height, bench_settings.item_tex_material, res_eval(bench_settings.item_tex_material, e_texture_channel.MATERIAL).display_name, action_bench_item_tex_material, false, res_eval(bench_settings.item_tex_material, e_texture_channel.MATERIAL).block_preview_texture, null, "", null, null, content_capwid)
 		dy += (ui_large_height + 8)
 
 		// Image (Normal map)
@@ -113,7 +113,7 @@ function bench_draw_settings_item()
 		if (tex = null)
 			tex = res.texture
 
-		draw_button_menu("bench/item_tex_normal", e_menu.LIST, dx, dy, dw, ui_large_height, bench_settings.item_tex_normal, res_eval(bench_settings.item_tex_normal).display_name, action_bench_item_tex_normal, false, res_eval(bench_settings.item_tex_normal).block_preview_texture, null, "", null, null, content_capwid)
+		draw_button_menu("bench/item_tex_normal", e_menu.LIST, dx, dy, dw, ui_large_height, bench_settings.item_tex_normal, res_eval(bench_settings.item_tex_normal, e_texture_channel.NORMAL).display_name, action_bench_item_tex_normal, false, res_eval(bench_settings.item_tex_normal, e_texture_channel.NORMAL).block_preview_texture, null, "", null, null, content_capwid)
 		dy += (ui_large_height + 8)
 	}
 

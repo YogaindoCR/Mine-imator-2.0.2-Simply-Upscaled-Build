@@ -64,6 +64,10 @@ function tl_value_default(valueid)
 		case e_value.LIGHT_FADE_SIZE: return 0.5
 		case e_value.LIGHT_SPOT_RADIUS: return 50
 		case e_value.LIGHT_SPOT_SHARPNESS: return 0.5
+		case e_value.LIGHT_SPOT_GOBO_H_OFFSET:
+		case e_value.LIGHT_SPOT_GOBO_V_OFFSET: return 0
+		case e_value.LIGHT_SPOT_GOBO_H_REPEAT:
+		case e_value.LIGHT_SPOT_GOBO_V_REPEAT: return 1
 		case e_value.CAM_FOV: return 45
 		case e_value.CAM_FX_TONEMAPPER: return default_tonemapper
 		case e_value.CAM_FX_EXPOSURE: return 1
@@ -108,6 +112,10 @@ function tl_value_default(valueid)
 		case e_value.CAM_FX_SATURATION: return 1
 		case e_value.CAM_FX_VIBRANCE: return 0
 		case e_value.CAM_FX_COLOR_BURN: return c_white
+		case e_value.CAM_FX_VHS_DISTORTION:
+		case e_value.CAM_FX_VHS_NOISE:
+		case e_value.CAM_FX_VHS_SCANLINES:
+		case e_value.CAM_FX_VHS_CHROMA_SHIFT: return 0.5
 		case e_value.CAM_FX_GRAIN_STRENGTH:
 		case e_value.CAM_FX_GRAIN_SATURATION: return .10
 		case e_value.CAM_FX_GRAIN_SIZE:

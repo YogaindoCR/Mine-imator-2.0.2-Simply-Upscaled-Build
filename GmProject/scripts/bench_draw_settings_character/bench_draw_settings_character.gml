@@ -161,16 +161,16 @@ function bench_draw_settings_character()
 	if (project_render_material_maps)
 	{
 		// Skin (Material map)
-		content_text = res_eval(bench_settings.model_tex_material).display_name
-		with (res_eval(bench_settings.model_tex_material))
+		content_text = res_eval(bench_settings.model_tex_material, e_texture_channel.MATERIAL).display_name
+		with (res_eval(bench_settings.model_tex_material, e_texture_channel.MATERIAL))
 			tex = res_get_model_texture_material(model_part_get_texture_material_name(part, app.bench_settings.model_texture_material_name_map))
 
 		draw_button_menu(texmatcap, e_menu.LIST, dx, dy, dw, ui_large_height, bench_settings.model_tex_material, content_text, action_bench_model_tex_material, false, tex, null, "", null, null, content_capwid)
 		dy += (ui_large_height + 8)
 
 		// Skin (Normal map)
-		content_text = res_eval(bench_settings.model_tex_normal).display_name
-		with (res_eval(bench_settings.model_tex_normal))
+		content_text = res_eval(bench_settings.model_tex_normal, e_texture_channel.NORMAL).display_name
+		with (res_eval(bench_settings.model_tex_normal, e_texture_channel.NORMAL))
 			tex = res_get_model_texture_normal(model_part_get_texture_normal_name(part, app.bench_settings.model_texture_normal_name_map))
 
 		draw_button_menu(texnormcap, e_menu.LIST, dx, dy, dw, ui_large_height, bench_settings.model_tex_normal, content_text, action_bench_model_tex_normal, false, tex, null, "", null, null, content_capwid)

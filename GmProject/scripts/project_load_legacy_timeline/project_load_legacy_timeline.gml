@@ -90,7 +90,7 @@ function project_load_legacy_timeline()
 			if (load_format >= e_project.FORMAT_100_DEMO_4)
 			{
 				project_load_values_update_default(null, value_default)
-				for (var v = e_value.CAM_FX_SHAKE_MODE; v <= e_value.CAM_FX_COLOR_BURN; v++)
+				for (var v = e_value.CAM_FX_SHAKE_MODE; v <= e_value.CAM_FX_VHS_CHROMA_SHIFT; v++)
 					value[v] = value_default[v]
 			}
 		}

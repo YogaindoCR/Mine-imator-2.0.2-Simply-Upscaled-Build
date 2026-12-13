@@ -138,6 +138,10 @@ function app_startup_lists()
 		"CAM_FX_SATURATION",
 		"CAM_FX_VIBRANCE",
 		"CAM_FX_COLOR_BURN",
+		"CAM_FX_VHS_DISTORTION",
+		"CAM_FX_VHS_NOISE",
+		"CAM_FX_VHS_SCANLINES",
+		"CAM_FX_VHS_CHROMA_SHIFT",
 		"ENV_IMAGE_SHOW",
 		"ENV_IMAGE_ROTATION",
 		"ENV_SKY_MOON_PHASE",
@@ -272,7 +276,11 @@ function app_startup_lists()
 		"EASE_IN_X",
 		"EASE_IN_Y",
 		"EASE_OUT_X",
-		"EASE_OUT_Y"
+		"EASE_OUT_Y",
+		"LIGHT_SPOT_GOBO_H_OFFSET",
+		"LIGHT_SPOT_GOBO_V_OFFSET",
+		"LIGHT_SPOT_GOBO_H_REPEAT",
+		"LIGHT_SPOT_GOBO_V_REPEAT"
 	)
 	
 	// Camera values
@@ -312,7 +320,8 @@ function app_startup_lists()
 		"ca",
 		"distort",
 		"light_management",
-		"color_correction"
+		"color_correction",
+		"vhs"
 	)
 	
 	camera_effect_value_range_list = ds_list_create()
@@ -327,7 +336,8 @@ function app_startup_lists()
 		[ e_value.CAM_FX_CA_BLUR_AMOUNT, e_value.CAM_FX_CA_BLUE_OFFSET ],
 		[ e_value.CAM_FX_DISTORT_REPEAT, e_value.CAM_FX_DISTORT_AMOUNT ],
 		[ e_value.CAM_FX_TONEMAPPER, e_value.CAM_FX_GAMMA ],
-		[ e_value.CAM_FX_CONTRAST, e_value.CAM_FX_COLOR_BURN ]
+		[ e_value.CAM_FX_CONTRAST, e_value.CAM_FX_COLOR_BURN ],
+		[ e_value.CAM_FX_VHS_DISTORTION, e_value.CAM_FX_VHS_CHROMA_SHIFT ]
 	)
 	
 	camera_effect_legacy_name_list = ds_list_create()
@@ -342,7 +352,8 @@ function app_startup_lists()
 		"CAM_CA",
 		"CAM_DISTORT",
 		"CAM_LIGHT_MANAGEMENT",
-		"CAM_COLOR_CORRECTION"
+		"CAM_COLOR_CORRECTION",
+		"CAM_VHS"
 	)
 	
 	// Template types

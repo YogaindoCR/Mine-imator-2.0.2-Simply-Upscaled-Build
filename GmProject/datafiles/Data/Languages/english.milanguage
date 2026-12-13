@@ -3999,6 +3999,9 @@
 		"tempo": "Tempo",
 		"tempo_tip": "The amount of frames that make a second in the animation.",
 		"pack": "Resource pack",
+		"pack_material": "Material map resource pack",
+		"pack_normal": "Normal map resource pack",
+		"pack_none": "None (Minecraft)",
 		"edit_render_settings": "Edit render settings",
 		"edit_render_settings_tip": "Configure renderer quality, special effects, graphics, and material appearance."
 	},
@@ -5183,6 +5186,14 @@
 				"saturation": "Saturation",
 				"vibrance": "Vibrance",
 				"color_burn": "Color burn"
+			},
+			"vhs": "VHS",
+			"vhs/": {
+				"tip": "Simulates an analog VHS tape with wobble, scanlines, noise and color bleeding.",
+				"distortion": "Distortion",
+				"noise": "Noise",
+				"scanlines": "Scanlines",
+				"chroma_shift": "Chroma shift"
 			}
 		},
 		"sound": "SOUND",
@@ -5238,7 +5249,20 @@
 			"range": "Range",
 			"fade_size": "Fade size",
 			"spot_sharpness": "Spot sharpness",
-			"spot_radius": "Spot radius"
+			"spot_radius": "Spot radius",
+			"gobo/": {
+				"texture": "Gobo texture",
+				"offset": "Offset",
+				"offset/": {
+					"x": "Horizontal",
+					"y": "Vertical"
+				},
+				"repeat": "Repeat",
+				"repeat/": {
+					"x": "Horizontal",
+					"y": "Vertical"
+				}
+			}
 		},
 		"environment": "ENVIRONMENT",
 		"environment/": {

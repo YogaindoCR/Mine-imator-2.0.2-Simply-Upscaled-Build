@@ -104,7 +104,7 @@ function render_preset_apply_settings(settings, renderer)
 				if (app.timeline_camera && camvalue >= e_value.CAM_FOV && camvalue <= e_value.CAM_ROTATE_ANGLE_Z)
 					app.timeline_camera.value[camvalue] = val
 				
-				else if (camvalue >= e_value.CAM_FX_SHAKE_MODE && camvalue <= e_value.CAM_FX_COLOR_BURN)
+				else if (camvalue >= e_value.CAM_FX_SHAKE_MODE && camvalue <= e_value.CAM_FX_VHS_CHROMA_SHIFT)
 				{
 					var fxscope, fxvalues;
 					fxscope = (app.timeline_camera != null ? app.timeline_camera : app)

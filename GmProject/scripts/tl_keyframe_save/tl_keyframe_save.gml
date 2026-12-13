@@ -29,11 +29,11 @@ function tl_keyframe_save(kf)
 			tl_save()
 	}
 	
-	tex = res_eval(kf.value[e_value.TEXTURE_MATERIAL_OBJ])
+	tex = res_eval(kf.value[e_value.TEXTURE_MATERIAL_OBJ], e_texture_channel.MATERIAL)
 	if (tex != null && instance_exists(tex))
 		tex.save = true
 	
-	tex = res_eval(kf.value[e_value.TEXTURE_NORMAL_OBJ])
+	tex = res_eval(kf.value[e_value.TEXTURE_NORMAL_OBJ], e_texture_channel.NORMAL)
 	if (tex != null && instance_exists(tex))
 		tex.save = true
 	

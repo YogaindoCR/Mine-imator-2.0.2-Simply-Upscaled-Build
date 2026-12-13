@@ -839,6 +839,15 @@ function app_startup_interface_tabs()
 			tbx_grain_saturation.suffix = "%"
 			tbx_grain_size = new_textbox_integer()
 			
+			tbx_vhs_distortion = new_textbox_ninteger()
+			tbx_vhs_distortion.suffix = "%"
+			tbx_vhs_noise = new_textbox_ninteger()
+			tbx_vhs_noise.suffix = "%"
+			tbx_vhs_scanlines = new_textbox_ninteger()
+			tbx_vhs_scanlines.suffix = "%"
+			tbx_vhs_chroma_shift = new_textbox_ninteger()
+			tbx_vhs_chroma_shift.suffix = "%"
+			
 			tbx_vignette_radius = new_textbox_integer()
 			tbx_vignette_radius.suffix = "%"
 			tbx_vignette_softness = new_textbox_integer()
@@ -923,6 +932,8 @@ function app_startup_interface_tabs()
 			tbx_spot_radius = new_textbox_decimals()
 			tbx_spot_sharpness = new_textbox_integer()
 			tbx_spot_sharpness.suffix = "%"
+			tbx_spot_gobo_offset = new_textbox_ndecimals()
+			tbx_spot_gobo_repeat = new_textbox_decimals()
 		}
 
 		// Environment

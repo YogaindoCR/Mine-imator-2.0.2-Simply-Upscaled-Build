@@ -30,6 +30,8 @@ function project_reset()
 	project_author = ""
 	project_description = ""
 	project_pack = mc_res
+	project_pack_material = mc_res
+	project_pack_normal = mc_res
 	
 	project_video_width = 1280
 	project_video_height = 720

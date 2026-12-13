@@ -5,7 +5,7 @@
 function temp_get_model_tex_normal_obj(texobj)
 {
 	if (texobj != null)
-		texobj = res_eval(texobj)
+		texobj = res_eval(texobj, e_texture_channel.NORMAL)
 
 	if (texobj = null || texobj = 0 || texobj.type = e_tl_type.CAMERA || // Check if empty or a camera
 		(texobj.model_texture = null && texobj.model_texture_normal_map = null)) // Not a valid model texture, use the library setting
@@ -15,8 +15,8 @@ function temp_get_model_tex_normal_obj(texobj)
 		{
 			with (part_of)
 			{
-				if (temp.block_tex_normal && res_eval(temp.block_tex_normal).type = e_res_type.PACK)
-					texobj = res_eval(temp.block_tex_normal)
+				if (temp.block_tex_normal && res_eval(temp.block_tex_normal, e_texture_channel.NORMAL).type = e_res_type.PACK)
+					texobj = res_eval(temp.block_tex_normal, e_texture_channel.NORMAL)
 				else
 					texobj = project_pack_res
 			}
@@ -36,5 +36,5 @@ function temp_get_model_tex_normal_obj(texobj)
 	if (texobj = null)
 		return null
 
-	return res_eval(texobj)
+	return res_eval(texobj, e_texture_channel.NORMAL)
 }

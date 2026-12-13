@@ -3,6 +3,38 @@
 
 function action_project_pack(res, record = true)
 {
+	action_project_pack_channel(res, record, e_texture_channel.DIFFUSE)
+}
+
+function action_project_pack_material(res, record = true)
+{
+	action_project_pack_channel(res, record, e_texture_channel.MATERIAL)
+}
+
+function action_project_pack_normal(res, record = true)
+{
+	action_project_pack_channel(res, record, e_texture_channel.NORMAL)
+}
+
+function action_project_pack_channel(res, record, channel)
+{
+	var oldres, script;
+	switch (channel)
+	{
+		case e_texture_channel.MATERIAL:
+			oldres = project_pack_material
+			script = action_project_pack_material
+			break
+		case e_texture_channel.NORMAL:
+			oldres = project_pack_normal
+			script = action_project_pack_normal
+			break
+		default:
+			oldres = project_pack
+			script = action_project_pack
+			break
+	}
+
 	if (record)
 	{
 		if (history_undo)
@@ -15,6 +47,9 @@ function action_project_pack(res, record = true)
 	
 			if (res = e_option.BROWSE)
 			{
+				if (channel != e_texture_channel.DIFFUSE)
+					return 0
+
 				fn = file_dialog_open_pack()
 				if (!file_exists_lib(fn))
 					return 0
@@ -42,6 +77,9 @@ function action_project_pack(res, record = true)
 					
 					if (pack = null)
 					{
+						if (channel != e_texture_channel.DIFFUSE)
+							return 0
+
 						fn = packs_directory_get() + res
 						if (!file_exists_lib(fn))
 							return 0
@@ -55,12 +93,17 @@ function action_project_pack(res, record = true)
 				}
 			}
 
-			if (project_pack != res)
-				history_set_res(action_project_pack, fn, project_pack, res)
+			if (oldres != res)
+				history_set_res(script, fn, oldres, res)
 		}
 	}
 
-	project_pack = res
+	switch (channel)
+	{
+		case e_texture_channel.MATERIAL: project_pack_material = res; break
+		case e_texture_channel.NORMAL: project_pack_normal = res; break
+		default: project_pack = res; break
+	}
 	project_update_counts()
 	
 	if (!res.ready)
