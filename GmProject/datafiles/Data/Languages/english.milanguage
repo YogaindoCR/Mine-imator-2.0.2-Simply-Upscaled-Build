@@ -5241,7 +5241,20 @@
 			"range": "Range",
 			"fade_size": "Fade size",
 			"spot_sharpness": "Spot sharpness",
-			"spot_radius": "Spot radius"
+			"spot_radius": "Spot radius",
+			"gobo/": {
+				"texture": "Gobo texture",
+				"offset": "Offset",
+				"offset/": {
+					"x": "Horizontal",
+					"y": "Vertical"
+				},
+				"repeat": "Repeat",
+				"repeat/": {
+					"x": "Horizontal",
+					"y": "Vertical"
+				}
+			}
 		},
 		"environment": "ENVIRONMENT",
 		"environment/": {

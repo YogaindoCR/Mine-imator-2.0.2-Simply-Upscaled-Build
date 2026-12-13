@@ -1286,6 +1286,8 @@
     {"id":{"name":"action_tl_frame_light_range","path":"scripts/action_tl_frame_light_range/action_tl_frame_light_range.yy",},},
     {"id":{"name":"action_tl_frame_light_size","path":"scripts/action_tl_frame_light_size/action_tl_frame_light_size.yy",},},
     {"id":{"name":"action_tl_frame_light_specular_strength","path":"scripts/action_tl_frame_light_specular_strength/action_tl_frame_light_specular_strength.yy",},},
+    {"id":{"name":"action_tl_frame_light_spot_gobo_offset","path":"scripts/action_tl_frame_light_spot_gobo_offset/action_tl_frame_light_spot_gobo_offset.yy",},},
+    {"id":{"name":"action_tl_frame_light_spot_gobo_repeat","path":"scripts/action_tl_frame_light_spot_gobo_repeat/action_tl_frame_light_spot_gobo_repeat.yy",},},
     {"id":{"name":"action_tl_frame_light_spot_radius","path":"scripts/action_tl_frame_light_spot_radius/action_tl_frame_light_spot_radius.yy",},},
     {"id":{"name":"action_tl_frame_light_spot_sharpness","path":"scripts/action_tl_frame_light_spot_sharpness/action_tl_frame_light_spot_sharpness.yy",},},
     {"id":{"name":"action_tl_frame_light_strength","path":"scripts/action_tl_frame_light_strength/action_tl_frame_light_strength.yy",},},
