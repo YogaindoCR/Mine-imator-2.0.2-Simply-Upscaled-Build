@@ -25,6 +25,9 @@ function tl_update_matrix(usepaths = false, updateik = true, updatepose = false)
 	for (var i = start; i < tlamount; i++)
 	{
 		var curtl = app.project_timeline_list[|i];
+		// Re-evaluate bend IK while its target may have moved
+		if (curtl.value[e_value.BEND_IK_TARGET] != null || curtl.value[e_value.LOOK_AT_TARGET] != null || curtl.value[e_value.POS_TARGET] != null || curtl.value[e_value.ROT_TARGET] != null || curtl.value[e_value.SCALE_TARGET] != null)
+			curtl.update_matrix = true
 		
 		// Re-evaluate followers along their path when they or their path changed
 		if (usepaths && curtl.path_follow_update)
@@ -38,6 +41,12 @@ function tl_update_matrix(usepaths = false, updateik = true, updatepose = false)
 			for (var t = 0; t < ds_list_size(curtl.tree_list); t++)
 				if (curtl.tree_list[|t].inherit_pose)
 					array_push(app.project_inherit_pose_array, curtl.tree_list[|t])
+
+		// Force update for shake modifier check
+		if (curtl.value[e_value.MODIFIER_SHAKE] && curtl.modifier_shake_update) {
+			curtl.update_matrix = true
+			curtl.modifier_shake_update = false // Updated in app_update_animate
+		}
 
 		if (!curtl.update_matrix && curtl.update_value_flags = 0)
 			continue
@@ -89,11 +98,152 @@ function tl_update_matrix(usepaths = false, updateik = true, updatepose = false)
 			if (hasik && (updateflags & e_tl_update.BEND) != 0)
 				transformupdate = true
 			
+			if (type = e_tl_type.MODEL_PART && value[e_value.MODIFIER_SHAKE] && value[e_value.MODIFIER_SHAKE_BEND])
+				updateflags = updateflags | e_tl_update.BEND
+			
 			posebend = bend_pose_inherit
 			
 			if (transformupdate)
 			{
 				posebend = tl_update_transform(usepaths, updatepose, hasik)
+				
+				if (value[e_value.MODIFIER_SHAKE] && value[e_value.MODIFIER_SHAKE_INTENSITY] != 0)
+				{
+					var shaketime, shakepos, shakerot;
+					var shakeoffset, shakestrength;
+					shaketime = modifier_shake_step
+					shakeoffset = value[e_value.MODIFIER_SHAKE_OFFSET]
+					
+					if (value[e_value.MODIFIER_SHAKE_OFFSET_AUTOMATIC])
+						shakeoffset += modifier_shake_auto_offset
+					shakestrength = value[e_value.MODIFIER_SHAKE_INTENSITY]
+					
+					if (value[e_value.MODIFIER_SHAKE_KEYFRAME_INFLUENCE] > 0)
+						shakestrength *= lerp(1, dsin(keyframe_progress_ease * 180), value[e_value.MODIFIER_SHAKE_KEYFRAME_INFLUENCE])
+					else if (value[e_value.MODIFIER_SHAKE_KEYFRAME_INFLUENCE] < 0)
+						shakestrength *= lerp(1, 1 - dsin(keyframe_progress_ease * 180), abs(value[e_value.MODIFIER_SHAKE_KEYFRAME_INFLUENCE]))
+				
+					shakepos = vec3(0)
+					shakerot = vec3(0)
+				
+					if (value[e_value.MODIFIER_SHAKE_POSITION])
+					{
+						shakepos = vec3(simplex1d_lib(shaketime + shakeoffset), simplex1d_lib(shaketime + shakeoffset + 1000), simplex1d_lib(shaketime + shakeoffset + 2000))
+						shakepos = vec3_mul(shakepos, shakestrength * value[e_value.MODIFIER_SHAKE_POSITION_POWER])
+						matrix[MAT_X] += shakepos[X]
+						matrix[MAT_Y] += shakepos[Y]
+						matrix[MAT_Z] += shakepos[Z]
+					}
+				
+					if (value[e_value.MODIFIER_SHAKE_ROTATION])
+					{
+						shakerot = vec3(simplex1d_lib(shaketime + shakeoffset + 100), simplex1d_lib(shaketime + shakeoffset + 1100), simplex1d_lib(shaketime + shakeoffset + 2100))
+						shakerot = vec3_mul(shakerot, shakestrength * value[e_value.MODIFIER_SHAKE_ROTATION_POWER])
+						matrix = matrix_multiply(matrix_create(vec3(0), shakerot, vec3(1)), matrix)
+					}
+				}
+				
+				if (value[e_value.ROT_TARGET] != null && instance_exists(value[e_value.ROT_TARGET]))
+				{
+					var currentrot, targetrot, offsetrot;
+					currentrot = matrix_rotation_global(matrix)
+					targetrot = matrix_copy(value[e_value.ROT_TARGET].matrix)
+					matrix_remove_scale(targetrot)
+					
+					if (value[e_value.COPY_ROT_BEND] && value[e_value.ROT_TARGET].type = e_tl_type.MODEL_PART && value[e_value.ROT_TARGET].model_part != null && value[e_value.ROT_TARGET].model_part.bend_part != null)
+					{
+						var targetbend = vec3(value[e_value.ROT_TARGET].value_inherit[e_value.BEND_ANGLE_X], value[e_value.ROT_TARGET].value_inherit[e_value.BEND_ANGLE_Y], value[e_value.ROT_TARGET].value_inherit[e_value.BEND_ANGLE_Z]);
+						targetrot = matrix_multiply(model_part_get_bend_matrix(value[e_value.ROT_TARGET].model_part, targetbend, point3D(0, 0, 0), vec3(1)), targetrot)
+					}
+					
+					targetrot = matrix_rotation_global(matrix_multiply(matrix_create(vec3(0), vec3(value[e_value.COPY_ROT_OFFSET_X], value[e_value.COPY_ROT_OFFSET_Y], value[e_value.COPY_ROT_OFFSET_Z]), vec3(1)), targetrot))
+					
+					for (var axis = X; axis <= Z; axis++)
+						if (!value[e_value.COPY_ROT_X + axis]) targetrot[axis] = currentrot[axis]
+					
+					offsetrot = point_lerp(currentrot, targetrot, value[e_value.COPY_ROT_BLEND])
+					matrix_remove_rotation(matrix)
+					matrix = matrix_multiply(matrix_create(vec3(0), offsetrot, vec3(1)), matrix)
+				}
+				
+				if (value[e_value.POS_TARGET] != null && instance_exists(value[e_value.POS_TARGET]))
+				{
+					var targetposmat = matrix_copy(value[e_value.POS_TARGET].matrix);
+					
+					if (value[e_value.COPY_POS_BEND] && value[e_value.POS_TARGET].type = e_tl_type.MODEL_PART && value[e_value.POS_TARGET].model_part != null && value[e_value.POS_TARGET].model_part.bend_part != null)
+					{
+						var targetbend = vec3(value[e_value.POS_TARGET].value_inherit[e_value.BEND_ANGLE_X], value[e_value.POS_TARGET].value_inherit[e_value.BEND_ANGLE_Y], value[e_value.POS_TARGET].value_inherit[e_value.BEND_ANGLE_Z]);
+						targetposmat = matrix_multiply(model_part_get_bend_matrix(value[e_value.POS_TARGET].model_part, targetbend, point3D(0, 0, 0), vec3(1)), targetposmat)
+					}
+					
+					if (value[e_value.COPY_POS_CHILD])
+					{
+						var localoffset = vec3(value[e_value.POS_X] + value[e_value.COPY_POS_OFFSET_X], value[e_value.POS_Y] + value[e_value.COPY_POS_OFFSET_Y], value[e_value.POS_Z] + value[e_value.COPY_POS_OFFSET_Z]);
+						targetposmat = matrix_multiply(matrix_create(localoffset, vec3(0), vec3(1)), targetposmat)
+					}
+					
+					for (var axis = X; axis <= Z; axis++)
+						if (value[e_value.COPY_POS_X + axis])
+						{
+							var targetcoordinate = targetposmat[MAT_X + axis];
+							if (!value[e_value.COPY_POS_CHILD])
+								targetcoordinate += value[e_value.POS_X + axis] + value[e_value.COPY_POS_OFFSET_X + axis]
+							matrix[MAT_X + axis] = lerp(matrix[MAT_X + axis], targetcoordinate, value[e_value.COPY_POS_BLEND])
+						}
+				}
+				
+				if (value[e_value.SCALE_TARGET] != null && instance_exists(value[e_value.SCALE_TARGET]))
+				{
+					var copiedscale = vec3(value[e_value.SCA_X], value[e_value.SCA_Y], value[e_value.SCA_Z]);
+					for (var axis = X; axis <= Z; axis++)
+						if (value[e_value.COPY_SCALE_X + axis])
+							copiedscale[axis] = lerp(copiedscale[axis], value[e_value.SCALE_TARGET].value[e_value.SCA_X + axis], value[e_value.COPY_SCALE_BLEND])
+					var scale_ratio = vec3(1);
+					
+					for (var axis = X; axis <= Z; axis++)
+					{
+						var source_scale = value[e_value.SCA_X + axis];
+						scale_ratio[axis] = (abs(source_scale) < 0.00001 ? copiedscale[axis] : copiedscale[axis] / source_scale)
+					}
+					matrix = matrix_multiply(matrix_create(vec3(0), vec3(0), scale_ratio), matrix)
+				}
+				
+				if (value[e_value.LOOK_AT_TARGET] != null && instance_exists(value[e_value.LOOK_AT_TARGET]))
+				{
+					var lookmat, lookrot, lookpos;
+					lookmat = matrix_copy(matrix)
+					matrix_remove_scale(lookmat)
+					lookpos = matrix_position(value[e_value.LOOK_AT_TARGET].matrix)
+					lookrot = point_direction_3d(matrix_position(matrix), lookpos)
+					lookrot = vec3_add(lookrot, vec3(value[e_value.LOOK_AT_OFFSET_X], value[e_value.LOOK_AT_OFFSET_Y], value[e_value.LOOK_AT_OFFSET_Z]))
+					matrix_remove_rotation(matrix)
+					matrix = matrix_multiply(matrix_create(vec3(0), point_lerp(matrix_rotation_global(lookmat), lookrot, value[e_value.LOOK_AT_BLEND]), vec3(1)), matrix)
+				}
+				
+				if (value[e_value.ROT_TARGET] != null || value[e_value.POS_TARGET] != null || value[e_value.SCALE_TARGET] != null || value[e_value.LOOK_AT_TARGET] != null || value[e_value.MODIFIER_SHAKE])
+				{
+					world_pos = matrix_position(matrix)
+					matrix_rotation = matrix_copy(matrix)
+					matrix_remove_scale(matrix_rotation)
+					matrix_render = matrix_multiply(matrix_create(point3D_mul(rot_point_render, -1), vec3(0), vec3(1)), matrix)
+				}
+				
+				if (type = e_tl_type.MODEL_PART && model_part != null && value[e_value.BEND_IK_TARGET] != null && instance_exists(value[e_value.BEND_IK_TARGET]))
+				{
+					var targetrot, bendik;
+					targetrot = matrix_copy(value[e_value.BEND_IK_TARGET].matrix)
+					targetrot[MAT_X] = 0
+					targetrot[MAT_Y] = 0
+					targetrot[MAT_Z] = 0
+					matrix_remove_scale(targetrot)
+					bendik = matrix_rotation_global(matrix_multiply(targetrot, matrix_inverse(matrix)))
+					for (var axis = X; axis <= Z; axis++)
+					{
+						var bendangle = bendik[axis] * (model_part.bend_invert[axis] ? -1 : 1) * value[e_value.BEND_IK_INFLUENCE]
+						value_inherit[e_value.BEND_ANGLE_X + axis] = bendangle
+					}
+					updateflags = updateflags | e_tl_update.BEND
+				}
 				
 				if (bend_pose_inherit[X] != posebend[X] || bend_pose_inherit[Y] != posebend[Y] || bend_pose_inherit[Z] != posebend[Z])
 				{
@@ -171,6 +321,20 @@ function tl_update_matrix(usepaths = false, updateik = true, updatepose = false)
 				value_inherit[e_value.BEND_ANGLE_X] = value[e_value.BEND_ANGLE_X] * (1 - ikblend) // Added
 				value_inherit[e_value.BEND_ANGLE_Y] = value[e_value.BEND_ANGLE_Y] * (1 - ikblend) // Added
 				value_inherit[e_value.BEND_ANGLE_Z] = value[e_value.BEND_ANGLE_Z] * (1 - ikblend) // Added
+				if (type = e_tl_type.MODEL_PART && value[e_value.MODIFIER_SHAKE] && value[e_value.MODIFIER_SHAKE_BEND])
+				{
+					var bendshakeoffset, bendshakestrength;
+					bendshakeoffset = value[e_value.MODIFIER_SHAKE_OFFSET] + (value[e_value.MODIFIER_SHAKE_OFFSET_AUTOMATIC] ? modifier_shake_auto_offset : 0)
+					bendshakestrength = value[e_value.MODIFIER_SHAKE_INTENSITY]
+					
+					if (value[e_value.MODIFIER_SHAKE_KEYFRAME_INFLUENCE] > 0)
+						bendshakestrength *= lerp(1, dsin(keyframe_progress_ease * 180), value[e_value.MODIFIER_SHAKE_KEYFRAME_INFLUENCE])
+					else if (value[e_value.MODIFIER_SHAKE_KEYFRAME_INFLUENCE] < 0)
+						bendshakestrength *= lerp(1, 1 - dsin(keyframe_progress_ease * 180), abs(value[e_value.MODIFIER_SHAKE_KEYFRAME_INFLUENCE]))
+					
+					for (var axis = X; axis <= Z; axis++)
+						value_inherit[e_value.BEND_ANGLE_X + axis] += simplex1d_lib(modifier_shake_step + bendshakeoffset + 200 + axis * 1000) * bendshakestrength * value[e_value.MODIFIER_SHAKE_BEND_POWER]
+				}
 			}
 			
 			var inhalpha, inhcolor, inhglowcolor, inhvis, inhbend, inhtex, inhsurf, inhsubsurf;

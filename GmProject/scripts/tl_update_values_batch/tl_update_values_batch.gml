@@ -130,4 +130,11 @@ function tl_update_values_batch(transitions = false)
 	// Visible
 	tl_update_values_ease(e_value.VISIBLE, true)
 
+	// Constraints
+	for (var vid = e_value.BEND_IK_TARGET; vid <= e_value.COPY_SCALE_Z; vid++)
+		tl_update_values_ease(vid, true)
+	
+	for (var vid = e_value.MODIFIER_SHAKE; vid <= e_value.MODIFIER_FRAMESKIP_VALUE; vid++)
+		tl_update_values_ease(vid, true)
+
 }

@@ -38,6 +38,8 @@ function project_reset()
 	project_tempo = 24
 	project_grid_columns = 3
 	project_grid_rows = 3
+	project_composition_guide = e_composition_guide.RULE_OF_THIRDS
+	project_grid_alpha = 0.8
 	view_main.camera = view_camera_work
 	view_second.camera = view_camera_active
 	

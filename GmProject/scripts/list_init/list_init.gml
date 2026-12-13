@@ -10,7 +10,7 @@ function list_init(name)
 		var armor, variant, statelist;
 		armor = mc_assets.model_name_map[?"armor"]
 		variant = state_vars_get_value(bench_settings.model_state, "helmet")
-		
+
 		if (state_vars_get_value(bench_settings.model_state, "chestplate") != variant ||
 			state_vars_get_value(bench_settings.model_state, "leggings") != variant ||
 			state_vars_get_value(bench_settings.model_state, "boots") != variant)
@@ -18,7 +18,7 @@ function list_init(name)
 			menu_add_item("multiple", text_get("list/multiple"))
 			list_item_last.disabled = true
 		}
-		
+
 		statelist = armor.states_map[?"chestplate"]
 		for (var i = 0; i < statelist.value_amount; i++)
 			menu_add_item(statelist.value_name[i], minecraft_asset_get_name("model/state/value", statelist.value_name[i]))
@@ -1461,6 +1461,14 @@ function list_init(name)
 			break
 		}
 		
+		// Composition guide
+		case "view/composition_guide":
+		{
+			for (var i = 0; i < ds_list_size(composition_guide_list); i++)
+				menu_add_item(i, text_get("view/composition_guide/" + composition_guide_list[|i]))
+			break
+		}
+
 		// Project sort
 		case "startup/sort_by":
 		{

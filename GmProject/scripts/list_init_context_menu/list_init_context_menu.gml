@@ -200,6 +200,7 @@ function list_init_context_menu(name)
 		// Keyframe select
 		case "timeline/keyframes_select":
 		{
+			list_item_add(text_get("context_menu/tl/keyframes/select/current_marker"), null, "", null, null, null, action_tl_select_keyframes_current_marker)
 			list_item_add(text_get("context_menu/tl/keyframes/select/before"), null, "", null, null, null, action_tl_select_keyframes_before_marker)
 			list_item_add(text_get("context_menu/tl/keyframes/select/after"), null, "", null, null, null, action_tl_select_keyframes_after_marker)
 			list_item_add(text_get("context_menu/tl/keyframes/select/first"), null, "", null, null, null, action_tl_select_keyframes_first)

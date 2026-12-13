@@ -258,7 +258,7 @@ function render_high()
 		
 		if (render_use_samples)
 			render_high_samples_add()
-	ad
+
 		// Apply basic post-process effects
 		if (!render_pass)
 		{

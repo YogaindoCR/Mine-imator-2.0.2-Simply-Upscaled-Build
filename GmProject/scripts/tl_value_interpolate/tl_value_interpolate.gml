@@ -58,6 +58,29 @@ function tl_value_interpolate(valueid, p, valuestart, valueend)
 		case e_value.PATH_OBJ:
 		case e_value.IK_TARGET:
 		case e_value.IK_TARGET_ANGLE:
+		case e_value.BEND_IK_TARGET:
+		case e_value.LOOK_AT_TARGET:
+		case e_value.POS_TARGET:
+		case e_value.ROT_TARGET:
+		case e_value.SCALE_TARGET:
+		case e_value.COPY_POS_X:
+		case e_value.COPY_POS_Y:
+		case e_value.COPY_POS_Z:
+		case e_value.COPY_POS_CHILD:
+		case e_value.COPY_POS_BEND:
+		case e_value.COPY_ROT_X:
+		case e_value.COPY_ROT_Y:
+		case e_value.COPY_ROT_Z:
+		case e_value.COPY_ROT_BEND:
+		case e_value.COPY_SCALE_X:
+		case e_value.COPY_SCALE_Y:
+		case e_value.COPY_SCALE_Z:
+		case e_value.MODIFIER_SHAKE:
+		case e_value.MODIFIER_SHAKE_POSITION:
+		case e_value.MODIFIER_SHAKE_ROTATION:
+		case e_value.MODIFIER_SHAKE_BEND:
+		case e_value.MODIFIER_SHAKE_OFFSET_AUTOMATIC:
+		case e_value.MODIFIER_FRAMESKIP:
 		case e_value.ATTRACTOR:
 		case e_value.CAM_SIZE_USE_PROJECT:
 		case e_value.CAM_SIZE_KEEP_ASPECT_RATIO:

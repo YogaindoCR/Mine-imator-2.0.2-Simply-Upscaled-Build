@@ -14,7 +14,7 @@ function app_startup_lists()
 	globalvar biome_list, biome_color_name_list, biome_color_name_map, particle_template_list, particle_template_map;
 	globalvar blend_mode_list, blend_mode_map;
 	globalvar timeline_icon_list, timeline_icon_list_dark;
-	globalvar render_pass_list;
+	globalvar render_pass_list, composition_guide_list;
 	globalvar transform_space_name_list;
 	
 	// Values
@@ -222,6 +222,51 @@ function app_startup_lists()
 		"IK_BLEND",
 		"IK_TARGET_ANGLE",
 		"IK_ANGLE_OFFSET",
+		"BEND_IK_TARGET",
+		"BEND_IK_INFLUENCE",
+		"LOOK_AT_TARGET",
+		"LOOK_AT_OFFSET_X",
+		"LOOK_AT_OFFSET_Y",
+		"LOOK_AT_OFFSET_Z",
+		"LOOK_AT_BLEND",
+		"POS_TARGET",
+		"COPY_POS_BLEND",
+		"COPY_POS_X",
+		"COPY_POS_Y",
+		"COPY_POS_Z",
+		"COPY_POS_CHILD",
+		"COPY_POS_BEND",
+		"COPY_POS_OFFSET_X",
+		"COPY_POS_OFFSET_Y",
+		"COPY_POS_OFFSET_Z",
+		"ROT_TARGET",
+		"COPY_ROT_BLEND",
+		"COPY_ROT_X",
+		"COPY_ROT_Y",
+		"COPY_ROT_Z",
+		"COPY_ROT_BEND",
+		"COPY_ROT_OFFSET_X",
+		"COPY_ROT_OFFSET_Y",
+		"COPY_ROT_OFFSET_Z",
+		"SCALE_TARGET",
+		"COPY_SCALE_BLEND",
+		"COPY_SCALE_X",
+		"COPY_SCALE_Y",
+		"COPY_SCALE_Z",
+		"MODIFIER_SHAKE",
+		"MODIFIER_SHAKE_POSITION",
+		"MODIFIER_SHAKE_ROTATION",
+		"MODIFIER_SHAKE_BEND",
+		"MODIFIER_SHAKE_SPEED",
+		"MODIFIER_SHAKE_POSITION_POWER",
+		"MODIFIER_SHAKE_ROTATION_POWER",
+		"MODIFIER_SHAKE_BEND_POWER",
+		"MODIFIER_SHAKE_INTENSITY",
+		"MODIFIER_SHAKE_OFFSET",
+		"MODIFIER_SHAKE_OFFSET_AUTOMATIC",
+		"MODIFIER_SHAKE_KEYFRAME_INFLUENCE",
+		"MODIFIER_FRAMESKIP",
+		"MODIFIER_FRAMESKIP_VALUE",
 		"VISIBLE",
 		"TRANSITION",
 		"EASE_IN_X",
@@ -641,6 +686,8 @@ function app_startup_lists()
 	// Transform spaces
 	transform_space_name_list = ds_list_create()
 	ds_list_add(transform_space_name_list, "gimbal", "local", "global")
+	composition_guide_list = ds_list_create()
+	ds_list_add(composition_guide_list, "ruleofthirds", "radial", "triangle", "circular")
 
 	render_pass_list = ds_list_create()
 	ds_list_add(render_pass_list,

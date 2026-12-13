@@ -118,6 +118,12 @@ function app_update_animate()
 			app.env_light_amount++
 		}
 		
+		if (value[e_value.MODIFIER_SHAKE])
+		{
+			modifier_shake_step += (app.timeline_marker - app.timeline_marker_previous) * value[e_value.MODIFIER_SHAKE_SPEED] / 25
+			modifier_shake_update = true
+		}
+		
 		// Block rendering
 		tl_update_render_blocks_transparent()
 	}

@@ -26,6 +26,32 @@ function tl_value_default(valueid)
 		case e_value.FREEZE:
 		case e_value.CLEAR:
 		case e_value.CUSTOM_SEED: return false
+		case e_value.COPY_POS_X:
+		case e_value.COPY_POS_Y:
+		case e_value.COPY_POS_Z:
+		case e_value.COPY_POS_CHILD:
+		case e_value.COPY_POS_BEND:
+		case e_value.COPY_ROT_X:
+		case e_value.COPY_ROT_Y:
+		case e_value.COPY_ROT_Z:
+		case e_value.COPY_ROT_BEND:
+		case e_value.COPY_SCALE_X:
+		case e_value.COPY_SCALE_Y:
+		case e_value.COPY_SCALE_Z: return true
+		case e_value.MODIFIER_SHAKE:
+		case e_value.MODIFIER_SHAKE_POSITION:
+		case e_value.MODIFIER_SHAKE_ROTATION:
+		case e_value.MODIFIER_SHAKE_BEND:
+		case e_value.MODIFIER_SHAKE_OFFSET_AUTOMATIC:
+		case e_value.MODIFIER_FRAMESKIP: return false
+		case e_value.MODIFIER_SHAKE_POSITION_POWER: return 0.1
+		case e_value.MODIFIER_SHAKE_ROTATION_POWER:
+		case e_value.MODIFIER_SHAKE_BEND_POWER:
+		case e_value.MODIFIER_SHAKE_SPEED:
+		case e_value.MODIFIER_SHAKE_INTENSITY:
+		case e_value.MODIFIER_FRAMESKIP_VALUE: return 1
+		case e_value.MODIFIER_SHAKE_OFFSET:
+		case e_value.MODIFIER_SHAKE_KEYFRAME_INFLUENCE: return 0
 		case e_value.SEED: return ceil(random(32000))
 		case e_value.FORCE: return 1
 		case e_value.FORCE_DIRECTIONAL:
@@ -147,6 +173,11 @@ function tl_value_default(valueid)
 		case e_value.PATH_OBJ:
 		case e_value.IK_TARGET:
 		case e_value.IK_TARGET_ANGLE:
+		case e_value.BEND_IK_TARGET:
+		case e_value.LOOK_AT_TARGET:
+		case e_value.POS_TARGET:
+		case e_value.ROT_TARGET:
+		case e_value.SCALE_TARGET:
 		case e_value.ATTRACTOR:
 		case e_value.TEXTURE_OBJ:
 		case e_value.TEXTURE_MATERIAL_OBJ:
@@ -154,6 +185,11 @@ function tl_value_default(valueid)
 		case e_value.SOUND_OBJ:
 		case e_value.TEXT_FONT: return null
 		case e_value.IK_BLEND:
+		case e_value.BEND_IK_INFLUENCE:
+		case e_value.LOOK_AT_BLEND:
+		case e_value.COPY_POS_BLEND:
+		case e_value.COPY_ROT_BLEND:
+		case e_value.COPY_SCALE_BLEND:
 		case e_value.SOUND_VOLUME:
 		case e_value.SOUND_PITCH: return 1
 		case e_value.VISIBLE: return true

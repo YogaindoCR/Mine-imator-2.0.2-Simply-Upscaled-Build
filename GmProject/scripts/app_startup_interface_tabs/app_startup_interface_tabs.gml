@@ -30,7 +30,7 @@ function app_startup_interface_tabs()
 			tbx_video_size_custom_height = new_textbox_integer()
 			tbx_tempo = new_textbox_integer()
 		}
-		
+
 		// Library
 		library = tab_add_category("library", icons.LIBRARY_SMALL, tab_properties_library, false)
 		with (library)
@@ -940,6 +940,38 @@ function app_startup_interface_tabs()
 			tbx_ik_blend.suffix = "%"
 			tbx_ik_angle_offset = new_textbox_ndecimals()
 			tbx_ik_angle_offset.suffix = "°"
+			tbx_bend_ik_influence = new_textbox_integer()
+			tbx_bend_ik_influence.suffix = "%"
+			tbx_look_at_blend = new_textbox_integer()
+			tbx_look_at_blend.suffix = "%"
+			tbx_look_at_offset = [new_textbox_decimals(), new_textbox_decimals(), new_textbox_decimals()]
+			tbx_copy_pos_blend = new_textbox_integer()
+			tbx_copy_pos_blend.suffix = "%"
+			tbx_copy_pos_offset = [new_textbox_decimals(), new_textbox_decimals(), new_textbox_decimals()]
+			tbx_copy_rot_blend = new_textbox_integer()
+			tbx_copy_rot_blend.suffix = "%"
+			tbx_copy_rot_offset = [new_textbox_decimals(), new_textbox_decimals(), new_textbox_decimals()]
+			tbx_copy_scale_blend = new_textbox_integer()
+			tbx_copy_scale_blend.suffix = "%"
+		}
+
+		// Modifiers
+		modifier = tab_add_category("frame_editor/modifier", icons.SETTINGS_SMALL, tab_frame_editor_modifier, false)
+		with (modifier)
+		{
+			tbx_modifier_shake_speed = new_textbox_decimals()
+			tbx_modifier_shake_speed.suffix = "%"
+			tbx_modifier_shake_intensity = new_textbox_decimals()
+			tbx_modifier_shake_intensity.suffix = "%"
+			tbx_modifier_shake_position_power = new_textbox_decimals()
+			tbx_modifier_shake_position_power.suffix = "x"
+			tbx_modifier_shake_rotation_power = new_textbox_decimals()
+			tbx_modifier_shake_rotation_power.suffix = "x"
+			tbx_modifier_shake_bend_power = new_textbox_decimals()
+			tbx_modifier_shake_bend_power.suffix = "x"
+			tbx_modifier_shake_offset = new_textbox_decimals()
+			tbx_modifier_shake_keyframe_influence = new_textbox_integer()
+			tbx_modifier_frameskip_value = new_textbox_decimals()
 		}
 		
 		// Material

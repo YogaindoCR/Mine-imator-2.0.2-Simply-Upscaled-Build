@@ -90,9 +90,15 @@ function action_toolbar_exportmovie_save()
 			
 			with (obj_timeline)
 			{
-				if (type != e_tl_type.AUDIO_TRACK || (hide && !render_hidden))
+				if (hide && !render_hidden)
 					continue
-				
+					
+				// Reset step for advanced user for it's VFX editing & making it consistent
+				modifier_shake_step = 0
+					
+				if (type != e_tl_type.AUDIO_TRACK)
+					continue
+					
 				for (var k = 0; k < ds_list_size(keyframe_list); k++)
 				{
 					with (keyframe_list[|k])

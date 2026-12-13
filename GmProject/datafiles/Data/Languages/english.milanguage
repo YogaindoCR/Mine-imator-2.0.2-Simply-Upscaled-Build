@@ -189,6 +189,7 @@
 				"export": "Export keyframes",
 				"select": "Select keyframes...",
 				"select/": {
+					"current_marker": "At current marker",
 					"before": "Before marker",
 					"after": "After marker",
 					"first": "First in timelines",
@@ -974,6 +975,13 @@
 		"percent": "(%1% Done)"
 	},
 	"view/": {
+		"composition_guide": "Composition guide",
+		"composition_guide/": {
+			"ruleofthirds": "Rule of thirds",
+			"radial": "Radial",
+			"triangle": "Triangle",
+			"circular": "Circular"
+		},
 		"bench_tip": "Open workbench",
 		"tool/": {
 			"build_tip": "Build tool",
@@ -5275,6 +5283,75 @@
 			"offset": "Offset"
 		},
 		"ik": "Inverse kinematics",
+		"look_at": "Look At",
+		"look_at/": {
+			"target": "Target object",
+			"blend": "Blend",
+			"offset_x": "Offset X",
+			"offset_y": "Offset Y",
+			"offset_z": "Offset Z"
+		},
+		"copy_position": "Copy Position",
+		"copy_position/": {
+			"target": "Target object",
+			"blend": "Blend",
+			"child": "Use target as parent",
+			"bend": "Include target bend",
+			"x": "X",
+			"y": "Y",
+			"z": "Z",
+			"offset_x": "Offset X",
+			"offset_y": "Offset Y",
+			"offset_z": "Offset Z"
+		},
+		"copy_rotation": "Copy Rotation",
+		"copy_rotation/": {
+			"target": "Target object",
+			"blend": "Blend",
+			"bend": "Include target bend",
+			"x": "X",
+			"y": "Y",
+			"z": "Z",
+			"offset_x": "Offset X",
+			"offset_y": "Offset Y",
+			"offset_z": "Offset Z"
+		},
+		"copy_scale": "Copy Scale",
+		"copy_scale/": {
+			"target": "Target object",
+			"blend": "Blend",
+			"x": "X",
+			"y": "Y",
+			"z": "Z"
+		},
+		
+		"modifier" : "MODIFIERS",
+		"modifier/": {
+			"shake": "Shake",
+			"shaketip": "Add a randomized noise value",
+			"shakeposition": "Position",
+			"shakerotation": "Rotation",
+			"shakebend": "Bend",
+			"shakeposition_power": "Position Power",
+			"shakerotation_power": "Rotation Power",
+			"shakebend_power": "Bend Power",
+			"shakeintensity": "Intensity",
+			"shakespeed": "Speed",
+			"shakeoffset": "Offset",
+			"shakeautomaticoffset": "Automatic offset",
+			"shakekeyframeinfluence": "Keyframe Influence",
+			"shakekeyframeinfluencetip": "Make shake intensity follows keyframe easing. On first keyframe will be 0 intensity, middle 1, last will back to 0.",
+			"frame_skip": "Frame skip",
+			"frame_skipinterval": "Interval"
+		},
+		
+		"bend_ik": "Bend inverse kinematics",
+		"bend_ik/": {
+			"tip": "Bend this part toward a target object.",
+			"target": "Target object",
+			"influence": "Influence",
+		},
+		
 		"ik/": {
 			"tip": "Allows the limb to rotate and bend towards another timeline or position.",
 			"target": "Target",

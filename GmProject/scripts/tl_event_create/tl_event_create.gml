@@ -247,6 +247,10 @@ function tl_event_create()
 	matrix_parent_position = MAT_IDENTITY
 	matrix_parent_pre_ik = MAT_IDENTITY
 	
+	modifier_shake_step = 0
+	modifier_shake_auto_offset = random_range(-1000, 1000)
+	modifier_shake_update = false
+	
 	transform_local_cache_valid = false
 	transform_local_pos = vec3(0)
 	transform_local_rot = vec3(0)

@@ -22,5 +22,23 @@ function tl_value_is_bool(vid)
 			vid = e_value.TEXT_CUSTOM_ALIGNMENT ||
 			vid = e_value.TEXT_OUTLINE ||
 			vid = e_value.TEXT_CUSTOM_OUTLINE ||
+			vid = e_value.MODIFIER_SHAKE ||
+			vid = e_value.MODIFIER_SHAKE_POSITION ||
+			vid = e_value.MODIFIER_SHAKE_ROTATION ||
+			vid = e_value.MODIFIER_SHAKE_BEND ||
+			vid = e_value.MODIFIER_SHAKE_OFFSET_AUTOMATIC ||
+			vid = e_value.MODIFIER_FRAMESKIP ||
+			vid = e_value.COPY_POS_X ||
+			vid = e_value.COPY_POS_Y ||
+			vid = e_value.COPY_POS_Z ||
+			vid = e_value.COPY_POS_CHILD ||
+			vid = e_value.COPY_POS_BEND ||
+			vid = e_value.COPY_ROT_X ||
+			vid = e_value.COPY_ROT_Y ||
+			vid = e_value.COPY_ROT_Z ||
+			vid = e_value.COPY_ROT_BEND ||
+			vid = e_value.COPY_SCALE_X ||
+			vid = e_value.COPY_SCALE_Y ||
+			vid = e_value.COPY_SCALE_Z ||
 			vid = e_value.VISIBLE)
 }

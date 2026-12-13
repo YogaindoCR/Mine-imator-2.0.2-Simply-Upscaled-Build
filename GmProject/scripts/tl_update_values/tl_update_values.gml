@@ -19,14 +19,19 @@ function tl_update_values()
 	
 	// Find the first keyframe after the marker in the ordered list
 	// Search fresh each time so edits, reverse playback and seeks need no cursor invalidation
-	var keyframes, left, right;
+	var keyframes, left, right, sample_marker;
+	sample_marker = app.timeline_marker
+	
+	if (value[e_value.MODIFIER_FRAMESKIP] && value[e_value.MODIFIER_FRAMESKIP_VALUE] > 1)
+		sample_marker = floor(sample_marker / value[e_value.MODIFIER_FRAMESKIP_VALUE]) * value[e_value.MODIFIER_FRAMESKIP_VALUE]
+	
 	keyframes = ds_list_size(keyframe_list)
 	left = 0
 	right = keyframes
 	while (left < right)
 	{
 		var middle = floor((left + right) / 2);
-		if (keyframe_list[|middle].position > app.timeline_marker)
+		if (keyframe_list[|middle].position > sample_marker)
 			right = middle
 		else
 			left = middle + 1
@@ -37,7 +42,7 @@ function tl_update_values()
 	if (keyframes > 0)
 		keyframe_next = keyframe_list[|min(left, keyframes - 1)]
 
-	keyframe_progress = tl_update_values_progress(app.timeline_marker)
+	keyframe_progress = tl_update_values_progress(sample_marker)
 	keyframe_animate = (keyframe_current && keyframe_next && keyframe_current != keyframe_next)
 	
 	var cachevalues = (app.window_busy = "" && !app.history_resource_update && (app.timeline_playing || keyframes <= 1));
