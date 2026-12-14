@@ -37,7 +37,14 @@ function view_control_rotate_apply(angle, rotmat = null)
 			parentmat = MAT_IDENTITY
 
 		with (target)
-			reference = tl_value_get_vec3(e_value.ROT_X)
+		{
+			if (tl_edit.value[e_value.LOOK_AT_TARGET] != null)
+				reference = tl_value_get_vec3(e_value.LOOK_AT_OFFSET_X)
+			else if (tl_edit.value[e_value.ROT_TARGET] != null)
+				reference = tl_value_get_vec3(e_value.COPY_ROT_OFFSET_X)
+			else
+				reference = tl_value_get_vec3(e_value.ROT_X)
+		}
 		
 		mat = matrix_create(vec3(0), reference, vec3(1))
 		mat = matrix_multiply(matrix_multiply(matrix_multiply(mat, parentmat), rotmat), matrix_inverse_ext(parentmat))
@@ -65,9 +72,22 @@ function view_control_rotate_apply(angle, rotmat = null)
 		for (var i = X; i <= Z; i++)
 			view_control_targets[i][?target.id] = rot[i]
 	}
-
-	for (var i = X; i <= Z; i++)
-		tl_value_set(e_value.ROT_X + i, 0, false, false, view_control_targets[i])
+	if (tl_edit.value[e_value.LOOK_AT_TARGET] != null)
+	{
+		for (var i = X; i <= Z; i++)
+			tl_value_set(e_value.LOOK_AT_OFFSET_X + i, 0, false, false, view_control_targets[i])
+	}
+	else if (tl_edit.value[e_value.ROT_TARGET] != null)
+	{
+		for (var i = X; i <= Z; i++)
+			tl_value_set((tl_edit.value[e_value.COPY_ROT_X + axis_edit] && tl_edit.value[e_value.ROT_TARGET] != null ? e_value.COPY_ROT_OFFSET_X : e_value.ROT_X) + i, 0, false, false, view_control_targets[i])
+	}
+	else
+	{
+		for (var i = X; i <= Z; i++)
+			tl_value_set(e_value.ROT_X + i, 0, false, false, view_control_targets[i])
+	}
+	
 	
 	view_control_rotation_angle = angle
 	view_control_history_started = true

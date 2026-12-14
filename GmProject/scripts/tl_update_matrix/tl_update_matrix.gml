@@ -143,7 +143,7 @@ function tl_update_matrix(usepaths = false, updateik = true, updatepose = false)
 					}
 				}
 				
-				if (value[e_value.ROT_TARGET] != null && instance_exists(value[e_value.ROT_TARGET]))
+				if (value[e_value.ROT_TARGET] != null)
 				{
 					var currentrot, targetrot, offsetrot;
 					currentrot = matrix_rotation_global(matrix)
@@ -166,7 +166,7 @@ function tl_update_matrix(usepaths = false, updateik = true, updatepose = false)
 					matrix = matrix_multiply(matrix_create(vec3(0), offsetrot, vec3(1)), matrix)
 				}
 				
-				if (value[e_value.POS_TARGET] != null && instance_exists(value[e_value.POS_TARGET]))
+				if (value[e_value.POS_TARGET] != null)
 				{
 					var targetposmat = matrix_copy(value[e_value.POS_TARGET].matrix);
 					
@@ -192,7 +192,7 @@ function tl_update_matrix(usepaths = false, updateik = true, updatepose = false)
 						}
 				}
 				
-				if (value[e_value.SCALE_TARGET] != null && instance_exists(value[e_value.SCALE_TARGET]))
+				if (value[e_value.SCALE_TARGET] != null)
 				{
 					var copiedscale = vec3(value[e_value.SCA_X], value[e_value.SCA_Y], value[e_value.SCA_Z]);
 					for (var axis = X; axis <= Z; axis++)
@@ -208,7 +208,7 @@ function tl_update_matrix(usepaths = false, updateik = true, updatepose = false)
 					matrix = matrix_multiply(matrix_create(vec3(0), vec3(0), scale_ratio), matrix)
 				}
 				
-				if (value[e_value.LOOK_AT_TARGET] != null && instance_exists(value[e_value.LOOK_AT_TARGET]))
+				if (value[e_value.LOOK_AT_TARGET] != null)
 				{
 					var lookmat, lookrot, lookpos;
 					lookmat = matrix_copy(matrix)
@@ -228,7 +228,7 @@ function tl_update_matrix(usepaths = false, updateik = true, updatepose = false)
 					matrix_render = matrix_multiply(matrix_create(point3D_mul(rot_point_render, -1), vec3(0), vec3(1)), matrix)
 				}
 				
-				if (type = e_tl_type.MODEL_PART && model_part != null && value[e_value.BEND_IK_TARGET] != null && instance_exists(value[e_value.BEND_IK_TARGET]))
+				if (type = e_tl_type.MODEL_PART && model_part != null && value[e_value.BEND_IK_TARGET] != null)
 				{
 					var targetrot, bendik;
 					targetrot = matrix_copy(value[e_value.BEND_IK_TARGET].matrix)

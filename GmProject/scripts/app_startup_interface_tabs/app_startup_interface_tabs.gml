@@ -964,6 +964,7 @@ function app_startup_interface_tabs()
 			tbx_copy_rot_offset = [new_textbox_decimals(), new_textbox_decimals(), new_textbox_decimals()]
 			tbx_copy_scale_blend = new_textbox_integer()
 			tbx_copy_scale_blend.suffix = "%"
+			
 		}
 
 		// Modifiers

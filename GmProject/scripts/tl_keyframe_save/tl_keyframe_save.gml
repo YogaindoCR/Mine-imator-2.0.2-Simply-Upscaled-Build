@@ -17,6 +17,26 @@ function tl_keyframe_save(kf)
 	if (kf.value[e_value.IK_TARGET_ANGLE] != null)
 		with (kf.value[e_value.IK_TARGET_ANGLE])
 			tl_save()
+			
+	if (kf.value[e_value.LOOK_AT_TARGET] != null)
+		with (kf.value[e_value.LOOK_AT_TARGET])
+			tl_save()
+	
+	if (kf.value[e_value.ROT_TARGET] != null)
+		with (kf.value[e_value.ROT_TARGET])
+			tl_save()
+	
+	if (kf.value[e_value.POS_TARGET] != null)
+		with (kf.value[e_value.POS_TARGET])
+			tl_save()
+	
+	if (kf.value[e_value.SCALE_TARGET] != null)
+		with (kf.value[e_value.SCALE_TARGET])
+			tl_save()
+			
+	if (kf.value[e_value.BEND_IK_TARGET] != null)
+		with (kf.value[e_value.BEND_IK_TARGET])
+			tl_save()
 	
 	var tex = res_eval(kf.value[e_value.TEXTURE_OBJ]);
 	if (tex != null && instance_exists(tex))

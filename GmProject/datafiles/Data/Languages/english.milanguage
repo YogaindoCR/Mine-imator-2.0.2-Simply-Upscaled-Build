@@ -5311,34 +5311,33 @@
 		"look_at/": {
 			"target": "Target object",
 			"blend": "Blend",
-			"offset_x": "Offset X",
-			"offset_y": "Offset Y",
-			"offset_z": "Offset Z"
+			"offset": "Offset",
+			"x": "X",
+			"y": "Y",
+			"z": "Z"
 		},
 		"copy_position": "Copy Position",
 		"copy_position/": {
 			"target": "Target object",
 			"blend": "Blend",
 			"child": "Use target as parent",
-			"bend": "Include target bend",
+			"bend": "Half bend",
+			"axis": "Copy Axis",
 			"x": "X",
 			"y": "Y",
 			"z": "Z",
-			"offset_x": "Offset X",
-			"offset_y": "Offset Y",
-			"offset_z": "Offset Z"
+			"offset": "Offset",
 		},
 		"copy_rotation": "Copy Rotation",
 		"copy_rotation/": {
 			"target": "Target object",
 			"blend": "Blend",
-			"bend": "Include target bend",
+			"bend": "Half bend",
+			"axis": "Copy Axis",
 			"x": "X",
 			"y": "Y",
 			"z": "Z",
-			"offset_x": "Offset X",
-			"offset_y": "Offset Y",
-			"offset_z": "Offset Z"
+			"offset": "Offset",
 		},
 		"copy_scale": "Copy Scale",
 		"copy_scale/": {

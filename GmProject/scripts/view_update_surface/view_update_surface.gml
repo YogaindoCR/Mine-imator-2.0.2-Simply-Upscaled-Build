@@ -18,7 +18,7 @@ function view_update_surface(view, cam, buildedit = false)
 	
 	// Render
 	renderer_current = view.renderer
-	render_lights = (view.renderer != e_renderer.QUICK || setting_quick_mode_shading)
+	render_lights = (view.renderer != e_renderer.QUICK) //shaded todo
 	render_particles = view.particles
 	render_effects = (view = view_second && view.effects)
 	render_background = !view.transparent_background

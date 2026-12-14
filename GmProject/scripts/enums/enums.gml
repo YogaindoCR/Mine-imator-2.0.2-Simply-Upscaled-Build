@@ -1032,6 +1032,7 @@ function enums()
 		QUICK,
 		STANDARD,
 		REALISTIC,
+		AVEX,
 		COMMON
 	}
 	

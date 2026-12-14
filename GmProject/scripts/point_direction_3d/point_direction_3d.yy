@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"point_direction_3d",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"point_direction_3d",
+  "parent":{
+    "name":"Point",
+    "path":"folders/Scripts/Utility/Math/Point.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

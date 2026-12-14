@@ -52,5 +52,45 @@ function history_restore_part_usage_tl(hobj)
 			if (tl != null && kfindex >= 0 && kfindex < ds_list_size(tl.keyframe_list))
 				tl.keyframe_list[|kfindex].value[e_value.IK_TARGET_ANGLE] = save_id_find(usage_kf_ik_target_tl_part_save_id[i])
 		}
+		
+		for (var i = 0; i < usage_kf_copy_rot_target_amount; i++)
+		{
+			tl = save_id_find(usage_kf_copy_rot_target_tl_save_id[i])
+			kfindex = usage_kf_copy_rot_target_index[i]
+			if (tl != null && kfindex >= 0 && kfindex < ds_list_size(tl.keyframe_list))
+				tl.keyframe_list[|kfindex].value[e_value.ROT_TARGET] = save_id_find(usage_kf_copy_rot_target_tl_part_save_id[i])
+		}
+		
+		for (var i = 0; i < usage_kf_look_at_target_amount; i++)
+		{
+			tl = save_id_find(usage_kf_look_at_target_tl_save_id[i])
+			kfindex = usage_kf_look_at_target_index[i]
+			if (tl != null && kfindex >= 0 && kfindex < ds_list_size(tl.keyframe_list))
+				tl.keyframe_list[|kfindex].value[e_value.LOOK_AT_TARGET] = save_id_find(usage_kf_look_at_target_tl_part_save_id[i])
+		}
+		
+		for (var i = 0; i < usage_kf_copy_pos_target_amount; i++)
+		{
+			tl = save_id_find(usage_kf_copy_pos_target_tl_save_id[i])
+			kfindex = usage_kf_copy_pos_target_index[i]
+			if (tl != null && kfindex >= 0 && kfindex < ds_list_size(tl.keyframe_list))
+				tl.keyframe_list[|kfindex].value[e_value.POS_TARGET] = save_id_find(usage_kf_copy_pos_target_tl_part_save_id[i])
+		}
+		
+		for (var i = 0; i < usage_kf_copy_scale_target_amount; i++)
+		{
+			tl = save_id_find(usage_kf_copy_scale_target_tl_save_id[i])
+			kfindex = usage_kf_copy_scale_target_index[i]
+			if (tl != null && kfindex >= 0 && kfindex < ds_list_size(tl.keyframe_list))
+				tl.keyframe_list[|kfindex].value[e_value.SCALE_TARGET] = save_id_find(usage_kf_copy_scale_target_tl_part_save_id[i])
+		}
+		
+		for (var i = 0; i < usage_kf_bnd_ik_target_amount; i++)
+		{
+			tl = save_id_find(usage_kf_bnd_ik_target_tl_save_id[i])
+			kfindex = usage_kf_bnd_ik_target_index[i]
+			if (tl != null && kfindex >= 0 && kfindex < ds_list_size(tl.keyframe_list))
+				tl.keyframe_list[|kfindex].value[e_value.BEND_IK_TARGET] = save_id_find(usage_kf_bnd_ik_target_tl_part_save_id[i])
+		}
 	}
 }

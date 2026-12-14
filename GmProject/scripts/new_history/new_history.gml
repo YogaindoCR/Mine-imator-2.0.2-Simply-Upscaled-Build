@@ -35,9 +35,21 @@ function new_history(script)
 		usage_tl_attractor_amount = 0
 		usage_tl_ik_target_amount = 0
 		usage_tl_ik_target_angle_amount = 0
+		usage_tl_copy_rot_target_amount = 0
+		usage_tl_look_at_target_amount = 0
+		usage_tl_copy_pos_target_amount = 0
+		usage_tl_copy_scale_target_amount = 0
+		usage_tl_bnd_ik_target_amount = 0
+		
 		usage_kf_attractor_amount = 0
 		usage_kf_ik_target_amount = 0
 		usage_kf_ik_target_angle_amount = 0
+		usage_kf_ik_target_angle_amount = 0
+		usage_kf_look_at_target_amount = 0
+		usage_kf_copy_rot_target_amount = 0
+		usage_kf_copy_pos_target_amount = 0
+		usage_kf_copy_scale_target_amount = 0
+		usage_kf_bnd_ik_target_amount = 0
 		
 		return id
 	}

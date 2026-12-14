@@ -141,7 +141,7 @@ function app_startup_themes()
 		dark_overlay_alpha = .15
 		
 		// Other colors
-		red = make_color_hsv(0, 169, 255)
+		red = make_color_hsv(247, 189, 255)
 		green = make_color_hsv(90, 152, 183)
 		blue = make_color_hsv(153, 236, 251)
 		cyan = make_color_hsv(142, 174, 255)
@@ -194,9 +194,9 @@ function app_startup_themes()
 		dark_overlay_alpha = .25
 		
 		// Other colors
-		red = make_color_hsv(0, 169, 255)
+		red = make_color_hsv(247, 189, 255)
 		green = make_color_hsv(105, 220, 255)
-		blue = make_color_hsv(153, 236, 251)
+		blue = make_color_hsv(143, 255, 255)
 		cyan = make_color_hsv(142, 174, 255)
 		yellow = make_color_hsv(32, 150, 255)
 		magenta = make_color_hsv(217, 200, 255)
@@ -249,9 +249,9 @@ function app_startup_themes()
 		dark_overlay_alpha = .65
 		
 		// Other colors
-		red = make_color_hsv(0, 169, 255)
+		red = make_color_hsv(247, 189, 255)
 		green = make_color_hsv(105, 220, 255)
-		blue = make_color_hsv(153, 236, 251)
+		blue = make_color_hsv(143, 255, 255)
 		cyan = make_color_hsv(142, 174, 255)
 		yellow = make_color_hsv(32, 150, 255)
 		magenta = make_color_hsv(217, 200, 255)

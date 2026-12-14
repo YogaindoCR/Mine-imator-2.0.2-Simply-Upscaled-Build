@@ -11,6 +11,8 @@ function view_control_get_matrix(scale = false)
 		mat = matrix_copy(tl_edit.matrix_rotation)
 	else if (!tl_edit.inherit_position)
 		mat = matrix_copy(MAT_IDENTITY)
+	else if (tl_edit.value[e_value.ROT_TARGET] != null)
+		mat = matrix_copy(tl_edit.value[e_value.ROT_TARGET].matrix_rotation) // Copy Rotation Matrix
 	else
 		mat = matrix_copy(tl_edit.matrix_parent_rotation)
 

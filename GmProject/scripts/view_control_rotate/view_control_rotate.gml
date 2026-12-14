@@ -7,8 +7,8 @@ function view_control_rotate(view)
 	zrot = view_control_get_matrix()
 	if (transform_space = e_transform_space.GIMBAL)
 	{
-		xrot = matrix_multiply(matrix_build(0, 0, 0, 0, -90, tl_edit.value[e_value.ROT_Z], 1, 1, 1), zrot)
-		yrot = matrix_multiply(matrix_build(0, 0, 0, tl_edit.value[e_value.ROT_X] + 90, 0, tl_edit.value[e_value.ROT_Z], 1, 1, 1), zrot)
+		xrot = matrix_multiply(matrix_build(0, 0, 0, 0, -90, tl_edit.value[tl_edit.value[e_value.COPY_ROT_Z] && tl_edit.value[e_value.ROT_TARGET] != null ? e_value.COPY_ROT_OFFSET_Z : e_value.ROT_Z], 1, 1, 1), zrot)
+		yrot = matrix_multiply(matrix_build(0, 0, 0, tl_edit.value[tl_edit.value[e_value.COPY_ROT_X] && tl_edit.value[e_value.ROT_TARGET] != null ? e_value.COPY_ROT_OFFSET_X : e_value.ROT_X] + 90, 0, tl_edit.value[tl_edit.value[e_value.COPY_ROT_Z] && tl_edit.value[e_value.ROT_TARGET] != null ? e_value.COPY_ROT_OFFSET_Z : e_value.ROT_Z], 1, 1, 1), zrot)
 	}
 	else
 	{
@@ -17,9 +17,16 @@ function view_control_rotate(view)
 	}
 	
 	// Draw each axis
-	view_control_rotate_axis(view, e_view_control.ROT_X, e_value.ROT_X, c_control_red, xrot, len)
-	view_control_rotate_axis(view, e_view_control.ROT_Y, e_value.ROT_Y, (setting_z_is_up ? c_control_green : c_control_blue), yrot, len)
-	view_control_rotate_axis(view, e_view_control.ROT_Z, e_value.ROT_Z, (setting_z_is_up ? c_control_blue : c_control_green), zrot, len)
+	if (transform_space = e_transform_space.GIMBAL)
+	{
+		view_control_rotate_axis(view, e_view_control.ROT_X, tl_edit.value[e_value.COPY_ROT_X] && tl_edit.value[e_value.ROT_TARGET] != null ? e_value.COPY_ROT_OFFSET_X : e_value.ROT_X, c_control_red, xrot, len)
+		view_control_rotate_axis(view, e_view_control.ROT_Y, tl_edit.value[e_value.COPY_ROT_Y] && tl_edit.value[e_value.ROT_TARGET] != null ? e_value.COPY_ROT_OFFSET_Y : e_value.ROT_Y, (setting_z_is_up ? c_control_green : c_control_blue), yrot, len)
+		view_control_rotate_axis(view, e_view_control.ROT_Z, tl_edit.value[e_value.COPY_ROT_Z] && tl_edit.value[e_value.ROT_TARGET] != null ? e_value.COPY_ROT_OFFSET_Z : e_value.ROT_Z, (setting_z_is_up ? c_control_blue : c_control_green), zrot, len)	
+	} else {
+		view_control_rotate_axis(view, e_view_control.ROT_X, e_value.ROT_X, c_control_red, xrot, len)
+		view_control_rotate_axis(view, e_view_control.ROT_Y, e_value.ROT_Y, (setting_z_is_up ? c_control_green : c_control_blue), yrot, len)
+		view_control_rotate_axis(view, e_view_control.ROT_Z, e_value.ROT_Z, (setting_z_is_up ? c_control_blue : c_control_green), zrot, len)
+	}
 	
 	// Is dragging
 	if (window_busy = "render/control" && view_control_edit_view = view && view_control_edit >= e_view_control.ROT_X && view_control_edit <= e_view_control.ROT_Z)
@@ -44,18 +51,29 @@ function view_control_rotate(view)
 				axesang = snap(axesang, snapval)
 			
 			newval = view_control_value + axesang
-			newval = tl_value_clamp(e_value.ROT_X + axis_edit, newval)
+			if (transform_space != e_transform_space.GIMBAL)
+				newval = tl_value_clamp(e_value.ROT_X + axis_edit, newval)
+			else if (tl_edit.value[e_value.LOOK_AT_TARGET] != null)
+				newval = tl_value_clamp(tl_edit.value[e_value.LOOK_AT_OFFSET_X + axis_edit], newval)
+			else
+				newval = tl_value_clamp(tl_edit.value[(tl_edit.value[e_value.COPY_ROT_X + axis_edit] && tl_edit.value[e_value.ROT_TARGET] != null ? e_value.COPY_ROT_OFFSET_X : e_value.ROT_X) + axis_edit], newval)
 			
 			if (setting_snap_absolute || !dragger_snap)
 				newval = snap(newval, snapval)
 			
 			if (transform_space = e_transform_space.GIMBAL)
 			{
-				newval -= tl_edit.value[e_value.ROT_X + axis_edit]
+				if (tl_edit.value[e_value.LOOK_AT_TARGET] != null)
+					newval -= tl_edit.value[e_value.LOOK_AT_OFFSET_X + axis_edit]
+				else
+					newval -= tl_edit.value[(tl_edit.value[e_value.COPY_ROT_X + axis_edit] && tl_edit.value[e_value.ROT_TARGET] != null ? e_value.COPY_ROT_OFFSET_X : e_value.ROT_X) + axis_edit]
 
 				// Update the original Euler channel
 				tl_value_set_start(action_tl_frame_rot, true)
-				tl_value_set(e_value.ROT_X + axis_edit, newval, true)
+				if (tl_edit.value[e_value.LOOK_AT_TARGET] != null)
+					tl_value_set(e_value.LOOK_AT_OFFSET_X + axis_edit, newval, true)
+				else
+					tl_value_set((tl_edit.value[e_value.COPY_ROT_X + axis_edit] && tl_edit.value[e_value.ROT_TARGET] != null ? e_value.COPY_ROT_OFFSET_X : e_value.ROT_X) + axis_edit, newval, true)
 				tl_value_set_done()
 			}
 			else

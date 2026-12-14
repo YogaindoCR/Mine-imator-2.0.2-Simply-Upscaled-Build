@@ -15,7 +15,12 @@ function view_control_move(view)
 	// Keep the movement axes fixed while IK changes the object's rotation
 	if (moving && view_control_matrix != null)
 	{
-		mat = matrix_copy(view_control_matrix)
+		// Start from the parent matrix (body part transforms included), restore the position and remove all scaling
+		if (tl_edit.value[e_value.POS_TARGET] != null && tl_edit.value[e_value.COPY_POS_CHILD])
+			mat = matrix_copy(tl_edit.value[e_value.POS_TARGET].matrix) // Copy Rotation Matrix
+		else
+			mat = matrix_copy(view_control_matrix) // Object Rotation
+			
 		mat[MAT_X] = tl_edit.matrix[MAT_X]
 		mat[MAT_Y] = tl_edit.matrix[MAT_Y]
 		mat[MAT_Z] = tl_edit.matrix[MAT_Z]
