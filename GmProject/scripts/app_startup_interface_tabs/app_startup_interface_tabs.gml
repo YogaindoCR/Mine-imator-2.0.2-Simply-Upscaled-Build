@@ -627,6 +627,7 @@ function app_startup_interface_tabs()
 	{
 		tbx_interval_size = new_textbox_integer()
 		tbx_interval_offset = new_textbox_integer()
+		tbx_record_keyframes_frames = new_textbox_integer()
 		tbx_marker_name = new_textbox(true, 0, "")
 		tbx_search = new_textbox(true, 0, "")
 		tbx_rename = new_textbox(true, 0, "")

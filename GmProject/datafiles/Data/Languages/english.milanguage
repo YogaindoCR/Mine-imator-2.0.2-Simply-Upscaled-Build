@@ -110,6 +110,8 @@
 			"zoom_in": "Zoom in",
 			"intervals_show": "Show intervals",
 			"intervals_hide": "Hide intervals",
+			"record_keyframes_enable": "Enable keyframe recording",
+			"record_keyframes_disable": "Disable keyframe recording",
 			"pop_out": "Open in new window",
 			"pop_in": "Close timeline window"
 		},
@@ -4870,6 +4872,9 @@
 		"intervals/": {
 			"size": "Interval size",
 			"offset": "Interval offset"
+		},
+		"record_keyframes/": {
+			"frames": "Frames to advance"
 		},
 		"filter_tags": "Filter out tags",
 		"hide_nonanimated": "Hide non-animated timelines",

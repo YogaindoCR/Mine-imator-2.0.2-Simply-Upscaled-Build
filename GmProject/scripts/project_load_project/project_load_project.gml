@@ -35,6 +35,8 @@ function project_load_project(map)
 		
 		timeline_interval_size = value_get_real(tlmap[?"interval_size"], timeline_interval_size)
 		timeline_interval_offset = value_get_real(tlmap[?"interval_offset"], timeline_interval_offset)
+		timeline_record_keyframes = value_get_real(tlmap[?"record_keyframes"], timeline_record_keyframes)
+		timeline_record_keyframes_frames = value_get_real(tlmap[?"record_keyframes_frames"], timeline_record_keyframes_frames)
 		
 		timeline_marker = value_get_real(tlmap[?"marker"], timeline_marker)
 		timeline.list_width = value_get_real(tlmap[?"list_width"], timeline.list_width)

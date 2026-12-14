@@ -266,6 +266,22 @@ function tab_timeline_header(headerx, headery, headerw, headerh, listw)
 		current_microani.active.value = true
 	
 	buttonsx += 16 + 4
+	
+	// Record keyframes
+	tooltip = timeline_record_keyframes ? "tooltip/tl/record_keyframes_disable" : "tooltip/tl/record_keyframes_enable"
+	draw_button_icon("timeline/recordkeyframes", buttonsx, buttonsy, 24, 24, timeline_record_keyframes, icons.RECORDKEY, action_tl_record_keyframes, false, tooltip)
+	buttonsx += 24
+	
+	if (draw_button_icon("timeline/recordkeyframessettings", buttonsx, buttonsy, 16, 24, settings_menu_name = "timeline/recordkeyframessettings", icons.CHEVRON_DOWN_TINY, null, false))
+	{
+		menu_settings_set(buttonsx, buttonsy, "timeline/recordkeyframessettings", 24)
+		settings_menu_script = tl_record_keyframes_settings_draw
+	}
+	
+	if (settings_menu_name = "timeline/recordkeyframessettings" && settings_menu_ani_type != "hide")
+		current_microani.active.value = true
+	
+	buttonsx += 16 + 4
 	draw_divide_vertical(buttonsx, buttonsy, 24)
 	buttonsx += 4
 	

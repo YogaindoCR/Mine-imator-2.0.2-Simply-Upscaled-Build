@@ -1026,7 +1026,8 @@ function enums()
 		WORLD_SMALL,
 		YOUTUBE,
 		ZOOM_IN,
-		ZOOM_OUT
+		ZOOM_OUT,
+		RECORDKEY
 	}
 	
 	// Renderer

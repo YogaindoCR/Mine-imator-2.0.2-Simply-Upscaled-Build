@@ -11,6 +11,8 @@ function app_startup_interface_timeline()
 	timeline_intervals_show = false
 	timeline_interval_size = 24
 	timeline_interval_offset = 0
+	timeline_record_keyframes = false
+	timeline_record_keyframes_frames = 1
 	timeline_list_first = 0
 	timeline_list_visible = 0
 	timeline_mouse_pos = null

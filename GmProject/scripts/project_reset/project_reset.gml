@@ -138,6 +138,8 @@ function project_reset()
 	timeline_intervals_show = false
 	timeline_interval_size = 24
 	timeline_interval_offset = 0
+	timeline_record_keyframes = false
+	timeline_record_keyframes_frames = 1
 	timeline_hide_color_tag = array_create(9, false)
 	
 	copy_kf_amount = 0
