@@ -811,7 +811,7 @@ namespace CppProject
 		if (sampler < 0 || sampler >= numSamplers || sampler >= 32)
 		{
 			if (id > 0)
-				WARNING("Shader: Sampler index out of range: " + NumStr(sampler));
+				WARNING("Shader " + name + ": Sampler index out of range: " + NumStr(sampler));
 			return UvRect();
 		}
 

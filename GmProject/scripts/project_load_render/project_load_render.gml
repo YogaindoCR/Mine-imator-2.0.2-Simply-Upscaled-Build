@@ -3,6 +3,8 @@ function project_load_render(map)
 	if (!ds_map_valid(map))
 		return 0
 
+	project_render_godray_step = clamp(round(value_get_real(map[?"render_godray_step"], project_render_godray_step)), 8, 128)
+
 	var custom = render_preset_map[?"custom"];
 	with (render_default_settings)
 		render_preset_copy(custom, true)

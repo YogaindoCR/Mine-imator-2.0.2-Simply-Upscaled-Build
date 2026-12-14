@@ -10,6 +10,7 @@ function tl_value_is_bool(vid)
 			vid = e_value.ENV_SKY_CLOUDS_SHOW ||
 			vid = e_value.ENV_GROUND_SHOW ||
 			vid = e_value.ENV_FOG_SHOW ||
+			vid = e_value.ENV_GODRAY_SHOW ||
 			vid = e_value.ENV_WIND ||
 			vid = e_value.CAM_SIZE_USE_PROJECT ||
 			vid = e_value.CAM_SIZE_KEEP_ASPECT_RATIO ||

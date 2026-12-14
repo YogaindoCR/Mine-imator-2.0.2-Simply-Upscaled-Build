@@ -57,6 +57,7 @@ function shader_startup()
 		new_shader("shader_high_dof_coc_blur")
 		new_shader("shader_high_fog")
 		new_shader("shader_high_fog_apply")
+		new_shader("shader_high_godray")
 		new_shader("shader_high_light_point")
 		new_shader("shader_high_light_point_shadowless")
 		new_shader("shader_high_light_spot")
@@ -291,6 +292,20 @@ function shader_startup()
 		new_shader_uniform(e_uniform.FOG_COLOR)
 		new_shader_uniform(e_uniform.BACKGROUND_BRIGHTNESS)
 		new_shader_uniform(e_uniform.GAMMA)
+	}
+
+	with (shader_map[?shader_high_godray])
+	{
+		new_shader_sampler(e_sampler.DEPTH_BUFFER)
+
+		new_shader_uniform(e_uniform.COLOR)
+		new_shader_uniform(e_uniform.CAMERA_POSITION)
+		new_shader_uniform(e_uniform.DENSITY)
+		new_shader_uniform(e_uniform.KERNEL_GOD_RAY)
+		new_shader_uniform(e_uniform.LIGHT_DIRECTION)
+		new_shader_uniform(e_uniform.SAMPLE_AMOUNT)
+		new_shader_uniform(e_uniform.STRENGTH)
+		new_shader_uniform(e_uniform.VIEW_MATRIX)
 	}
 	
 	with (shader_map[?shader_high_light_point])

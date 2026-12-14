@@ -92,6 +92,7 @@ function tl_value_clamp(vid, val)
 		case e_value.CAM_FX_CA_BLUE_OFFSET:
 		case e_value.ENV_SUNLIGHT_STRENGTH:
 		case e_value.ENV_SUNLIGHT_SPECULAR_STRENGTH:
+		case e_value.ENV_GODRAY_STRENGTH:
 		case e_value.LIGHT_STRENGTH:
 		case e_value.EMISSIVE:
 		case e_value.SUBSURFACE: return clamp(val, 0, no_limit)
@@ -99,7 +100,8 @@ function tl_value_clamp(vid, val)
 		case e_value.ENV_FOG_DISTANCE:
 		case e_value.ENV_FOG_SIZE: return clamp(val, 10, app.project_render_distance)
 		case e_value.ENV_FOG_HEIGHT: return clamp(val, 10, 2000)
-		case e_value.ENV_WIND_SPEED: return clamp(val, 0, 1)
+		case e_value.ENV_WIND_SPEED:
+		case e_value.ENV_GODRAY_DENSITY: return clamp(val, 0, 1)
 		case e_value.ENV_WIND_STRENGTH: return clamp(val, 0, no_limit)
 		case e_value.ENV_TEXTURE_ANI_SPEED: return max(val, 0)
 		case e_value.ENV_BRIGHTNESS: return max(val, 0)

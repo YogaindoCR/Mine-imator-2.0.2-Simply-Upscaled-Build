@@ -63,40 +63,55 @@ function res_load_pack_misc()
 		colormap_dry_foliage_texture = texture_create(load_assets_dir + mc_dry_foliage_image_file)
 	
 	// Sun
-	if (!file_exists_lib(load_assets_dir + mc_sun_image_file) && id != mc_res)
+	var sun_image_file = load_assets_dir + mc_sun_image_file;
+	if (!file_exists_lib(sun_image_file))
+		sun_image_file = load_assets_dir + mc_sun_image_file_legacy
+
+	if (file_exists_lib(sun_image_file))
+		sun_texture = texture_create(sun_image_file)
+	else if (id != mc_res)
 		sun_texture = texture_duplicate(mc_res.sun_texture)
 	else
-		sun_texture = texture_create(load_assets_dir + mc_sun_image_file)
+		sun_texture = null
 	
 	// Moon phases
-	if (!file_exists_lib(load_assets_dir + mc_moon_phase_0_image_file) && id != mc_res)
-		for (var i = 0; i < 8; i++)
-			moon_textures[i] = texture_duplicate(mc_res.moon_textures[i])
-	else
+	var moon_phase_image_files = [
+		mc_moon_phase_0_image_file,
+		mc_moon_phase_1_image_file,
+		mc_moon_phase_2_image_file,
+		mc_moon_phase_3_image_file,
+		mc_moon_phase_4_image_file,
+		mc_moon_phase_5_image_file,
+		mc_moon_phase_6_image_file,
+		mc_moon_phase_7_image_file
+	];
+	var split_moon_textures = null;
+	var moon_phases_file = load_assets_dir + mc_moon_phases_image_file;
+	if (file_exists_lib(moon_phases_file))
 	{
-		for (var i = 0; i < 8; i++)
-		{
-			var files = [
-				mc_moon_phase_0_image_file,
-				mc_moon_phase_1_image_file,
-				mc_moon_phase_2_image_file,
-				mc_moon_phase_3_image_file,
-				mc_moon_phase_4_image_file,
-				mc_moon_phase_5_image_file,
-				mc_moon_phase_6_image_file,
-				mc_moon_phase_7_image_file
-			];
-			moon_textures[i] = texture_create(load_assets_dir + files[i])
-		}
+		var moon_phases_texture = texture_create(moon_phases_file);
+		split_moon_textures = texture_split(moon_phases_texture, 4, 2);
+		texture_free(moon_phases_texture);
 	}
-	
-	//// Moon phases
-	//if (!file_exists_lib(load_assets_dir + mc_moon_phases_image_file) && id != mc_res)
-	//	moonphases_texture = texture_duplicate(mc_res.moonphases_texture)
-	//else
-	//	moonphases_texture = texture_create(load_assets_dir + mc_moon_phases_image_file)
-	//moon_texture = texture_split(moonphases_texture, 4, 2)
-	
+
+	for (var i = 0; i < 8; i++)
+	{
+		if (file_exists_lib(load_assets_dir + moon_phase_image_files[i]))
+			moon_textures[i] = texture_create(load_assets_dir + moon_phase_image_files[i])
+		else if (split_moon_textures != null)
+		{
+			moon_textures[i] = split_moon_textures[i]
+			split_moon_textures[i] = null
+		}
+		else if (id != mc_res)
+			moon_textures[i] = texture_duplicate(mc_res.moon_textures[i])
+		else
+			moon_textures[i] = null
+
+		if (split_moon_textures != null && split_moon_textures[i] != null)
+			texture_free(split_moon_textures[i])
+	}
+
 	// Clouds
 	if (!file_exists_lib(load_assets_dir + mc_clouds_image_file) && id != mc_res)
 		clouds_texture = texture_duplicate(mc_res.clouds_texture)

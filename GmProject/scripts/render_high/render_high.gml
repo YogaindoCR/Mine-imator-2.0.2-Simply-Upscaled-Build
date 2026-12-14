@@ -196,6 +196,10 @@ function render_high()
 		
 		// Composite current effects, avoid render surf 0 going forward
 		finalsurf = render_high_lighting(ssaosurf)
+
+		// God rays
+		if (env_godray_show && env_sunlight_strength > 0 && env_sunlight_color_final != c_black)
+			render_high_godray(finalsurf)
 		
 		// Reflections
 		if (render_reflections)

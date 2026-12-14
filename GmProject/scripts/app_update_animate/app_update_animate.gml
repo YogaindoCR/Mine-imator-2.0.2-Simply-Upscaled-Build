@@ -245,6 +245,9 @@ function app_update_animate()
 		env_wind_directional_strength	= envobj.value[e_value.ENV_WIND_DIRECTIONAL_STRENGTH]
 		env_texture_animation_speed		= envobj.value[e_value.ENV_TEXTURE_ANI_SPEED]
 		env_brightness					= envobj.value[e_value.ENV_BRIGHTNESS]
+		env_godray_show					= envobj.value[e_value.ENV_GODRAY_SHOW]
+		env_godray_strength				= envobj.value[e_value.ENV_GODRAY_STRENGTH]
+		env_godray_density				= envobj.value[e_value.ENV_GODRAY_DENSITY]
 		
 		env_biome_next = env_biome
 		

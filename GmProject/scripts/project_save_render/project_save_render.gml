@@ -1,6 +1,7 @@
 function project_save_render()
 {
 	json_save_object_start("render")
+		json_save_var("render_godray_step", project_render_godray_step)
 		
 		// Standard renderer performance settings
 		with (render_preset_map[?project_render_preset[e_renderer.STANDARD]])

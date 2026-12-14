@@ -65,6 +65,8 @@ function macros()
 	#macro mc_particles_image_file			mc_textures_directory + "particle/particles.png"
 	#macro mc_explosion_image_file			mc_textures_directory + "entity/explosion.png"
 	#macro mc_sun_image_file				mc_textures_directory + "environment/celestial/sun.png"
+	#macro mc_sun_image_file_legacy			mc_textures_directory + "environment/sun.png"
+	#macro mc_moon_phases_image_file			mc_textures_directory + "environment/moon_phases.png"
 	#macro mc_moon_phases_directory			mc_textures_directory + "environment/celestial/moon/"
 	#macro mc_moon_phase_0_image_file		mc_moon_phases_directory + "full_moon.png"
 	#macro mc_moon_phase_1_image_file		mc_moon_phases_directory + "waning_gibbous.png"

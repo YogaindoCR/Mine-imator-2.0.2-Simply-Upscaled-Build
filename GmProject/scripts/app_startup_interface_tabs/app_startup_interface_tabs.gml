@@ -79,6 +79,10 @@ function app_startup_interface_tabs()
 			
 			tbx_sunlight_strength = new_textbox_integer()
 			tbx_sunlight_strength.suffix = "%"
+			tbx_godray_strength = new_textbox_integer()
+			tbx_godray_strength.suffix = "%"
+			tbx_godray_density = new_textbox_integer()
+			tbx_godray_density.suffix = "%"
 			tbx_sunlight_specular_strength = new_textbox_integer()
 			tbx_sunlight_specular_strength.suffix = "%"
 			tbx_sunlight_angle = new_textbox_decimals()
@@ -152,6 +156,7 @@ function app_startup_interface_tabs()
 
 		tbx_render_distance = new_textbox_integer()
 		tbx_samples = new_textbox_integer()
+		tbx_godray_step = new_textbox_integer()
 		tbx_dof_quality = new_textbox_integer()
 
 		tbx_shadows_sun_cascades = new_textbox_integer()

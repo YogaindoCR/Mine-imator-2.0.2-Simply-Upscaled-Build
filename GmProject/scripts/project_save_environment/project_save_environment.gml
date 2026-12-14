@@ -24,6 +24,9 @@ function project_save_environment()
 		json_save_var("sunlight_strength", env_sunlight_strength)
 		json_save_var("sunlight_specular_strength", env_sunlight_specular_strength)
 		json_save_var("sunlight_angle", env_sunlight_angle)
+		json_save_var_bool("godray", env_godray_show)
+		json_save_var("godray_strength", env_godray_strength)
+		json_save_var("godray_density", env_godray_density)
 		
 		json_save_var_bool("twilight", env_twilight)
 		

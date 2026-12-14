@@ -100,6 +100,7 @@ function tl_value_interpolate(valueid, p, valuestart, valueend)
 		case e_value.ENV_GROUND_SLOT:
 		case e_value.ENV_BIOME:
 		case e_value.ENV_FOG_SHOW:
+		case e_value.ENV_GODRAY_SHOW:
 		case e_value.ENV_WIND:
 		case e_value.VISIBLE:
 		case e_value.TEXTURE_OBJ:

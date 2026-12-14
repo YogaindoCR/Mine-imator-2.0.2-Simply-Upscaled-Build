@@ -27,6 +27,9 @@ function project_load_environment(map)
 	env_sky_rotation = value_get_real(map[?"sky_rotation"], env_sky_rotation)
 	env_sunlight_strength = value_get_real(map[?"sunlight_strength"], load_format < e_project.FORMAT_200_PRE_5 ? 0 : env_sunlight_strength)
 	env_sunlight_specular_strength = value_get_real(map[?"sunlight_specular_strength"], env_sunlight_specular_strength)
+	env_godray_show = value_get_real(map[?"godray"], env_godray_show)
+	env_godray_strength = value_get_real(map[?"godray_strength"], env_godray_strength)
+	env_godray_density = value_get_real(map[?"godray_density"], env_godray_density)
 	
 	if (load_format < e_project.FORMAT_200_PRE_5)
 		env_sunlight_strength += 1

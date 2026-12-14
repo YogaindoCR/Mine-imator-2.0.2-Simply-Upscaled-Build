@@ -84,6 +84,10 @@ function tab_renderer()
 	draw_label(text_get("render/special_effects"), dx, dy + 8, fa_left, fa_middle, c_text_tertiary, a_text_tertiary, font_subheading)
 	tab_next()
 
+	// God ray quality
+	tab_control_meter()
+	draw_meter("render/godray/quality", dx, dy, dw, project_render_godray_step, 8, 128, 64, 1, tab.tbx_godray_step, action_project_render_godray_step)
+	tab_next()
 
 	// SSAO
 	tab_control_switch()

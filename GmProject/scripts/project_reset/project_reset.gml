@@ -40,8 +40,6 @@ function project_reset()
 	project_tempo = 24
 	project_grid_columns = 3
 	project_grid_rows = 3
-	project_composition_guide = e_composition_guide.RULE_OF_THIRDS
-	project_grid_alpha = 0.8
 	view_main.camera = view_camera_work
 	view_second.camera = view_camera_active
 	
@@ -110,13 +108,11 @@ function project_reset()
 
 	render_apply_settings(render_default_settings, e_renderer.STANDARD)
 	render_apply_settings(render_default_settings, e_renderer.REALISTIC)
-	render_apply_settings(render_default_settings, e_renderer.AVEX)
 	render_apply_settings(render_default_settings, e_renderer.COMMON)
 	
 	project_render_preset[e_renderer.QUICK] = render_preset_default
 	project_render_preset[e_renderer.STANDARD] = render_preset_default
 	project_render_preset[e_renderer.REALISTIC] = render_preset_default
-	project_render_preset[e_renderer.AVEX] = render_preset_default
 	
 	project_reset_environment()
 	project_update_counts()

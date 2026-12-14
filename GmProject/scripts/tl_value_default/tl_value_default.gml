@@ -178,6 +178,9 @@ function tl_value_default(valueid)
 		case e_value.ENV_WIND_DIRECTIONAL_STRENGTH: return app.env_wind_directional_strength
 		case e_value.ENV_TEXTURE_ANI_SPEED: return app.env_texture_animation_speed
 		case e_value.ENV_BRIGHTNESS: return app.env_brightness
+		case e_value.ENV_GODRAY_SHOW: return app.env_godray_show
+		case e_value.ENV_GODRAY_STRENGTH: return app.env_godray_strength
+		case e_value.ENV_GODRAY_DENSITY: return app.env_godray_density
 		case e_value.PATH_OBJ:
 		case e_value.IK_TARGET:
 		case e_value.IK_TARGET_ANGLE:

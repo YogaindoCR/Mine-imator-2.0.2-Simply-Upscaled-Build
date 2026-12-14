@@ -262,6 +262,22 @@ function tab_properties_environment()
 		draw_dragger("environment/sunlight_specular_strength", dx, dy, dragger_width, round(env_sunlight_specular_strength * 100), 0.1, 0, no_limit, 100, 1, tab.environment.tbx_sunlight_specular_strength, action_env_sunlight_specular_strength)
 		tab_next()
 
+		// God rays
+		tab_control_switch()
+		draw_switch("environment/godray", dx, dy, env_godray_show, action_env_godray_show, "environment/godray_tip")
+		tab_next()
+
+		if (env_godray_show)
+		{
+			tab_control_dragger()
+			draw_dragger("environment/godray_strength", dx, dy, dragger_width, round(env_godray_strength * 100), 0.1, 0, no_limit, 20, 1, tab.environment.tbx_godray_strength, action_env_godray_strength)
+			tab_next()
+
+			tab_control_dragger()
+			draw_dragger("environment/godray_density", dx, dy, dragger_width, round(env_godray_density * 100), 0.1, 0, 100, 90, 1, tab.environment.tbx_godray_density, action_env_godray_density)
+			tab_next()
+		}
+
 		dy += 8
 
 		if (!env_background_image_show)

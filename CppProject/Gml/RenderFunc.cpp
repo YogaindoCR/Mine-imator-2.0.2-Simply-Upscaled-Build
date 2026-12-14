@@ -283,6 +283,11 @@ namespace CppProject
 		return MatrixType();
 	}
 
+	MatrixType matrix_inverse(MatrixType mat)
+	{
+		return mat.matrix.GetInversed();
+	}
+
 	MatrixType matrix_multiply(MatrixType m1, MatrixType m2)
 	{
 		return m1.matrix * m2.matrix;
