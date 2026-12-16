@@ -42,7 +42,8 @@ function action_group_copy()
 					tl_edit.value[e_value.LIGHT_SIZE], tl_edit.value[e_value.LIGHT_RANGE], tl_edit.value[e_value.LIGHT_FADE_SIZE],
 					tl_edit.value[e_value.LIGHT_SPOT_RADIUS], tl_edit.value[e_value.LIGHT_SPOT_SHARPNESS], tl_edit.value[e_value.TEXTURE_OBJ],
 					tl_edit.value[e_value.LIGHT_SPOT_GOBO_H_OFFSET], tl_edit.value[e_value.LIGHT_SPOT_GOBO_V_OFFSET],
-					tl_edit.value[e_value.LIGHT_SPOT_GOBO_H_REPEAT], tl_edit.value[e_value.LIGHT_SPOT_GOBO_V_REPEAT] ]
+					tl_edit.value[e_value.LIGHT_SPOT_GOBO_H_REPEAT], tl_edit.value[e_value.LIGHT_SPOT_GOBO_V_REPEAT],
+					tl_edit.value[e_value.LIGHT_AREA_SIZE_X], tl_edit.value[e_value.LIGHT_AREA_SIZE_Z] ]
 			break
 		
 		case e_context_group.COLOR:

@@ -56,7 +56,26 @@ function render_world_tl()
 		if (render_mode = e_render_mode.CLICK && render_world_blocks_transparent != true)
 		{
 			render_set_texture(null, spr_shape)
-			vbuffer_render(render_click_box, world_pos)
+			if (type = e_tl_type.AREA_LIGHT)
+			{
+				var areasizex = max(0, value[e_value.LIGHT_AREA_SIZE_X]);
+				var areasizez = max(0, value[e_value.LIGHT_AREA_SIZE_Z]);
+				if (areasizex <= view_3d_control_size && areasizez <= view_3d_control_size)
+					vbuffer_render(render_click_box, world_pos)
+				else
+				{
+					var oldmat = matrix_get(matrix_world);
+					var areamat = matrix_copy(matrix);
+					matrix_remove_scale(areamat)
+					var clicksize = vec3(max(areasizex, view_3d_control_size), view_3d_control_size, max(areasizez, view_3d_control_size));
+					clicksize = vec3_div(clicksize, view_3d_box_size)
+					matrix_set(matrix_world, matrix_multiply(matrix_create(vec3(0), vec3(0), clicksize), areamat))
+					vertex_submit(render_click_box, pr_trianglelist, -1)
+					matrix_set(matrix_world, oldmat)
+				}
+			}
+			else
+				vbuffer_render(render_click_box, world_pos)
 		}
 		
 		if (type != e_tl_type.PARTICLE_SPAWNER) // Only proceed with rendering for particles

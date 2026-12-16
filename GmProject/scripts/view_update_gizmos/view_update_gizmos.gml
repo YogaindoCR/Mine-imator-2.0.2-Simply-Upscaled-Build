@@ -71,6 +71,15 @@ function view_update_gizmos(view, cam)
 							view_shape_spotlight(tl)
 						else if (tl.type = e_tl_type.POINT_LIGHT)
 							view_shape_pointlight(tl)
+						else if (tl.type = e_tl_type.AREA_LIGHT)
+						{
+							var width = max(0, tl.value[e_value.LIGHT_AREA_SIZE_X]) * 0.5;
+							var depth = max(0, tl.value[e_value.LIGHT_AREA_SIZE_Z]) * 0.5;
+							view_shape_draw([
+								point3D(-width, -0.05, -depth), point3D(-width, -0.05, depth), point3D(width, -0.05, -depth), point3D(width, -0.05, depth),
+								point3D(-width, 0.05, -depth), point3D(-width, 0.05, depth), point3D(width, 0.05, -depth), point3D(width, 0.05, depth)
+							], tl.matrix)
+						}
 						else if (tl.type = e_tl_type.CAMERA && tl != cam)
 							view_shape_camera(tl)
 						else if (tl.type = e_tl_type.PARTICLE_SPAWNER)

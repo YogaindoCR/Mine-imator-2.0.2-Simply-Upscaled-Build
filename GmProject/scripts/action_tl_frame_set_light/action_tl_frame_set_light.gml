@@ -1,4 +1,4 @@
-function action_tl_frame_set_light(color, strength, specstrength, size, range, fadesize, spotradius, spotsharpness, gobo, gobooffsetx, gobooffsety, goborepeatx, goborepeaty)
+function action_tl_frame_set_light(color, strength, specstrength, size, range, fadesize, spotradius, spotsharpness, gobo, gobooffsetx, gobooffsety, goborepeatx, goborepeaty, areasizex, areasizez)
 {
 	tl_value_set_start(action_tl_frame_set_light, false)
 	tl_value_set(e_value.LIGHT_COLOR, color, false)
@@ -14,5 +14,7 @@ function action_tl_frame_set_light(color, strength, specstrength, size, range, f
 	tl_value_set(e_value.LIGHT_SPOT_GOBO_V_OFFSET, gobooffsety, false)
 	tl_value_set(e_value.LIGHT_SPOT_GOBO_H_REPEAT, goborepeatx, false)
 	tl_value_set(e_value.LIGHT_SPOT_GOBO_V_REPEAT, goborepeaty, false)
+	tl_value_set(e_value.LIGHT_AREA_SIZE_X, areasizex, false)
+	tl_value_set(e_value.LIGHT_AREA_SIZE_Z, areasizez, false)
 	tl_value_set_done()
 }

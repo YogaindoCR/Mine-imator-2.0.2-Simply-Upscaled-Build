@@ -1,9 +1,10 @@
-/// @desc Tests the point/spot light's influence sphere or cone against the camera frustum.
+/// @desc Tests a light's influence sphere or cone against the camera frustum.
 
 function tl_get_light_visible(planes)
 {
-	var range, dir, rad, margin;
+	var range, dir, rad, margin, areasize;
 	range = value[e_value.LIGHT_RANGE]
+	areasize = 0
 	if (range <= 0)
 		return true
 	
@@ -21,13 +22,15 @@ function tl_get_light_visible(planes)
 		dir = vec3_normalize(dir)
 		rad = range * tan(degtorad(value[e_value.LIGHT_SPOT_RADIUS] * 0.5))
 	}
+	else if (type = e_tl_type.AREA_LIGHT)
+		areasize = sqrt(sqr(max(0, value[e_value.LIGHT_AREA_SIZE_X])) + sqr(max(0, value[e_value.LIGHT_AREA_SIZE_Z]))) * 0.5
 	
 	for (var p = 0; p < 6; p++)
 	{
 		var plane, dis, support;
 		plane = planes[@ p]
 		dis = vec3_dot(plane, world_pos) + plane[W]
-		support = dis + range
+		support = dis + range + areasize
 		
 		if (type = e_tl_type.SPOT_LIGHT)
 		{

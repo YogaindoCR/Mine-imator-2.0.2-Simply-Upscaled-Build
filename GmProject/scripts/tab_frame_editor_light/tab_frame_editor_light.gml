@@ -6,9 +6,24 @@ function tab_frame_editor_light()
 	draw_button_color("frame_editor/light/color", dx, dy, dw, tl_edit.value[e_value.LIGHT_COLOR], c_white, false, action_tl_frame_light_color)
 	tab_next()
 	
-	tab_control_dragger()
-	draw_dragger("frame_editor/light/size", dx, dy, dragger_width, tl_edit.value[e_value.LIGHT_SIZE], .05, 0, no_limit, 2, .05, tab.light.tbx_size, action_tl_frame_light_size)
-	tab_next()
+	if (!tab.light.has_area_light)
+	{
+		tab_control_dragger()
+		draw_dragger("frame_editor/light/size", dx, dy, dragger_width, tl_edit.value[e_value.LIGHT_SIZE], .05, 0, no_limit, 2, .05, tab.light.tbx_size, action_tl_frame_light_size)
+		tab_next()
+	}
+	else
+	{
+		axis_edit = X
+		tab_control_dragger()
+		draw_dragger("frame_editor/light/area_size/x", dx, dy, dragger_width, tl_edit.value[e_value.LIGHT_AREA_SIZE_X], .05, 0, no_limit, 16, .05, tab.light.tbx_area_size_x, action_tl_frame_light_area_size)
+		tab_next()
+
+		axis_edit = Z
+		tab_control_dragger()
+		draw_dragger("frame_editor/light/area_size/z", dx, dy, dragger_width, tl_edit.value[e_value.LIGHT_AREA_SIZE_Z], .05, 0, no_limit, 16, .05, tab.light.tbx_area_size_z, action_tl_frame_light_area_size)
+		tab_next()
+	}
 	
 	tab_control_dragger()
 	draw_dragger("frame_editor/light/range", dx, dy, dragger_width, tl_edit.value[e_value.LIGHT_RANGE], tl_edit.value[e_value.LIGHT_RANGE] / 100, 0, no_limit, 250, 0, tab.light.tbx_range, action_tl_frame_light_range)
@@ -40,7 +55,7 @@ function tab_frame_editor_light()
 	draw_dragger("frame_editor/light/specular_strength", dx, dy, dragger_width, floor(tl_edit.value[e_value.LIGHT_SPECULAR_STRENGTH] * 100), 0.1, 0, no_limit, 100, 1, tab.light.tbx_specular_strength, action_tl_frame_light_specular_strength)
 	tab_next()
 
-	if (tab.light.has_spotlight)
+	if (tab.light.has_spotlight || tab.light.has_area_light)
 	{
 		var texobj, tex;
 		texobj = tl_edit.value[e_value.TEXTURE_OBJ]

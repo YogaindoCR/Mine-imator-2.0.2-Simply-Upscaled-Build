@@ -421,6 +421,8 @@ function enums()
 		LIGHT_SPOT_GOBO_V_OFFSET,
 		LIGHT_SPOT_GOBO_H_REPEAT,
 		LIGHT_SPOT_GOBO_V_REPEAT,
+		LIGHT_AREA_SIZE_X,
+		LIGHT_AREA_SIZE_Z,
 		amount
 	} // Update app_startup_lists() when adding values
 
@@ -540,6 +542,7 @@ function enums()
 		ENVIRONMENT,
 		STRUCTURE,
 		FOLDER,
+		AREA_LIGHT,
 		amount
 	} // Update app_startup_lists() when adding types
 	

@@ -68,6 +68,8 @@ function tl_value_default(valueid)
 		case e_value.LIGHT_SPOT_GOBO_V_OFFSET: return 0
 		case e_value.LIGHT_SPOT_GOBO_H_REPEAT:
 		case e_value.LIGHT_SPOT_GOBO_V_REPEAT: return 1
+		case e_value.LIGHT_AREA_SIZE_X:
+		case e_value.LIGHT_AREA_SIZE_Z: return 16
 		case e_value.CAM_FOV: return 45
 		case e_value.CAM_FX_TONEMAPPER: return default_tonemapper
 		case e_value.CAM_FX_EXPOSURE: return 1

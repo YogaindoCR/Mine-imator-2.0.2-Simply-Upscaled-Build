@@ -32,8 +32,21 @@ function render_shadow_cache_update(lightlist, sunout)
 	{
 		var light, lightkey;
 		light = lightlist[i]
-		lightkey = (light.type = e_tl_type.POINT_LIGHT ? "point:" : "spot:") + light.save_id
-		activekeys[?lightkey] = true
+		if (light.type = e_tl_type.AREA_LIGHT)
+		{
+			var areasizex = max(0, light.value[e_value.LIGHT_AREA_SIZE_X]);
+			var areasizez = max(0, light.value[e_value.LIGHT_AREA_SIZE_Z]);
+			if (areasizex > 0 && areasizez > 0)
+			{
+				lightkey = "area:" + light.save_id + ":" + string(areasizex) + ":" + string(areasizez)
+				activekeys[?lightkey] = true
+			}
+		}
+		else
+		{
+			lightkey = (light.type = e_tl_type.POINT_LIGHT ? "point:" : "spot:") + light.save_id
+			activekeys[?lightkey] = true
+		}
 	}
 	
 	var removekeys, cachekey;

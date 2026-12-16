@@ -52,6 +52,8 @@ function render_high_shadows()
 			
 			continue
 		}
+		if (type = e_tl_type.AREA_LIGHT && (max(0, value[e_value.LIGHT_AREA_SIZE_X]) <= 0 || max(0, value[e_value.LIGHT_AREA_SIZE_Z]) <= 0))
+			continue
 
 		array_push(lightlist, id)
 	}
@@ -125,7 +127,7 @@ function render_high_shadows()
 			if (!value_inherit[e_value.VISIBLE] || hide || !mode_visible[renderer_current])
 				continue
 			
-			if (app.project_render_shadows_jittered && render_sample_current > 1)
+			if (type != e_tl_type.AREA_LIGHT && app.project_render_shadows_jittered && render_sample_current > 1)
 			{
 				var xyang, zang, dis;
 				xyang = random(360)
@@ -320,6 +322,68 @@ function render_high_shadows()
 				render_alpha_hash_force = false
 				
 				// Shadows
+				with (app)
+				{
+					surface_set_target_ext(0, resultsurftemp)
+					surface_set_target_ext(1, specresultsurftemp)
+					{
+						draw_clear(c_black)
+						render_world_start()
+						render_world(e_render_mode.HIGH_LIGHT_SPOT)
+						render_world_done()
+					}
+					surface_reset_target()
+				}
+			}
+			else if (type = e_tl_type.AREA_LIGHT)
+			{
+				var areasizex = max(0, value[e_value.LIGHT_AREA_SIZE_X]);
+				var areasizez = max(0, value[e_value.LIGHT_AREA_SIZE_Z]);
+				if (areasizex <= 0 || areasizez <= 0)
+					continue
+				var areakey = "area:" + save_id + ":" + string(areasizex) + ":" + string(areasizez)
+				sampleoffset = point3D(0)
+				var lookat = point3D_mul_matrix(vec3(0.0001, 1, 0), matrix)
+
+				aa_matrix = MAT_IDENTITY
+				render_alpha_hash = render_alpha_hash_shadows
+				render_alpha_hash_force = true
+
+				if (render_shadow_cache_enabled)
+					render_surface_spot_buffer = render_shadow_cache_surface(areakey, app.project_render_shadows_spot_buffer_size, app.project_render_shadows_spot_buffer_size)
+				else
+					render_surface_spot_buffer = surface_require(render_surface_spot_buffer, app.project_render_shadows_spot_buffer_size, app.project_render_shadows_spot_buffer_size, true, surface_r32float)
+
+				if (!render_shadow_cache_enabled || !ds_map_exists(render_shadow_cache_ready, areakey))
+				{
+					surface_set_target(render_surface_spot_buffer)
+					{
+						gpu_set_blendmode_ext(bm_one, bm_zero)
+						draw_clear(c_white)
+
+						render_world_start_light(world_pos, lookat, sampleoffset, id)
+
+						if (shadows)
+							render_world(e_render_mode.HIGH_LIGHT_SPOT_DEPTH)
+
+						render_world_done()
+						gpu_set_blendmode(bm_normal)
+					}
+					surface_reset_target()
+
+					if (render_shadow_cache_enabled)
+						render_shadow_cache_ready[?areakey] = true
+				}
+				else
+				{
+					render_world_start_light(world_pos, lookat, sampleoffset, id)
+					render_world_done()
+				}
+
+				aa_matrix = aa_jitter_matrix
+				render_alpha_hash = render_alpha_hash_allowed && app.project_render_alpha_mode
+				render_alpha_hash_force = false
+
 				with (app)
 				{
 					surface_set_target_ext(0, resultsurftemp)

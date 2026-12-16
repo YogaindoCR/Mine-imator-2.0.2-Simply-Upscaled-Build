@@ -12,9 +12,13 @@ function shader_high_light_spot_set()
 	render_set_uniform(e_uniform.LIGHT_STRENGTH, render_light_strength)
 	render_set_uniform(e_uniform.LIGHT_SPECULAR, render_light_specular_strength)
 	render_set_uniform(e_uniform.LIGHT_SIZE, render_light_size)
+	render_set_uniform_vec3(e_uniform.LIGHT_DIRECTION, render_light_from[X] - render_light_to[X], render_light_from[Y] - render_light_to[Y], render_light_from[Z] - render_light_to[Z])
 	
 	var shadowscale = 1 / max(2 * tan((render_light_fov / 57.2958) * .5), .0001);
-	render_set_uniform(e_uniform.SHADOW_RADIUS, render_light_size * .5 * app.project_render_shadows_blur_size * shadowscale)
+	var shadowradius = render_light_size * .5 * app.project_render_shadows_blur_size * shadowscale
+	if (render_light_spot_sharpness < 0)
+		shadowradius = 0
+	render_set_uniform(e_uniform.SHADOW_RADIUS, shadowradius)
 	render_set_uniform_int(e_uniform.SHADOW_BLUR_QUALITY, app.project_render_shadows_jittered ? 0 : app.project_render_shadows_blur_quality)
 	render_set_uniform(e_uniform.PCSS_KERNEL, render_pcss_kernel_rotated)
 	render_set_uniform(e_uniform.GAMMA, render_gamma)

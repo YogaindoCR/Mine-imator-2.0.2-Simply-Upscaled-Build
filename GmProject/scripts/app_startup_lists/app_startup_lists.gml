@@ -283,7 +283,9 @@ function app_startup_lists()
 		"LIGHT_SPOT_GOBO_H_OFFSET",
 		"LIGHT_SPOT_GOBO_V_OFFSET",
 		"LIGHT_SPOT_GOBO_H_REPEAT",
-		"LIGHT_SPOT_GOBO_V_REPEAT"
+		"LIGHT_SPOT_GOBO_V_REPEAT",
+		"LIGHT_AREA_SIZE_X",
+		"LIGHT_AREA_SIZE_Z"
 	)
 	
 	// Camera values
@@ -406,7 +408,8 @@ function app_startup_lists()
 		"path_point",
 		"environment",
 		"structure",
-		"folder"
+		"folder",
+		"area_light"
 	)
 	
 	// Resource types
@@ -636,7 +639,8 @@ function app_startup_lists()
 		PATH_POINT,
 		ENVIRONMENT,
 		STRUCTURE,
-		FOLDER
+		FOLDER,
+		AREA_LIGHT
 	*/
 	
 	timeline_icon_list = ds_list_create()
@@ -665,7 +669,8 @@ function app_startup_lists()
 		icons.PATH_POINT,
 		icons.CLOUD,
 		icons.SCENERY,
-		icons.FOLDER
+		icons.FOLDER,
+		icons.PLANE
 	)
 	
 	timeline_icon_list_dark = ds_list_create()
@@ -694,7 +699,8 @@ function app_startup_lists()
 		icons.PATH_POINT,
 		icons.CLOUD,
 		icons.SCENERY,
-		icons.FOLDER
+		icons.FOLDER,
+		icons.PLANE
 	)
 	
 	// Transform spaces
