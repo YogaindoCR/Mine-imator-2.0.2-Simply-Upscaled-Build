@@ -118,6 +118,7 @@ function tl_value_default(valueid)
 		case e_value.CAM_FX_VHS_NOISE:
 		case e_value.CAM_FX_VHS_SCANLINES:
 		case e_value.CAM_FX_VHS_CHROMA_SHIFT: return 0.5
+		case e_value.CAM_FX_PIXELATE_AMOUNT: return 4
 		case e_value.CAM_FX_GRAIN_STRENGTH:
 		case e_value.CAM_FX_GRAIN_SATURATION: return .10
 		case e_value.CAM_FX_GRAIN_SIZE:

@@ -587,6 +587,27 @@ function tab_frame_editor_camera_effect_type(fxtype)
 			
 			break
 		}
+		
+		// Pixelate
+		case e_cam_fx.PIXELATE:
+		{
+			tab_control_switch()
+			draw_button_collapse("frame_editor/pixelate", collapse_map[?"frame_editor/pixelate"], null, true, nameprefix + "pixelate", nameprefix + "pixelate/tip")
+			tab_next()
+			
+			if (collapse_map[?"frame_editor/pixelate"])
+			{
+				tab_collapse_start()
+				
+				tab_control_meter()
+				draw_meter(nameprefix + "pixelate/amount", dx, dy, dw, tl_edit.value[e_value.CAM_FX_PIXELATE_AMOUNT], 1, 64, 4, 1, tab.camera_effects.tbx_pixelate_amount, action_tl_frame_cam_fx_pixelate_amount)
+				tab_next()
+				
+				tab_collapse_end()
+			}
+			
+			break
+		}
 	}
 	
 	context_menu_group_temp = null

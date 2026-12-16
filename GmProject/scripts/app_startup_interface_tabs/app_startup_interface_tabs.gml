@@ -853,6 +853,8 @@ function app_startup_interface_tabs()
 			tbx_vhs_scanlines.suffix = "%"
 			tbx_vhs_chroma_shift = new_textbox_ninteger()
 			tbx_vhs_chroma_shift.suffix = "%"
+			tbx_pixelate_amount = new_textbox_integer()
+			tbx_pixelate_amount.suffix = "px"
 			
 			tbx_vignette_radius = new_textbox_integer()
 			tbx_vignette_radius.suffix = "%"

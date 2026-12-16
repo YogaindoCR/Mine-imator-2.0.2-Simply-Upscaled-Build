@@ -5208,6 +5208,11 @@
 				"noise": "Noise",
 				"scanlines": "Scanlines",
 				"chroma_shift": "Chroma shift"
+			},
+			"pixelate": "Pixelation",
+			"pixelate/": {
+				"tip": "Renders the image at a lower resolution with sharp, blocky pixels.",
+				"amount": "Pixel size"
 			}
 		},
 		"sound": "SOUND",

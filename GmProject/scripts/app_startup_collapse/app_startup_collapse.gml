@@ -70,6 +70,7 @@ function app_startup_collapse()
 	collapse_register("frame_editor/light_management", true)
 	collapse_register("frame_editor/color_correction", true)
 	collapse_register("frame_editor/vhs", true)
+	collapse_register("frame_editor/pixelate", true)
 	
 	collapse_register("frame_editor/material_color")
 	collapse_register("frame_editor/material_surface")

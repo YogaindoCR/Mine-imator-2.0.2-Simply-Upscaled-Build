@@ -142,6 +142,7 @@ function app_startup_lists()
 		"CAM_FX_VHS_NOISE",
 		"CAM_FX_VHS_SCANLINES",
 		"CAM_FX_VHS_CHROMA_SHIFT",
+		"CAM_FX_PIXELATE_AMOUNT",
 		"ENV_IMAGE_SHOW",
 		"ENV_IMAGE_ROTATION",
 		"ENV_SKY_MOON_PHASE",
@@ -326,7 +327,8 @@ function app_startup_lists()
 		"distort",
 		"light_management",
 		"color_correction",
-		"vhs"
+		"vhs",
+		"pixelate"
 	)
 	
 	camera_effect_value_range_list = ds_list_create()
@@ -342,7 +344,8 @@ function app_startup_lists()
 		[ e_value.CAM_FX_DISTORT_REPEAT, e_value.CAM_FX_DISTORT_AMOUNT ],
 		[ e_value.CAM_FX_TONEMAPPER, e_value.CAM_FX_GAMMA ],
 		[ e_value.CAM_FX_CONTRAST, e_value.CAM_FX_COLOR_BURN ],
-		[ e_value.CAM_FX_VHS_DISTORTION, e_value.CAM_FX_VHS_CHROMA_SHIFT ]
+		[ e_value.CAM_FX_VHS_DISTORTION, e_value.CAM_FX_VHS_CHROMA_SHIFT ],
+		[ e_value.CAM_FX_PIXELATE_AMOUNT, e_value.CAM_FX_PIXELATE_AMOUNT ]
 	)
 	
 	camera_effect_legacy_name_list = ds_list_create()
@@ -358,7 +361,8 @@ function app_startup_lists()
 		"CAM_DISTORT",
 		"CAM_LIGHT_MANAGEMENT",
 		"CAM_COLOR_CORRECTION",
-		"CAM_VHS"
+		"CAM_VHS",
+		"CAM_VERTEX_SNAP"
 	)
 	
 	// Template types

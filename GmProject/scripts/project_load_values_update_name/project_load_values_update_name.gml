@@ -26,6 +26,7 @@ function project_load_values_update_name(name)
 		{
 			case "BG_SKY_CLOUDS_OFFSET": return "ENV_SKY_CLOUDS_OFFSET_Y"
 			case "BG_SKY_CLOUDS_HEIGHT": return "ENV_SKY_CLOUDS_OFFSET_Z"
+			case "CAM_VERTEX_SNAP_AMOUNT": return "CAM_FX_PIXELATE_AMOUNT"
 		}
 	}
 	

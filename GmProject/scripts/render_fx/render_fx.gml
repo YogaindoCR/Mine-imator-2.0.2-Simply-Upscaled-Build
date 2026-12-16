@@ -62,6 +62,11 @@ function render_fx(finalsurf, scenefx = true, postfx = true, hdr = false)
 		finalsurf = render_fx_vhs(finalsurf)
 	render_fx_update()
 	
+	// Pixelate
+	if (render_camera_pixelate && postfx && !hdr)
+		finalsurf = render_fx_pixelate(finalsurf)
+	render_fx_update()
+	
 	// 2D overlay (camera colors/watermark)
 	if (render_overlay && postfx && !hdr)
 		finalsurf = render_fx_overlay(finalsurf)
