@@ -2,6 +2,7 @@
 
 #include "Asset/DataStructure.hpp"
 #include "Asset/VertexBuffer.hpp"
+#include "BlockMeshCacheLegacyUv.h"
 #include "Compress.hpp"
 
 #include <QCryptographicHash>
@@ -210,6 +211,8 @@ namespace CppProject
 			BoolType loaded = LoadLegacyBlockCache(self, in);
 			if (loaded)
 				tmr.Print("Load legacy block mesh cache");
+			else
+				WARNING("Could not load legacy block mesh cache " + filename.QStr());
 
 			return loaded;
 		}
@@ -390,17 +393,6 @@ namespace CppProject
 		if (meshCount > std::numeric_limits<int>::max())
 			return false;
 
-		const VarType sheetSize = global::minecraft_block_sheet_size.Value(e_block_sheet_STATIC16);
-		const VarType animatedSize = global::minecraft_block_sheet_size.Value(e_block_sheet_ANIMATED);
-		const IntType sheetWidth = sheetSize.Value(X_).ToInt();
-		const RealType sheetHeight = sheetSize.Value(Y_).ToReal();
-		const RealType animatedUvScaleX = BLOCK_MESH_CACHE_LEGACY_SHEET_SIZE / animatedSize.Value(X_).ToReal();
-		const RealType animatedUvScaleY = BLOCK_MESH_CACHE_LEGACY_ANIMATED_HEIGHT / animatedSize.Value(Y_).ToReal();
-		const RealType legacyBlockWidth = (RealType)sizeY * block_size_;
-
-		const IntType vbufCount = e_block_depth_amount * e_block_vbuffer_amount;
-		QVector<QVector<VertexBuffer*>> meshVbuffers((int)meshCount);
-
 		// Format 2 stores RGBA before the UV coordinates
 		struct LegacyVertex
 		{
@@ -410,6 +402,123 @@ namespace CppProject
 			uint32_t data, tangent;
 		};
 		static_assert(sizeof(LegacyVertex) == 36, "Unexpected legacy vertex layout");
+
+		struct SheetVotes
+		{
+			IntType square = 0, tall = 0;
+		};
+		QVector<SheetVotes> sheetVotes;
+
+		// Simply Upscaled adds dry foliage without changing the format number
+		const qint64 buffersStart = in.device()->pos();
+		IntType serializedBuffers = 0;
+		while (!in.atEnd())
+		{
+			qint64 numMeshes = 0;
+			in >> numMeshes;
+			if (in.status() != QDataStream::Ok || ++serializedBuffers > e_block_depth_amount * 13 ||
+				numMeshes < 0 || numMeshes > in.device()->bytesAvailable() / (sizeof(qint64) * 2))
+				return false;
+
+			SheetVotes votes;
+			for (qint64 m = 0; m < numMeshes; m++)
+			{
+				qint64 numVert = 0, numInd = 0;
+				in >> numVert >> numInd;
+				if (in.status() != QDataStream::Ok || numVert <= 0 || numInd <= 0 || numInd % 3 != 0 ||
+					numVert > std::numeric_limits<int>::max() / sizeof(LegacyVertex) ||
+					numInd > std::numeric_limits<int>::max() / sizeof(uint32_t))
+					return false;
+
+				const qint64 bytes = numVert * sizeof(LegacyVertex) + numInd * sizeof(uint32_t);
+				if (bytes > in.device()->bytesAvailable())
+					return false;
+
+				const qint64 meshEnd = in.device()->pos() + bytes;
+				LegacyVertex sample[1024];
+				const int sampleCount = (int)std::min(numVert, qint64(1024));
+				const int sampleBytes = sampleCount * sizeof(LegacyVertex);
+				if (in.readRawData((char*)sample, sampleBytes) != sampleBytes)
+					return false;
+
+				// Complete cube faces have a one-tile UV span in both directions
+				for (int v = 0; v + 3 < sampleCount; v += 4)
+				{
+					float lo[5] = { sample[v].x, sample[v].y, sample[v].z, sample[v].u, sample[v].v };
+					float hi[5] = { lo[0], lo[1], lo[2], lo[3], lo[4] };
+					for (int c = 1; c < 4; c++)
+					{
+						const LegacyVertex& vertex = sample[v + c];
+						const float values[5] = { vertex.x, vertex.y, vertex.z, vertex.u, vertex.v };
+						for (int a = 0; a < 5; a++)
+						{
+							if (!std::isfinite(values[a]) || !std::isfinite(lo[a]))
+								return false;
+							lo[a] = std::min(lo[a], values[a]);
+							hi[a] = std::max(hi[a], values[a]);
+						}
+					}
+
+					int fullAxes = 0, flatAxes = 0;
+					for (int a = 0; a < 3; a++)
+					{
+						fullAxes += std::abs(hi[a] - lo[a] - block_size_) < 0.001;
+						flatAxes += std::abs(hi[a] - lo[a]) < 0.001;
+					}
+					if (fullAxes != 2 || flatAxes != 1 ||
+						std::abs(hi[3] - lo[3] - 1.0 / BLOCK_MESH_CACHE_LEGACY_SHEET_SIZE) > 0.00003)
+						continue;
+
+					const float height = hi[4] - lo[4];
+					votes.square += std::abs(height - 1.0 / 32) < 0.00003;
+					votes.tall += std::abs(height - 1.0 / 48) < 0.00003;
+				}
+				if (!in.device()->seek(meshEnd))
+					return false;
+			}
+			sheetVotes.append(votes);
+		}
+
+		if ((serializedBuffers != e_block_depth_amount * 12 && serializedBuffers != e_block_depth_amount * 13) ||
+			!in.device()->seek(buffersStart))
+			return false;
+
+		IntType legacySheetHeight = BLOCK_MESH_CACHE_LEGACY_SHEET_SIZE;
+		if (serializedBuffers == e_block_depth_amount * 13)
+		{
+			SheetVotes votes;
+			for (IntType d = 0; d < e_block_depth_amount; d++)
+			for (IntType vb = 0; vb < 12; vb++)
+			{
+				if (vb == 1) // Animated textures use a separate atlas
+					continue;
+				votes.square += sheetVotes[d * 13 + vb].square;
+				votes.tall += sheetVotes[d * 13 + vb].tall;
+			}
+			if ((!votes.square && !votes.tall) || (votes.square && votes.tall))
+			{
+				WARNING("Could not determine Simply Upscaled block mesh cache atlas dimensions");
+				return false;
+			}
+			legacySheetHeight = votes.tall ? 48 : 32;
+		}
+
+		const VarType sheetSize = global::minecraft_block_sheet_size.Value(e_block_sheet_STATIC16);
+		const VarType animatedSize = global::minecraft_block_sheet_size.Value(e_block_sheet_ANIMATED);
+		const IntType sheetWidth = sheetSize.Value(X_).ToInt();
+		const IntType sheetHeightPixels = sheetSize.Value(Y_).ToInt();
+		const RealType sheetHeight = sheetHeightPixels;
+		if (sheetWidth <= 0 || sheetHeightPixels <= 0)
+		{
+			WARNING("Could not map legacy block mesh cache atlas dimensions");
+			return false;
+		}
+		const RealType animatedUvScaleX = BLOCK_MESH_CACHE_LEGACY_SHEET_SIZE / animatedSize.Value(X_).ToReal();
+		const RealType animatedUvScaleY = BLOCK_MESH_CACHE_LEGACY_ANIMATED_HEIGHT / animatedSize.Value(Y_).ToReal();
+		const RealType legacyBlockWidth = (RealType)sizeY * block_size_;
+
+		const IntType vbufCount = e_block_depth_amount * e_block_vbuffer_amount;
+		QVector<QVector<VertexBuffer*>> meshVbuffers((int)meshCount);
 
 		QHash<uint32_t, uint8_t> colorIndices;
 		const ArrType& colors = ObjType(obj_resource, global::mc_res)->block_colors;
@@ -433,7 +542,7 @@ namespace CppProject
 			e_block_vbuffer buffer;
 			uint8_t colorIndex;
 		};
-		static const QVector<LegacyBuffer> legacyBuffers = {
+		QVector<LegacyBuffer> legacyBuffers = {
 			{ e_block_vbuffer_STATIC16, 0 },
 			{ e_block_vbuffer_ANIMATED, 0 },
 			{ e_block_vbuffer_STATIC16, e_biome_color_GRASS + 1 },
@@ -447,6 +556,8 @@ namespace CppProject
 			{ e_block_vbuffer_STATIC16, e_biome_color_LEAVES_MANGROVE + 1 },
 			{ e_block_vbuffer_WATER, 0 }
 		};
+		if (serializedBuffers == e_block_depth_amount * 13)
+			legacyBuffers.insert(4, { e_block_vbuffer_STATIC16, e_biome_color_DRY_FOLIAGE + 1 });
 		constexpr RealType meshStride = block_mesh_size * block_size_;
 
 		auto rotateDirection = [](uint32_t packed)
@@ -514,7 +625,8 @@ namespace CppProject
 					vertex.data2 = old.data;
 					vertex.tangent = old.tangent;
 
-					if (!std::isfinite(vertex.x) || !std::isfinite(vertex.y) || !std::isfinite(vertex.z))
+					if (!std::isfinite(vertex.x) || !std::isfinite(vertex.y) || !std::isfinite(vertex.z) ||
+						!std::isfinite(vertex.u) || !std::isfinite(vertex.v))
 					{
 						valid = false;
 						break;
@@ -573,15 +685,35 @@ namespace CppProject
 					// Use the face center to keep rounded UV edges in the same texture slot
 					if (staticSheet)
 					{
-						const IntType col = std::floor(u * BLOCK_MESH_CACHE_LEGACY_SHEET_SIZE / count);
-						const IntType row = std::floor(v * BLOCK_MESH_CACHE_LEGACY_SHEET_SIZE / count);
-						const IntType slot = row * BLOCK_MESH_CACHE_LEGACY_SHEET_SIZE + col;
+						double faceU[4], faceV[4], mappedU[4], mappedV[4];
 						for (IntType c = 0; c < count; c++)
 						{
-							Vertex& vertex = face[c];
-							vertex.u = (slot % sheetWidth + vertex.u * BLOCK_MESH_CACHE_LEGACY_SHEET_SIZE - col) / sheetWidth;
-							vertex.v = (slot / sheetWidth + vertex.v * BLOCK_MESH_CACHE_LEGACY_SHEET_SIZE - row) / sheetHeight;
+							faceU[c] = face[c].u;
+							faceV[c] = face[c].v;
 						}
+						if (!legacy_block_cache::MapFaceUv(faceU, faceV, count,
+							BLOCK_MESH_CACHE_LEGACY_SHEET_SIZE, legacySheetHeight, sheetWidth, sheetHeightPixels,
+							mappedU, mappedV))
+						{
+							WARNING("Could not map legacy block mesh cache texture coordinates");
+							valid = false;
+							break;
+						}
+						for (IntType c = 0; c < count; c++)
+						{
+							const RealType u = mappedU[c];
+							const RealType v = mappedV[c];
+							if (!std::isfinite(u) || !std::isfinite(v))
+							{
+								WARNING("Legacy block mesh cache produced invalid texture coordinates");
+								valid = false;
+								break;
+							}
+							face[c].u = u;
+							face[c].v = v;
+						}
+						if (!valid)
+							break;
 					}
 
 					const uint32_t normal = face[0].data1;
