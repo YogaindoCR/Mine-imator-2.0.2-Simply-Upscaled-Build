@@ -24,7 +24,7 @@ function project_reset_environment()
 	env_sunlight_angle = .526
 	env_twilight = true
 	env_godray_show = false
-	env_godray_strength = 0.2
+	env_godray_strength = 1
 	env_godray_density = 0.9
 	
 	env_sky_clouds_show = true

@@ -364,6 +364,7 @@ function app_startup_lists()
 		"CAM_DISTORT",
 		"CAM_LIGHT_MANAGEMENT",
 		"CAM_COLOR_CORRECTION",
+		"",
 		"CAM_VHS",
 		"CAM_VERTEX_SNAP"
 	)

@@ -106,7 +106,7 @@ function render_preset_apply_settings(settings, renderer)
 				// Keep the overrides for each sampled pose
 				if ((app.timeline_camera != null && camvalue >= e_value.CAM_FOV && camvalue <= e_value.CAM_ROTATE_ANGLE_Z) ||
 					(camvalue >= e_value.CAM_FX_SHAKE_MODE && camvalue <= e_value.CAM_FX_PIXELATE_AMOUNT))
-					array_push(app.test_camera_settings, [ camvalue, val ])
+					array_push(app.timeline_camera, [ camvalue, val ])
 				else
 					log("Unknown setting", name)
 				
