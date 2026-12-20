@@ -80,7 +80,8 @@ function render_preset_equals(obj, renderer, allsettings)
 		glint_strength = obj.glint_strength &&
 		tonemapper = obj.tonemapper &&
 		exposure = obj.exposure &&
-		gamma = obj.gamma
+		gamma = obj.gamma &&
+		godraystep = obj.godraystep
 	)
 
 	set = self.renderer[e_renderer.STANDARD]

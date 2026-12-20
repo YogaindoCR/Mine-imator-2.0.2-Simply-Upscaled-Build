@@ -90,6 +90,7 @@ function render_preset_apply_settings(settings, renderer)
 			case "tonemapper": tonemapper = val; break
 			case "exposure": exposure = val; break
 			case "gamma": gamma = val; break
+			case "godraystep": set.godraystep = val; break
 			case "material_maps": material_maps = val; break
 			default: // Camera, camera effects, or unknown
 			{

@@ -74,6 +74,7 @@ function render_preset_save_settings(renderer)
 				json_save_var("tonemapper", tonemapper)
 				json_save_var("exposure", exposure)
 				json_save_var("gamma", gamma)
+				json_save_var("godraystep", godraystep)
 
 				var set = self.renderer[e_renderer.STANDARD];
 				json_save_var("shadows_blur_size", set.shadows_blur_size)

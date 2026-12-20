@@ -21,6 +21,7 @@ function project_save_render_specialeffects()
 		json_save_var("tonemapper", project_render_tonemapper)
 		json_save_var("exposure", project_render_exposure)
 		json_save_var("gamma", project_render_gamma)
+		json_save_var("godraystep", project_render_godray_step)
 	
 	json_save_object_done()
 }

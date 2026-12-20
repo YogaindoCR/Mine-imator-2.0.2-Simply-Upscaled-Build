@@ -81,6 +81,7 @@ function render_preset_load_settings(map)
 		tonemapper = value_get_real(fxmap[?"tonemapper"], tonemapper)
 		exposure = value_get_real(fxmap[?"exposure"], exposure)
 		gamma = value_get_real(fxmap[?"gamma"], gamma)
+		godraystep = value_get_real(fxmap[?"godraystep"], godraystep)
 
 		set = renderer[e_renderer.STANDARD]
 		set.shadows_blur_size = value_get_real(fxmap[?"shadows_blur_size"], set.shadows_blur_size)

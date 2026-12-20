@@ -75,6 +75,7 @@ function render_apply_settings(preset, renderer)
 			project_render_tonemapper = preset.tonemapper
 			project_render_exposure = preset.exposure
 			project_render_gamma = preset.gamma
+			project_render_godray_step = preset.godraystep
 		}
 	
 		if (preset.has_graphics)

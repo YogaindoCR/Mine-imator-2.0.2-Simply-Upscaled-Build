@@ -71,6 +71,7 @@ function render_preset_copy(to, allsettings = false)
 		to.tonemapper = tonemapper
 		to.exposure = exposure
 		to.gamma = gamma
+		to.godraystep = godraystep
 
 		fromset = renderer[e_renderer.STANDARD]
 		toset = to.renderer[e_renderer.STANDARD]

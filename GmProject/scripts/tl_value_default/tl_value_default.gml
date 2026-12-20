@@ -42,8 +42,8 @@ function tl_value_default(valueid)
 		case e_value.MODIFIER_SHAKE_POSITION:
 		case e_value.MODIFIER_SHAKE_ROTATION:
 		case e_value.MODIFIER_SHAKE_BEND:
-		case e_value.MODIFIER_SHAKE_OFFSET_AUTOMATIC:
 		case e_value.MODIFIER_FRAMESKIP: return false
+		case e_value.MODIFIER_SHAKE_OFFSET_AUTOMATIC: return true
 		case e_value.MODIFIER_SHAKE_POSITION_POWER: return 0.1
 		case e_value.MODIFIER_SHAKE_ROTATION_POWER:
 		case e_value.MODIFIER_SHAKE_BEND_POWER:

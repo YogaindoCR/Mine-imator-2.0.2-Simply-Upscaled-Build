@@ -85,6 +85,7 @@ function render_preset_event_create()
 	tonemapper = e_tonemapper.NONE
 	exposure = 1
 	gamma = default_gamma
+	godraystep = 32
 
 	// Graphics settings
 	render_distance = clip_far
