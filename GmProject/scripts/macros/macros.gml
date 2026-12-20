@@ -7,7 +7,7 @@ function macros()
 	#macro mineimator_version_sub		"Simply Upscaled"				// Mod name and version (e.g. "Community Build 1.0.0")
 	#macro mineimator_version_extra		"Build 1.1.0.0 (Beta 0)"		// Additional suffix (e.g. "Alpha 1" or "Pre-release 2")
 	#macro mineimator_version_date		"2026.12.12"
-	#macro minecraft_assets_version		"1.21.5" // 26.4
+	#macro minecraft_assets_version		"1.21.5" // 26.4 test
 	
 	// File formats
 	#macro project_format				e_project.FORMAT_210

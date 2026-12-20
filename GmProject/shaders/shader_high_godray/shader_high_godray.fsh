@@ -26,7 +26,7 @@ void main()
 	}
 
 	vec2 rayDirection = ray / rayLength;
-	float sampleAmount = float(max(uSampleAmount, 1));
+	float sampleAmount = max(float(uSampleAmount), 1.0);
 	vec2 rayStep = rayDirection * rayLength * uDensity / sampleAmount;
 	float jitter = fract(sin(dot(vTexCoord * vec2(1225.0, 3391.0), vec2(12.9898, 78.233)) + uKernelGodRay) * 43758.5453);
 	vec2 sampleUV = vTexCoord + rayStep * (uKernelGodRay + jitter - 0.5);

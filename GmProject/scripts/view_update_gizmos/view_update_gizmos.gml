@@ -74,10 +74,10 @@ function view_update_gizmos(view, cam)
 						else if (tl.type = e_tl_type.AREA_LIGHT)
 						{
 							var width = max(0, tl.value[e_value.LIGHT_AREA_SIZE_X]) * 0.5;
-							var depth = max(0, tl.value[e_value.LIGHT_AREA_SIZE_Z]) * 0.5;
+							var depth_c = max(0, tl.value[e_value.LIGHT_AREA_SIZE_Z]) * 0.5;
 							view_shape_draw([
-								point3D(-width, -0.05, -depth), point3D(-width, -0.05, depth), point3D(width, -0.05, -depth), point3D(width, -0.05, depth),
-								point3D(-width, 0.05, -depth), point3D(-width, 0.05, depth), point3D(width, 0.05, -depth), point3D(width, 0.05, depth)
+								point3D(-width, -0.05, -depth_c), point3D(-width, -0.05, depth_c), point3D(width, -0.05, -depth_c), point3D(width, -0.05, depth_c),
+								point3D(-width, 0.05, -depth_c), point3D(-width, 0.05, depth_c), point3D(width, 0.05, -depth_c), point3D(width, 0.05, depth_c)
 							], tl.matrix)
 						}
 						else if (tl.type = e_tl_type.CAMERA && tl != cam)
