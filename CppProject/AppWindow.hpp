@@ -57,13 +57,14 @@ namespace CppProject
 
 		QHash<IntType, BoolType> mouseDown;
 		int mouseWheel = 0;
+		QPointF mouseWheelDelta;
 		QPoint mousePos, mouseLastPos, mouseLockPos, mouseLockWinPos;
 		BoolType mouseLocked = false, mouseUnlock = true;
 
 		static BoolType mouseEnableLock;
 	};
 
-	// Keyboard checker as a hidden QLineEdit widget
+	// Keyboard checker as a hidden QLineEdit widget.
 	struct KeyChecker : QLineEdit
 	{
 		KeyChecker(QWidget* parent);

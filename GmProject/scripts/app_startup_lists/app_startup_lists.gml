@@ -143,6 +143,7 @@ function app_startup_lists()
 		"CAM_FX_VHS_SCANLINES",
 		"CAM_FX_VHS_CHROMA_SHIFT",
 		"CAM_FX_PIXELATE_AMOUNT",
+		"CAM_FX_MOTION_BLUR_STRENGTH",
 		"ENV_IMAGE_SHOW",
 		"ENV_IMAGE_ROTATION",
 		"ENV_SKY_MOON_PHASE",
@@ -329,6 +330,7 @@ function app_startup_lists()
 		"color_correction",
 		"vhs",
 		"pixelate"
+		"motion_blur"
 	)
 	
 	camera_effect_value_range_list = ds_list_create()
@@ -346,6 +348,7 @@ function app_startup_lists()
 		[ e_value.CAM_FX_CONTRAST, e_value.CAM_FX_COLOR_BURN ],
 		[ e_value.CAM_FX_VHS_DISTORTION, e_value.CAM_FX_VHS_CHROMA_SHIFT ],
 		[ e_value.CAM_FX_PIXELATE_AMOUNT, e_value.CAM_FX_PIXELATE_AMOUNT ]
+		[ e_value.CAM_FX_MOTION_BLUR_STRENGTH, e_value.CAM_FX_MOTION_BLUR_STRENGTH ]
 	)
 	
 	camera_effect_legacy_name_list = ds_list_create()

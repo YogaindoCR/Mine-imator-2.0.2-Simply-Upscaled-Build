@@ -1,6 +1,7 @@
 /// @desc Updates the values.
+/// @arg [temporarypose]
 
-function tl_update_values()
+function tl_update_values(temppose = false)
 {
 	if (!animated)
 	{
@@ -17,35 +18,26 @@ function tl_update_values()
 	keyframe_current = null
 	keyframe_next = null
 	
-	// Find the first keyframe after the marker in the ordered list
-	// Search fresh each time so edits, reverse playback and seeks need no cursor invalidation
 	var keyframes, left, right, sample_marker;
 	sample_marker = app.timeline_marker
 	
 	if (value[e_value.MODIFIER_FRAMESKIP] && value[e_value.MODIFIER_FRAMESKIP_VALUE] > 1)
 		sample_marker = floor(sample_marker / value[e_value.MODIFIER_FRAMESKIP_VALUE]) * value[e_value.MODIFIER_FRAMESKIP_VALUE]
+
+	// Search fresh each time so edits, reverse playback and seeks need no cursor invalidation
+	var kfcount, nextindex;
+	kfcount = ds_list_size(keyframe_list)
+	nextindex = tl_keyframe_index_after(keyframe_list, app.timeline_marker)
 	
-	keyframes = ds_list_size(keyframe_list)
-	left = 0
-	right = keyframes
-	while (left < right)
-	{
-		var middle = floor((left + right) / 2);
-		if (keyframe_list[|middle].position > sample_marker)
-			right = middle
-		else
-			left = middle + 1
-	}
-	
-	if (left > 0)
-		keyframe_current = keyframe_list[|left - 1]
-	if (keyframes > 0)
-		keyframe_next = keyframe_list[|min(left, keyframes - 1)]
+	if (nextindex > 0)
+		keyframe_current = keyframe_list[|nextindex - 1]
+	if (kfcount > 0)
+		keyframe_next = keyframe_list[|min(nextindex, kfcount - 1)]
 
 	keyframe_progress = tl_update_values_progress(sample_marker)
 	keyframe_animate = (keyframe_current && keyframe_next && keyframe_current != keyframe_next)
 	
-	var cachevalues = (app.window_busy = "" && !app.history_resource_update && (app.timeline_playing || keyframes <= 1));
+	var cachevalues = (app.window_busy = "" && !app.history_resource_update && (app.timeline_playing || kfcount <= 1));
 	keyframe_value_cache_reuse = (cachevalues && keyframe_value_cache_valid && !update_matrix &&
 		keyframe_value_cache_current = keyframe_current && keyframe_value_cache_next = keyframe_next &&
 		keyframe_value_cache_animate = keyframe_animate && keyframe_value_cache_start = app.timeline_playing_start_time)
@@ -73,7 +65,7 @@ function tl_update_values()
 	keyframe_value_cache_start = app.timeline_playing_start_time
 	
 	// Play sounds
-	if (type = e_tl_type.AUDIO_TRACK && !hide && app.timeline_marker > app.timeline_marker_previous && app.timeline_playing && app.window_busy != "timeline/marker")
+	if (!temppose && type = e_tl_type.AUDIO_TRACK && !hide && app.timeline_marker > app.timeline_marker_previous && app.timeline_playing && app.window_busy != "timeline/marker")
 	{
 		// Play new sound
 		if (keyframe_current)
@@ -106,7 +98,7 @@ function tl_update_values()
 	}
 	
 	// Update particle spawners
-	if (type = e_tl_type.PARTICLE_SPAWNER && app.timeline_marker > app.timeline_marker_previous && keyframe_prev != keyframe_current)
+	if (!temppose && type = e_tl_type.PARTICLE_SPAWNER && app.timeline_marker > app.timeline_marker_previous && keyframe_prev != keyframe_current)
 	{
 		// Fire particles
 		if (!temp.pc_spawn_constant && value[e_value.SPAWN] && !value[e_value.FREEZE])

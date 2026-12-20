@@ -21,7 +21,7 @@ function app_update_keyboard_build()
 			var lists = block_build_lists;
 			for (var i = 0; i <= array_length(lists); i++)
 			{
-				if (keyboard_check_pressed(ord("1") + i))
+				if (keyboard_check_pressed(ord("1") + i) || keyboard_check_pressed(vk_numpad1 + i))
 				{
 					if (i < array_length(lists))
 						action_build_list(lists[i])
@@ -44,7 +44,8 @@ function app_update_keyboard_build()
 
 			for (var i = 0; i < 10; i++)
 			{
-				if (keyboard_check_pressed(ord("0") + ((i + 1) mod 10)))
+				var digit = (i + 1) mod 10;
+				if (keyboard_check_pressed(ord("0") + digit) || keyboard_check_pressed(vk_numpad0 + digit))
 				{
 					if (keyboard_check(ord("C")))
 					{
@@ -70,22 +71,34 @@ function app_update_keyboard_build()
 
 		if (mouse_wheel != 0 && !menu_button_mouseon)
 		{
+			// Wait for a whole step
+			var wheelused = true;
 			if (keyboard_check(vk_control))
 			{
-				action_build_scroll()
-				mouse_wheel = 0
+				if (mouse_wheel_step != 0)
+					action_build_scroll()
 			}
 			else if (keyboard_check(vk_alt))
 			{
-				action_build_state_scroll(sign(mouse_wheel))
-				mouse_wheel = 0
+				if (mouse_wheel_step != 0)
+					action_build_state_scroll(sign(mouse_wheel_step))
 			}
 			else if (build_first_person || view_main.hotbar_mouseon)
 			{
-				if (slots > 0)
-					action_build_hotbar_select(mod_fix(build_hotbar_slot + sign(mouse_wheel), slots))
-				
+				if (slots > 0 && mouse_wheel_step != 0)
+					action_build_hotbar_select(mod_fix(build_hotbar_slot + sign(mouse_wheel_step), slots))
+			}
+			else
+				wheelused = false
+			
+			// Consume wheel
+			if (wheelused)
+			{
 				mouse_wheel = 0
+				mouse_wheel_dx = 0
+				mouse_wheel_dy = 0
+				mouse_wheel_d = 0
+				mouse_wheel_step = 0
 			}
 		}
 	}

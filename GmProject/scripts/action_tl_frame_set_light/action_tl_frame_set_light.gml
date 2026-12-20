@@ -1,4 +1,18 @@
 function action_tl_frame_set_light(color, strength, specstrength, size, range, fadesize, spotradius, spotsharpness, gobo, gobooffsetx, gobooffsety, goborepeatx, goborepeaty, areasizex, areasizez)
+/// @arg color
+/// @arg strength
+/// @arg specularstrength
+/// @arg size
+/// @arg range
+/// @arg fadesize
+/// @arg spotradius
+/// @arg gobo
+/// @arg gobooffsetx
+/// @arg gobooffsety
+/// @arg goborepeatx
+/// @arg goborepeaty
+/// @arg areasizex
+
 {
 	tl_value_set_start(action_tl_frame_set_light, false)
 	tl_value_set(e_value.LIGHT_COLOR, color, false)

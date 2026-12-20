@@ -187,11 +187,9 @@ namespace CppProject
 		if (event->type() == QEvent::WindowDeactivate && !closing)
 		{
 			// Clear keys
+			App->pressedKeys.clear();
 			for (IntType key : App->keyStateMap.keys())
 				App->keyStateMap[key] = {};
-			
-			for (IntType key : App->keyWinStateMap.keys())
-				App->keyWinStateMap[key] = {};
 		}
 
 		return QMainWindow::event(event);
@@ -332,11 +330,7 @@ namespace CppProject
 	void KeyChecker::keyPressEvent(QKeyEvent* event)
 	{
 		if (!event->isAutoRepeat())
-		{
-			// Send key to AppHandler
 			App->SetKeyDown(event, true);
-			App->SetWinKeyDown(event->nativeScanCode(), true);
-		}
 
 		// Add text if not copy/paste
 		if (!event->matches(QKeySequence::Copy) && !event->matches(QKeySequence::Cut) && !event->matches(QKeySequence::Paste))
@@ -349,11 +343,7 @@ namespace CppProject
 	void KeyChecker::keyReleaseEvent(QKeyEvent* event)
 	{
 		if (!event->isAutoRepeat())
-		{
-			// Send key to AppHandler
 			App->SetKeyDown(event, false);
-			App->SetWinKeyDown(event->nativeScanCode(), false);
-		}
 
 		// Add text
 		QLineEdit::keyReleaseEvent(event);
@@ -393,17 +383,23 @@ namespace CppProject
 
 	void AppWindow::wheelEvent(QWheelEvent* event)
 	{
+		QPointF wheelDelta = event->angleDelta();
+
+		// Keep Alt+wheel vertical, Qt reports it on the horizontal axis on Windows
+		if ((event->modifiers() & Qt::AltModifier) && wheelDelta.y() == 0)
+			wheelDelta = QPointF(0, wheelDelta.x());
+
+		// Accumulate both axes in wheel steps, trackpads send many small deltas per frame
+		mouseWheelDelta -= wheelDelta / 120.0;
+
 		int delta = event->angleDelta().y();
 
 		// Qt reports Alt+wheel on the horizontal axis on Windows
 		if (delta == 0)
 			delta = event->angleDelta().x();
 
-		if (delta < 0)
-			mouseWheel = -1;
-		else if (delta > 0)
-			mouseWheel = 1;
-		else
-			mouseWheel = 0;
+		// Ignore events without movement
+		if (delta != 0)
+			mouseWheel = (delta < 0 ? -1 : 1);
 	}
 }

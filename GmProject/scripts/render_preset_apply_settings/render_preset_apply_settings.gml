@@ -68,6 +68,7 @@ function render_preset_apply_settings(settings, renderer)
 			case "aa_power": set.aa_power = val; break
 			case "dof_quality": set.dof_quality = clamp(round(val), 8, 64); break
 			case "dof_realistic_blur": if (renderer = e_renderer.STANDARD) set.dof_realistic_blur = val; break
+			case "motion_blur_quality": standardset.motion_blur_quality = clamp(round(val), motion_blur_quality_min, motion_blur_quality_max); break
 			case "distance": render_distance = val; break
 			case "bend_style": bend_style = val; break
 			case "opaque_leaves": opaque_leaves = val; break
@@ -100,30 +101,11 @@ function render_preset_apply_settings(settings, renderer)
 				camvalue = ds_list_find_index(value_name_list, camvaluename)
 				if (camvalue < 0)
 					camvalue = ds_list_find_index(value_name_list, "CAM_FX_" + string_delete(camvaluename, 1, 4))
-				
-				if (app.timeline_camera && camvalue >= e_value.CAM_FOV && camvalue <= e_value.CAM_ROTATE_ANGLE_Z)
-					app.timeline_camera.value[camvalue] = val
-				
-				else if (camvalue >= e_value.CAM_FX_SHAKE_MODE && camvalue <= e_value.CAM_FX_PIXELATE_AMOUNT)
-				{
-					var fxscope, fxvalues;
-					fxscope = (app.timeline_camera != null ? app.timeline_camera : app)
-					fxvalues = null
-					with (fxscope)
-						fxvalues = tl_camera_effects_get()
-					
-					if (fxvalues != null)
-					{
-						fxscope.camera_effect_value[camvalue] = val
 
-						if (camvalue >= e_value.CAM_FX_BLADE_AMOUNT && camvalue <= e_value.CAM_FX_BLADE_STRETCH)
-							for (var fx = 0; fx < e_cam_fx.amount; fx++)
-								if (fxscope.camera_effect_aperture[fx] != null)
-									fxscope.camera_effect_aperture[fx, camvalue] = val
-					}
-					else
-						log("Unknown setting", name)
-				}
+				// Keep the overrides for each sampled pose
+				if ((app.timeline_camera != null && camvalue >= e_value.CAM_FOV && camvalue <= e_value.CAM_ROTATE_ANGLE_Z) ||
+					(camvalue >= e_value.CAM_FX_SHAKE_MODE && camvalue <= e_value.CAM_FX_PIXELATE_AMOUNT))
+					array_push(app.test_camera_settings, [ camvalue, val ])
 				else
 					log("Unknown setting", name)
 				
