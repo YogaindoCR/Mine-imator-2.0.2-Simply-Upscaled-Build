@@ -1,4 +1,6 @@
-# Mine-imator
+# Mine-imator Simply Upscaled
+
+DISCLAIMER: Mine-imator 2.1 has changed it's license from MIT. If you wish to create a mod of this build with old MIT License or planning not to open source it, Please use the "Master" branch of the Mod!
 
 <p align="center">
   <img src="https://www.mineimatorforums.com/uploads/monthly_2021_08/image.png.4699187f1f02be8222a5bf5100c1738f.png" width=800/>
