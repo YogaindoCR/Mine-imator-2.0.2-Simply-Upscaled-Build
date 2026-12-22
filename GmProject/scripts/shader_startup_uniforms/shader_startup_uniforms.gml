@@ -254,6 +254,7 @@ function shader_startup_uniforms()
 		"uFogDensityRampInterpolation",
 		"uFogColorRampDirection",
 		"uFogVolumeBoundsMin",
-		"uFogVolumeBoundsMax"
+		"uFogVolumeBoundsMax",
+		"uVolumeDepth"
 	]
 }

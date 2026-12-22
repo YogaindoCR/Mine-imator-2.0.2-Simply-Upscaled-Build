@@ -209,6 +209,7 @@ function shader_startup()
 		new_shader_uniform(e_uniform.NEAR)
 		new_shader_uniform(e_uniform.FAR)
 		new_shader_uniform(e_uniform.CAMERA_DEPTH)
+		new_shader_uniform(e_uniform.VOLUME_DEPTH)
 	}
 	
 	with (shader_map[?shader_depth_point])

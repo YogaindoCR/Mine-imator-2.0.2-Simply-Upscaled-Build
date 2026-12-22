@@ -1445,6 +1445,7 @@ function enums()
 		FOG_COLOR_RAMP_DIRECTION,
 		FOG_VOLUME_BOUNDS_MIN,
 		FOG_VOLUME_BOUNDS_MAX,
+		VOLUME_DEPTH,
 		amount
 	} // Update shader_startup_uniforms() when adding uniforms
 
