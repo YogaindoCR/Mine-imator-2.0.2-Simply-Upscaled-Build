@@ -20,6 +20,11 @@ function tl_value_interpolate(valueid, p, valuestart, valueend)
 		case e_value.MIX_COLOR:
 		case e_value.GLOW_COLOR:
 		case e_value.SUBSURFACE_COLOR:
+		case e_value.FOG_RAMP_LOW:
+		case e_value.FOG_RAMP_HIGH:
+		case e_value.FOG_VOLUME_COLOR:
+		case e_value.FOG_VOLUME_EXTINCTION_COLOR:
+		case e_value.FOG_EMISSIVE_COLOR:
 		case e_value.LIGHT_COLOR:
 		case e_value.CAM_FX_BLOOM_BLEND:
 		case e_value.CAM_FX_COLOR_BURN:
@@ -51,6 +56,18 @@ function tl_value_interpolate(valueid, p, valuestart, valueend)
 		case e_value.CAM_FX_BLADE_AMOUNT:
 		case e_value.ITEM_SLOT: return floor(valuestart + p * (valueend - valuestart)) // No decimals
 		case e_value.SPAWN:
+		case e_value.FOG_VOLUME_ENABLED:
+		case e_value.FOG_WIND_ENABLED:
+		case e_value.FOG_SCALE_MODE:
+		case e_value.FOG_NOISE_SEED:
+		case e_value.FOG_COLOR_RAMP_ENABLED:
+		case e_value.FOG_COLOR_RAMP:
+		case e_value.FOG_DENSITY_RAMP:
+		case e_value.FOG_COLOR_RAMP_INTERPOLATION:
+		case e_value.FOG_DENSITY_RAMP_INTERPOLATION:
+		case e_value.FOG_PHASE_MODEL:
+		case e_value.FOG_NOISE_COMPLEXITY:
+		case e_value.FOG_DENSITY_PATH:
 		case e_value.FREEZE:
 		case e_value.CLEAR:
 		case e_value.CUSTOM_SEED:

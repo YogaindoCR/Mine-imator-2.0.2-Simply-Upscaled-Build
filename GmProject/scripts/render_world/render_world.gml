@@ -46,7 +46,9 @@ function render_world(mode)
 		world_raycast_begin(render_world_bounds_owner)
 
 	// Placed parent
-	if (mode = e_render_mode.PLACE_PARENT)
+	if (mode = e_render_mode.VOLUMETRIC_FOG_ENTRY || mode = e_render_mode.VOLUMETRIC_FOG_EXIT)
+		render_world_list(app.project_timeline_list)
+	else if (mode = e_render_mode.PLACE_PARENT)
 		render_world_list(render_place_parent_list)
 	
 	// Order-independent render

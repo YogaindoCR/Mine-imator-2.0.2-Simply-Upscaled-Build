@@ -201,6 +201,10 @@ function tl_event_create()
 	glow = false
 	glow_texture = true
 	only_render_glow = false
+	volumetric_fog = false
+	volumetric_fog_override = null
+	volumetric_fog_density = 0.1
+	volumetric_fog_edge = 0
 	blend_mode = "normal"
 	alpha_mode = e_alpha_mode.DEFAULT
 	scale_resize = true

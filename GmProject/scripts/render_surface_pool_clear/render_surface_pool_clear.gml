@@ -10,6 +10,8 @@ function render_surface_pool_clear()
 
 	render_surface_depth = null
 	render_surface_depth_low = null
+	render_surface_volume_front = null
+	render_surface_volume_back = null
 	render_surface_normal = null
 	render_surface_material = null
 	render_surface_diffuse = null

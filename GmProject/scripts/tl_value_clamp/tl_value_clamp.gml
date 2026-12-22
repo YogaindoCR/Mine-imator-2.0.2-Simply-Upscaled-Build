@@ -6,8 +6,71 @@ function tl_value_clamp(vid, val)
 	if (tl_value_is_texture(vid))
 		return val
 
+	if (tl_value_is_string(vid) || tl_value_is_bool(vid) || tl_value_is_obj(vid))
+		return val
+
 	if (vid = e_value.CAM_FX_MOTION_BLUR_STRENGTH)
 		return clamp(val, 0, 5)
+
+	if (vid = e_value.FOG_NOISE_STRENGTH)
+		return clamp(val, 0, 1)
+
+	if (vid = e_value.FOG_NOISE_SCALE)
+		return max(val, 0.0001)
+
+	if (vid = e_value.FOG_VOLUME_DENSITY)
+		return clamp(val, 0, 10)
+
+	if (vid = e_value.FOG_VOLUME_EDGE)
+		return clamp(val, 0, 5)
+
+	if (vid = e_value.FOG_VOLUME_ANISOTROPY)
+		return clamp(val, -0.95, 0.95)
+
+	if (vid = e_value.FOG_VOLUME_SCATTERING || vid = e_value.FOG_VOLUME_ABSORPTION)
+		return max(val, 0)
+
+	if (vid = e_value.FOG_EMISSIVE_STRENGTH || vid = e_value.FOG_WIND_SPEED || vid = e_value.FOG_WIND_TURBULENCE || vid = e_value.FOG_VOXEL_SIZE)
+		return max(val, 0)
+
+	if (vid = e_value.FOG_EMISSIVE_THRESHOLD || vid = e_value.FOG_EMISSIVE_SOFTNESS || vid = e_value.FOG_WIND_INFLUENCE || vid = e_value.FOG_VOXEL_RANDOMNESS)
+		return clamp(val, 0, 1)
+
+	if (vid = e_value.FOG_SCALE_MODE)
+		return clamp(round(val), e_fog_scale_mode.BOUNDS, e_fog_scale_mode.TEXTURE)
+
+	if (vid = e_value.FOG_TOP_CUTOFF)
+		return clamp(val, 0, 16)
+
+	if (vid = e_value.FOG_RAMP_LOW_POSITION || vid = e_value.FOG_RAMP_HIGH_POSITION)
+		return clamp(val, 0, 1)
+
+	if (vid = e_value.FOG_NOISE_SEED)
+		return clamp(round(val), 0, 32000)
+
+	if (vid = e_value.FOG_TOP_CUTOFF_NOISE_THRESHOLD || vid = e_value.FOG_TOP_CUTOFF_SOFTNESS)
+		return clamp(val, 0, 1)
+
+	if (vid = e_value.FOG_COLOR_RAMP_ENABLED)
+		return val
+
+	if (vid = e_value.FOG_COLOR_RAMP_INTERPOLATION || vid = e_value.FOG_DENSITY_RAMP_INTERPOLATION)
+		return clamp(round(val), e_fog_interpolation.LINEAR, e_fog_interpolation.INSTANT)
+
+	if (vid = e_value.FOG_PHASE_MODEL)
+		return clamp(round(val), e_fog_phase_model.POWER_LOBE, e_fog_phase_model.DUAL_HG)
+
+	if (vid = e_value.FOG_NOISE_COMPLEXITY)
+		return clamp(round(val), 1, 8)
+
+	if (vid = e_value.FOG_NOISE_DETAIL)
+		return clamp(val, 0, 1)
+
+	if (vid = e_value.FOG_NOISE_DISTORTION)
+		return clamp(val, 0, 4)
+
+	if (vid = e_value.FOG_NOISE_POWER)
+		return clamp(val, 0.1, 4)
 
 	if (app.setting_unlimited_values)
 	{
@@ -46,6 +109,11 @@ function tl_value_clamp(vid, val)
 		case e_value.MIX_COLOR:
 		case e_value.SUBSURFACE_COLOR:
 		case e_value.GLOW_COLOR:
+		case e_value.FOG_RAMP_LOW:
+		case e_value.FOG_RAMP_HIGH:
+		case e_value.FOG_VOLUME_COLOR:
+		case e_value.FOG_VOLUME_EXTINCTION_COLOR:
+		case e_value.FOG_EMISSIVE_COLOR:
 		case e_value.LIGHT_COLOR:
 		case e_value.CAM_FX_BLOOM_BLEND:
 		case e_value.CAM_FX_COLOR_BURN:

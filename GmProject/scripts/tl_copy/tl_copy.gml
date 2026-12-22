@@ -63,6 +63,10 @@ function tl_copy(to)
 	to.glow = glow
 	to.glow_texture = glow_texture
 	to.only_render_glow = only_render_glow
+	to.volumetric_fog = volumetric_fog
+	to.volumetric_fog_override = volumetric_fog_override
+	to.volumetric_fog_density = volumetric_fog_density
+	to.volumetric_fog_edge = volumetric_fog_edge
 	
 	to.blend_mode = blend_mode
 	to.alpha_mode = alpha_mode

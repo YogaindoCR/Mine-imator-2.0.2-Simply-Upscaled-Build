@@ -2,7 +2,7 @@
 
 function render_low()
 {
-	var surf, finalsurf, cacheddepth;
+	var surf, finalsurf, cacheddepth, needdepth, volumetricfog;
 	render_surface[0] = surface_require(render_surface[0], render_width, render_height)
 	surf = render_surface[0]
 	
@@ -42,7 +42,9 @@ function render_low()
 		return 0
 	
 	// Camera depth for depth-aware post effects
-	if (render_camera_dof)
+	volumetricfog = render_volumetric_fog_active()
+	needdepth = render_camera_dof || volumetricfog
+	if (needdepth)
 	{
 		cacheddepth = render_surface_depth
 		render_surface_depth = render_surface_depth_low
@@ -61,8 +63,11 @@ function render_low()
 		surface_reset_target()
 	}
 
+	if (volumetricfog)
+		render_volumetric_fog(surf, render_surface_depth)
+
 	finalsurf = render_fx(surf)
-	if (render_camera_dof)
+	if (needdepth)
 		render_surface_depth = cacheddepth
 	
 	if (setting_quick_mode_aa)

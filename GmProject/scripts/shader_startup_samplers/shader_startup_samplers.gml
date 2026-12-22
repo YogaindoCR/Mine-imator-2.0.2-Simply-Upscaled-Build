@@ -33,6 +33,8 @@ function shader_startup_samplers()
 		"uSSSRangeBuffer",
 		"uTexture",
 		"uTextureMaterial",
-		"uTextureNormal"
+		"uTextureNormal",
+		"uVolumeBack",
+		"uVolumeFront"
 	]
 }

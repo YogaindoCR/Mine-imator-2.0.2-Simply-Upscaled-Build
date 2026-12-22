@@ -60,6 +60,11 @@ function tl_update_values_batch(transitions = false)
 		for (var vid = e_value.ALPHA; vid <= e_value.WIND_INFLUENCE; vid++)
 			tl_update_values_ease(vid, true)
 
+	// Volumetric fog
+	if (value_type[e_value_type.APPEARANCE])
+		for (var vid = e_value.FOG_NOISE_STRENGTH; vid <= e_value.FOG_NOISE_POWER; vid++)
+			tl_update_values_ease(vid, true)
+
 	// Particles
 	if (value_type[e_value_type.PARTICLES])
 		for (var vid = e_value.SPAWN; vid <= e_value.FORCE_VORTEX; vid++)

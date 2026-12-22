@@ -5062,6 +5062,12 @@
 		"wind": "Wind",
 		"wind_terrain": "Terrain wind",
 		"fog": "Fog",
+		"volumetric_fog": "Volumetric fog",
+		"volumetric_fog_tip": "Uses the object's mesh as a localized fog volume.",
+		"volumetric_fog/": {
+			"density": "Density",
+			"edge": "Edge fade"
+		},
 		"backfaces": "Show backfaces",
 		"mode_visibility": "Mode visibility",
 		"mode_visibility_tip": "The object is hidden in all open viewports.",
@@ -5458,6 +5464,88 @@
 		"color": "Color properties",
 		"surface": "Surface properties",
 		"subsurface": "Subsurface properties",
+		"fog_volume": "Volume",
+		"fog_volume/": {
+			"enabled": "Volumetric fog",
+			"density": "Fog density",
+			"edge": "Edge fade",
+			"color": "Color",
+			"extinction_color": "Extinction color",
+			"scattering": "Scattering",
+			"absorption": "Absorption",
+			"anisotropy": "Anisotropy"
+		},
+		"fog_scale_mode": "Scale mode",
+		"fog_noise": "Noise",
+		"fog_emissive": "Emissive",
+		"fog_wind": "Volume wind",
+		"fog_phase_model": "Phase model",
+		"fog_color_ramp": "Color ramp",
+		"fog_extras": "Extras",
+		"fog_scale_mode/": {
+			"bounds": "Bounds",
+			"texture": "Texture"
+		},
+		"fog_phase_model/": {
+			"power_lobe": "Power lobe",
+			"dual_hg": "Dual-HG"
+		},
+		"fog_color_source": "Color source",
+		"fog_color_source/": {
+			"color": "Color",
+			"gradient": "Gradient color",
+			"tip": "Choose a solid color or a gradient across the volume."
+		},
+		"fog_interpolation/": {
+			"linear": "Linear",
+			"smooth": "Smooth",
+			"instant": "Instant"
+		},
+		"fog_color_ramp/": {
+			"ramp": "Color ramp",
+			"ramp_tip": "Colors the volume along the direction vector. Left-click the ramp to add a handle; right-click a handle to remove it.",
+			"interpolation": "Color ramp interpolation",
+			"direction": "Direction",
+			"direction/": {
+				"x": "X",
+				"y": "Y",
+				"z": "Z"
+			}
+		},
+		"fog_emissive/": {
+			"color": "Emissive color",
+			"strength": "Emissive strength",
+			"threshold": "Emissive noise threshold",
+			"softness": "Emissive softness"
+		},
+		"fog_wind/": {
+			"enabled": "Volume wind",
+			"speed": "Speed",
+			"speed_tip": "Controls how quickly the fog pattern moves along the direction vector during playback.",
+			"direction": "Direction",
+			"direction/": {
+				"x": "X",
+				"y": "Y",
+				"z": "Z"
+			},
+			"influence": "Influence",
+			"turbulence": "Turbulence",
+			"turbulence_scale": "Turbulence scale"
+		},
+		"fog_density_path": "Density visibility path",
+		"fog_density_path_tip": "Limits fog density to the selected scene path.",
+		"fog_voxel/": {
+			"size": "Voxel size",
+			"randomness": "Voxel size randomness"
+		},
+		"fog/": {
+			"top_cutoff": "Top cutoff",
+			"top_cutoff_tip": "Limits fog from the bottom to the top of the volume. 0 hides it; 16 shows the full shape.",
+			"top_cutoff_noise_threshold": "Noise threshold",
+			"top_cutoff_noise_threshold_tip": "Use noise to erode the upper fog edge. 0 keeps the edge clean.",
+			"top_cutoff_softness": "Softness",
+			"top_cutoff_softness_tip": "Feathers the top edge across a portion of the volume height."
+		},
 		"subsurface/": {
 			"radius": "Radius",
 			"radius/": {
@@ -5466,6 +5554,32 @@
 				"blue": "B"
 			},
 			"color": "Color"
+		},
+		"fog_noise/": {
+			"strength": "Noise strength",
+			"strength_tip": "Controls how strongly noise varies the fog density.",
+			"seed": "Noise seed",
+			"scale": "Noise scale",
+			"scale_tip": "Higher values create smaller noise features. Detail too fine for the fog samples fades to an average to prevent artifacts.",
+			"complexity": "Complexity",
+			"detail": "Detail",
+			"distortion": "Distortion",
+			"power": "Power",
+			"offset": "Offset",
+			"offset/": {
+				"x": "X",
+				"y": "Y",
+				"z": "Z"
+			}
+		},
+		"fog_ramp/": {
+			"density": "Density ramp",
+			"density_tip": "Maps noise values to fog density. Left-click the ramp to add a handle, drag handles to position them, and right-click a handle to remove it.",
+			"low": "Density at low noise",
+			"high": "Density at high noise"
+		},
+		"fog_density_ramp/": {
+			"interpolation": "Density ramp interpolation"
 		},
 		"wind_influence": "Wind influence",
 		"character_tex": "Skin",

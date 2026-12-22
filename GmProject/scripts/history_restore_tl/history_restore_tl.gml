@@ -114,6 +114,15 @@ function history_restore_tl(save, tl = null, buildblock = true)
 			}
 		}
 		
+		for (var s = 0; s < save.usage_tl_fog_path_amount; s++)
+		{
+			with (save_id_find(save.usage_tl_fog_path_save_id[s]))
+			{
+				value[e_value.FOG_DENSITY_PATH] = tl
+				update_matrix = true
+			}
+		}
+
 		for (var s = 0; s < save.usage_tl_attractor_amount; s++)
 		{
 			with (save_id_find(save.usage_tl_attractor_save_id[s]))
@@ -194,6 +203,10 @@ function history_restore_tl(save, tl = null, buildblock = true)
 			with (save_id_find(save.usage_kf_path_tl_save_id[s]))
 				keyframe_list[|save.usage_kf_path_index[s]].value[e_value.PATH_OBJ] = tl
 		
+		for (var s = 0; s < save.usage_kf_fog_path_amount; s++)
+			with (save_id_find(save.usage_kf_fog_path_tl_save_id[s]))
+				keyframe_list[|save.usage_kf_fog_path_index[s]].value[e_value.FOG_DENSITY_PATH] = tl
+
 		for (var s = 0; s < save.usage_kf_attractor_amount; s++)
 			with (save_id_find(save.usage_kf_attractor_tl_save_id[s]))
 				keyframe_list[|save.usage_kf_attractor_index[s]].value[e_value.ATTRACTOR] = tl

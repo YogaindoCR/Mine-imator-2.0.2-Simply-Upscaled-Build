@@ -134,7 +134,15 @@ namespace CppProject
 			
 			depthStencilDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
 			D3DCheckError(D3DDevice->CreateDepthStencilState(&depthStencilDesc, &d3dDepthStencilStateMap[DEPTH_TEST_EQUAL_NO_WRITE]));
+
+			depthStencilDesc.DepthFunc = D3D11_COMPARISON_GREATER;
+			depthStencilDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ALL;
+			D3DCheckError(D3DDevice->CreateDepthStencilState(&depthStencilDesc, &d3dDepthStencilStateMap[DEPTH_TEST_GREATER_WRITE]));
+
+			depthStencilDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
+			D3DCheckError(D3DDevice->CreateDepthStencilState(&depthStencilDesc, &d3dDepthStencilStateMap[DEPTH_TEST_GREATER_NO_WRITE]));
 			
+			depthStencilDesc.DepthFunc = D3D11_COMPARISON_LESS_EQUAL;
 			depthStencilDesc.DepthEnable = FALSE;
 			D3DCheckError(D3DDevice->CreateDepthStencilState(&depthStencilDesc, &d3dDepthStencilStateMap[DEPTH_NO_TEST_NO_WRITE]));
 			
@@ -481,15 +489,16 @@ namespace CppProject
 		}
 	}
 
-	void GraphicsApiHandler::ClearDepth()
+	void GraphicsApiHandler::ClearDepth(RealType value)
 	{
 	#if OS_WINDOWS
 		if (IS_D3D11)
 			if (surface->frameBuffer->d3dDSV)
-				D3DContext->ClearDepthStencilView(surface->frameBuffer->d3dDSV, D3D11_CLEAR_DEPTH, 1.0, 0);
+				D3DContext->ClearDepthStencilView(surface->frameBuffer->d3dDSV, D3D11_CLEAR_DEPTH, value, 0);
 	#endif
 		if (IS_OPENGL)
 		{
+			glClearDepth(value);
 			glClear(GL_DEPTH_BUFFER_BIT);
 			GL_CHECK_ERROR();
 		}
@@ -503,9 +512,9 @@ namespace CppProject
 		SubmitBatch();
 		culling = enabled;
 
-	#if OS_WINDOWS
+ #if OS_WINDOWS
 		if (IS_D3D11)
-			D3DContext->RSSetState(d3dRasterizerStateMap[culling ? D3D11_CULL_BACK : D3D11_CULL_NONE]);
+			D3DContext->RSSetState(d3dRasterizerStateMap[culling ? (cullFront ? D3D11_CULL_FRONT : D3D11_CULL_BACK) : D3D11_CULL_NONE]);
 	#endif
 		if (IS_OPENGL)
 		{
@@ -527,9 +536,9 @@ namespace CppProject
 
 		cullFront = enabled;
 
-	#if OS_WINDOWS
+ #if OS_WINDOWS
 		if (IS_D3D11)
-			D3DContext->RSSetState(d3dRasterizerStateMap[cullFront ? D3D11_CULL_FRONT : D3D11_CULL_BACK]);
+			D3DContext->RSSetState(d3dRasterizerStateMap[culling ? (cullFront ? D3D11_CULL_FRONT : D3D11_CULL_BACK) : D3D11_CULL_NONE]);
 	#endif
 		if (IS_OPENGL)
 		{
@@ -597,7 +606,7 @@ namespace CppProject
 	#endif
 		if (IS_OPENGL)
 		{
-			glDepthFunc(func == cmpfunc_equal ? GL_EQUAL : GL_LEQUAL);
+			glDepthFunc(func == cmpfunc_equal ? GL_EQUAL : func == cmpfunc_greater ? GL_GREATER : GL_LEQUAL);
 			GL_CHECK_ERROR();
 		}
 	}
@@ -609,8 +618,13 @@ namespace CppProject
 		if (depthTest)
 		{
 			BoolType equal = (depthFunc == cmpfunc_equal);
-			state = equal ? (depthMask ? DEPTH_TEST_EQUAL_WRITE : DEPTH_TEST_EQUAL_NO_WRITE)
-				: (depthMask ? DEPTH_TEST_WRITE : DEPTH_TEST_NO_WRITE);
+			BoolType greater = (depthFunc == cmpfunc_greater);
+			if (equal)
+				state = depthMask ? DEPTH_TEST_EQUAL_WRITE : DEPTH_TEST_EQUAL_NO_WRITE;
+			else if (greater)
+				state = depthMask ? DEPTH_TEST_GREATER_WRITE : DEPTH_TEST_GREATER_NO_WRITE;
+			else
+				state = depthMask ? DEPTH_TEST_WRITE : DEPTH_TEST_NO_WRITE;
 		}
 		D3DContext->OMSetDepthStencilState(d3dDepthStencilStateMap[state], 1);
 #endif

@@ -29,6 +29,9 @@ function tl_value_is_bool(vid)
 			vid = e_value.MODIFIER_SHAKE_BEND ||
 			vid = e_value.MODIFIER_SHAKE_OFFSET_AUTOMATIC ||
 			vid = e_value.MODIFIER_FRAMESKIP ||
+ 		vid = e_value.FOG_VOLUME_ENABLED ||
+ 		vid = e_value.FOG_COLOR_RAMP_ENABLED ||
+ 		vid = e_value.FOG_WIND_ENABLED ||
 			vid = e_value.COPY_POS_X ||
 			vid = e_value.COPY_POS_Y ||
 			vid = e_value.COPY_POS_Z ||

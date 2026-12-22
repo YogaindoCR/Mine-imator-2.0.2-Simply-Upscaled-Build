@@ -16,10 +16,59 @@ function tl_value_default(valueid)
 		case e_value.SUBSURFACE_RADIUS_GREEN:
 		case e_value.SUBSURFACE_RADIUS_BLUE:
 		case e_value.WIND_INFLUENCE: return 1
+		case e_value.FOG_NOISE_SCALE: return 0.01
+		case e_value.FOG_NOISE_OFFSET_X:
+		case e_value.FOG_NOISE_OFFSET_Y:
+		case e_value.FOG_NOISE_OFFSET_Z:
+		case e_value.FOG_NOISE_STRENGTH: return 0
+		case e_value.FOG_VOLUME_ENABLED: return false
+		case e_value.FOG_VOLUME_DENSITY: return 0.1
+		case e_value.FOG_VOLUME_EDGE: return 0
+		case e_value.FOG_VOLUME_SCATTERING: return 1
+		case e_value.FOG_VOLUME_ABSORPTION:
+		case e_value.FOG_VOLUME_ANISOTROPY: return 0
+		case e_value.FOG_SCALE_MODE: return e_fog_scale_mode.BOUNDS
+		case e_value.FOG_EMISSIVE_STRENGTH:
+		case e_value.FOG_WIND_SPEED:
+		case e_value.FOG_WIND_TURBULENCE: return 0
+		case e_value.FOG_EMISSIVE_THRESHOLD: return 0.5
+		case e_value.FOG_EMISSIVE_SOFTNESS:
+		case e_value.FOG_WIND_TURBULENCE_SCALE: return 0.1
+		case e_value.FOG_WIND_DIRECTION_X: return 1
+		case e_value.FOG_WIND_INFLUENCE: return 1
+		case e_value.FOG_WIND_DIRECTION_Y:
+		case e_value.FOG_WIND_DIRECTION_Z:
+		case e_value.FOG_VOXEL_SIZE:
+		case e_value.FOG_VOXEL_RANDOMNESS: return 0
+		case e_value.FOG_TOP_CUTOFF: return 16
+		case e_value.FOG_RAMP_LOW_POSITION: return 0
+		case e_value.FOG_RAMP_HIGH_POSITION: return 1
+		case e_value.FOG_NOISE_SEED: return 0
+		case e_value.FOG_TOP_CUTOFF_NOISE_THRESHOLD:
+		case e_value.FOG_TOP_CUTOFF_SOFTNESS: return 0
+		case e_value.FOG_COLOR_RAMP_ENABLED: return false
+		case e_value.FOG_COLOR_RAMP:
+		case e_value.FOG_DENSITY_RAMP: return ""
+		case e_value.FOG_COLOR_RAMP_INTERPOLATION:
+		case e_value.FOG_DENSITY_RAMP_INTERPOLATION: return e_fog_interpolation.SMOOTH
+		case e_value.FOG_COLOR_RAMP_DIRECTION_X:
+		case e_value.FOG_COLOR_RAMP_DIRECTION_Y: return 0
+		case e_value.FOG_COLOR_RAMP_DIRECTION_Z: return 1
+		case e_value.FOG_PHASE_MODEL: return e_fog_phase_model.POWER_LOBE
+		case e_value.FOG_NOISE_COMPLEXITY: return 4
+		case e_value.FOG_NOISE_DETAIL: return 0.5
+		case e_value.FOG_NOISE_DISTORTION: return 0
+		case e_value.FOG_NOISE_POWER: return 1
+		case e_value.FOG_WIND_ENABLED: return false
 		case e_value.GLOW_COLOR:
 		case e_value.RGB_MUL:
 		case e_value.HSB_MUL: 
-		case e_value.SUBSURFACE_COLOR: return c_white
+		case e_value.SUBSURFACE_COLOR:
+		case e_value.FOG_VOLUME_COLOR:
+		case e_value.FOG_VOLUME_EXTINCTION_COLOR:
+		case e_value.FOG_EMISSIVE_COLOR: return c_white
+		case e_value.FOG_RAMP_LOW: return c_black
+		case e_value.FOG_RAMP_HIGH: return c_white
 		case e_value.TEXT_OUTLINE_COLOR: return c_text_outline
 		case e_value.TEXT_OUTLINE_SIZE: return 3
 		case e_value.SPAWN: return true
@@ -186,6 +235,7 @@ function tl_value_default(valueid)
 		case e_value.ENV_GODRAY_STRENGTH: return app.env_godray_strength
 		case e_value.ENV_GODRAY_DENSITY: return app.env_godray_density
 		case e_value.PATH_OBJ:
+		case e_value.FOG_DENSITY_PATH:
 		case e_value.IK_TARGET:
 		case e_value.IK_TARGET_ANGLE:
 		case e_value.BEND_IK_TARGET:

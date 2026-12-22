@@ -46,6 +46,7 @@ function tl_update_values_ease(vid, cachechannel = false)
 			updateflags = e_tl_update.TRANSFORM
 		
 		else if ((vid >= e_value.ALPHA && vid <= e_value.WIND_INFLUENCE) ||
+ 			 (vid >= e_value.FOG_NOISE_STRENGTH && vid <= e_value.FOG_NOISE_POWER) ||
 				 (vid >= e_value.TEXTURE_OBJ && vid <= e_value.TEXTURE_NORMAL_OBJ) || vid = e_value.VISIBLE)
 			updateflags = e_tl_update.APPEARANCE
 		

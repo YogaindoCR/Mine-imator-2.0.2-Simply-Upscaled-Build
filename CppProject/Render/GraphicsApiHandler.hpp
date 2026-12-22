@@ -97,7 +97,7 @@ namespace CppProject
 		void ClearColor(QColor color);
 
 		// Clears the depth buffer.
-		void ClearDepth();
+		void ClearDepth(RealType value = 1.0);
 
 		// Sets whether backface culling is enabled.
 		void SetCulling(BoolType enabled);
@@ -217,6 +217,8 @@ namespace CppProject
 			DEPTH_TEST_NO_WRITE,
 			DEPTH_TEST_EQUAL_WRITE,
 			DEPTH_TEST_EQUAL_NO_WRITE,
+			DEPTH_TEST_GREATER_WRITE,
+			DEPTH_TEST_GREATER_NO_WRITE,
 			DEPTH_NO_TEST_NO_WRITE,
 			STENCIL_WRITE,
 			STENCIL_TEST

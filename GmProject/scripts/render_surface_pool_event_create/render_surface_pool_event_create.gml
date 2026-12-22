@@ -16,6 +16,8 @@ function render_surface_pool_event_create()
 
 	surface_depth = null
 	surface_depth_low = null
+	surface_volume_front = null
+	surface_volume_back = null
 	surface_normal = null
 	surface_material = null
 	surface_diffuse = null

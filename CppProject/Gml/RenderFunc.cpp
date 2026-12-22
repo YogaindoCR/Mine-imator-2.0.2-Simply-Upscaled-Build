@@ -100,6 +100,11 @@ namespace CppProject
 		GFX->SetCulling(mode == cull_counterclockwise);
 	}
 
+	void gpu_set_cull_frontface(BoolType enabled)
+	{
+		GFX->SetCullFrontFace(enabled);
+	}
+
 	void gpu_set_tex_filter(BoolType enabled)
 	{
 		for (IntType s = 0; s < GFX->shader->numSamplers; s++)
@@ -222,6 +227,11 @@ namespace CppProject
 	void gpu_set_zfunc(IntType func)
 	{
 		GFX->SetDepthFunc(func);
+	}
+
+	void gpu_clear_depth(RealType value)
+	{
+		GFX->ClearDepth(value);
 	}
 
 	void gpu_set_zwriteenable(BoolType enabled)

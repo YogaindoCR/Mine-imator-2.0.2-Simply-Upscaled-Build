@@ -80,6 +80,7 @@ function history_save_tl(tl)
 		// Save references in timelines
 		usage_tl_texture_amount = 0
 		usage_tl_path_amount = 0
+		usage_tl_fog_path_amount = 0
 		usage_tl_attractor_amount = 0
 		usage_tl_ik_target_amount = 0
 		usage_tl_ik_target_angle_amount = 0
@@ -103,12 +104,18 @@ function history_save_tl(tl)
 				save.usage_tl_path_amount++
 			}
 			
+			if (value[e_value.FOG_DENSITY_PATH] = tl)
+			{
+				save.usage_tl_fog_path_save_id[save.usage_tl_fog_path_amount] = save_id
+				save.usage_tl_fog_path_amount++
+			}
+
 			if (value[e_value.ATTRACTOR] = tl)
 			{
 				save.usage_tl_attractor_save_id[save.usage_tl_attractor_amount] = save_id
 				save.usage_tl_attractor_amount++
 			}
-			
+
 			if (value[e_value.IK_TARGET] = tl)
 			{
 				save.usage_tl_ik_target_save_id[save.usage_tl_ik_target_amount] = save_id
@@ -154,6 +161,7 @@ function history_save_tl(tl)
 		// Save references in keyframes
 		usage_kf_texture_amount = 0
 		usage_kf_path_amount = 0
+		usage_kf_fog_path_amount = 0
 		usage_kf_ik_target_amount = 0
 		usage_kf_ik_target_angle_amount = 0
 		usage_kf_attractor_amount = 0
@@ -180,6 +188,13 @@ function history_save_tl(tl)
 				save.usage_kf_path_amount++
 			}
 			
+			if (value[e_value.FOG_DENSITY_PATH] = tl)
+			{
+				save.usage_kf_fog_path_tl_save_id[save.usage_kf_fog_path_amount] = save_id_get(timeline)
+				save.usage_kf_fog_path_index[save.usage_kf_fog_path_amount] = ds_list_find_index(timeline.keyframe_list, id)
+				save.usage_kf_fog_path_amount++
+			}
+
 			if (value[e_value.IK_TARGET] = tl)
 			{
 				save.usage_kf_ik_target_tl_save_id[save.usage_kf_ik_target_amount] = save_id_get(timeline)

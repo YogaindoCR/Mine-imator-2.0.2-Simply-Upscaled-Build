@@ -20,7 +20,7 @@ function tab_timeline_editor_appearance()
 		tab_set_columns(false)
 		return 0
 	}
-	
+
 	if (!setting_advanced_mode)
 	{
 		// Enchanted
@@ -31,6 +31,11 @@ function tab_timeline_editor_appearance()
 		// Glow
 		tab_control_switch()
 		draw_switch("timeline_editor/glow", dx, dy, tl_edit.glow, action_tl_glow)
+		tab_next()
+
+		var volumetricFogEnabled = (tl_edit.volumetric_fog_override != null ? tl_edit.volumetric_fog_override : tl_edit.value[e_value.FOG_VOLUME_ENABLED]);
+		tab_control_checkbox()
+		draw_checkbox("timeline_editor/volumetric_fog", dx, dy, volumetricFogEnabled, action_tl_volumetric_fog, "timeline_editor/volumetric_fog_tip")
 		tab_next()
 		return 0
 	}
@@ -178,11 +183,19 @@ function tab_timeline_editor_appearance()
 			tab_next()
 		}
 	}
+
+	tab_set_columns(false)
+	var volumetricFogEnabled = (tl_edit.volumetric_fog_override != null ? tl_edit.volumetric_fog_override : tl_edit.value[e_value.FOG_VOLUME_ENABLED]);
+	tab_control_checkbox()
+	draw_checkbox("timeline_editor/volumetric_fog", dx, dy, volumetricFogEnabled, action_tl_volumetric_fog, "timeline_editor/volumetric_fog_tip")
+	tab_next()
+	tab_set_columns(true, floor(content_width/150))
+
 	// Fog
 	tab_control_checkbox()
 	draw_checkbox("timeline_editor/fog", dx, dy, tl_edit.fog, action_tl_fog)
 	tab_next()
-		
+
 	// Backfaces
 	tab_control_checkbox()
 	draw_checkbox("timeline_editor/backfaces", dx, dy, tl_edit.backfaces, action_tl_backfaces)

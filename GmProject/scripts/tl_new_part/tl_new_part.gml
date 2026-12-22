@@ -23,6 +23,13 @@ function tl_new_part(part)
 		glint_mode = other.glint_mode
 		backfaces = part.backfaces
 		shadows = part.shadows
+		volumetric_fog = other.volumetric_fog
+		volumetric_fog_override = other.volumetric_fog_override
+		volumetric_fog_density = other.volumetric_fog_density
+		volumetric_fog_edge = other.volumetric_fog_edge
+		value[e_value.FOG_VOLUME_ENABLED] = other.value_default[e_value.FOG_VOLUME_ENABLED]
+		value[e_value.FOG_VOLUME_DENSITY] = other.value_default[e_value.FOG_VOLUME_DENSITY]
+		value[e_value.FOG_VOLUME_EDGE] = other.value_default[e_value.FOG_VOLUME_EDGE]
 		
 		part_parent_save_id = ""
 		

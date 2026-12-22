@@ -11,6 +11,11 @@ function tl_value_is_color(vid)
 			vid = e_value.MIX_COLOR ||
 			vid = e_value.GLOW_COLOR ||
 			vid = e_value.SUBSURFACE_COLOR ||
+			vid = e_value.FOG_RAMP_LOW ||
+			vid = e_value.FOG_RAMP_HIGH ||
+			vid = e_value.FOG_VOLUME_COLOR ||
+			vid = e_value.FOG_VOLUME_EXTINCTION_COLOR ||
+			vid = e_value.FOG_EMISSIVE_COLOR ||
 			vid = e_value.LIGHT_COLOR ||
 			vid = e_value.CAM_FX_BLOOM_BLEND ||
 			vid = e_value.CAM_FX_COLOR_BURN ||

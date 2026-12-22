@@ -241,6 +241,7 @@ function project_load_find_save_ids(isproject = false)
 			continue
 		
 		value[e_value.PATH_OBJ] = save_id_find(save_id_map[?value[e_value.PATH_OBJ]])
+		value[e_value.FOG_DENSITY_PATH] = save_id_find(save_id_map[?value[e_value.FOG_DENSITY_PATH]])
 		value[e_value.ATTRACTOR] = save_id_find(save_id_map[?value[e_value.ATTRACTOR]])
 		
 		// IK targets

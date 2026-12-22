@@ -864,6 +864,7 @@ function list_init(name)
 		
 		// Path objects
 		case "frame_editor/path":
+		case "frame_editor/fog_density_path":
 		{
 			menu_add_item(null, text_get("list/none"))
 			
@@ -871,6 +872,29 @@ function list_init(name)
 				if (type = e_tl_type.PATH)
 					menu_add_item(id, display_name)
 			
+			break
+		}
+
+		case "frame_editor/fog_scale_mode":
+		{
+			menu_add_item(e_fog_scale_mode.BOUNDS, text_get("frame_editor/fog_scale_mode/bounds"))
+			menu_add_item(e_fog_scale_mode.TEXTURE, text_get("frame_editor/fog_scale_mode/texture"))
+			break
+		}
+
+		case "frame_editor/fog_phase_model":
+		{
+			menu_add_item(e_fog_phase_model.POWER_LOBE, text_get("frame_editor/fog_phase_model/power_lobe"))
+			menu_add_item(e_fog_phase_model.DUAL_HG, text_get("frame_editor/fog_phase_model/dual_hg"))
+			break
+		}
+
+		case "frame_editor/fog_color_ramp/interpolation":
+		case "frame_editor/fog_density_ramp/interpolation":
+		{
+			menu_add_item(e_fog_interpolation.LINEAR, text_get("frame_editor/fog_interpolation/linear"))
+			menu_add_item(e_fog_interpolation.SMOOTH, text_get("frame_editor/fog_interpolation/smooth"))
+			menu_add_item(e_fog_interpolation.INSTANT, text_get("frame_editor/fog_interpolation/instant"))
 			break
 		}
 		

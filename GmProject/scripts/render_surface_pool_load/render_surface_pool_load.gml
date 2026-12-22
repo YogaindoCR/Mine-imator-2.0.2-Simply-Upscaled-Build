@@ -10,6 +10,8 @@ function render_surface_pool_load(pool)
 
 	render_surface_depth = pool.surface_depth
 	render_surface_depth_low = pool.surface_depth_low
+	render_surface_volume_front = pool.surface_volume_front
+	render_surface_volume_back = pool.surface_volume_back
 	render_surface_normal = pool.surface_normal
 	render_surface_material = pool.surface_material
 	render_surface_diffuse = pool.surface_diffuse

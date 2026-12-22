@@ -19,7 +19,10 @@ function project_load_values(map, arr)
 				arr[@ index] = null
 			else
 			{
-				arr[@ index] = map[?key]
+				if (index = e_value.FOG_TOP_CUTOFF)
+					arr[@ index] = tl_value_clamp(index, map[?key])
+				else
+					arr[@ index] = map[?key]
 				
 				if (index = e_value.ENV_SUNLIGHT_STRENGTH && load_format < e_project.FORMAT_200_PRE_5)
 					arr[@ index] += 1

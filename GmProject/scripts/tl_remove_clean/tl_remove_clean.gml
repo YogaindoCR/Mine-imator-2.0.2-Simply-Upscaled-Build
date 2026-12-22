@@ -74,6 +74,9 @@ function tl_remove_clean()
 		if (value[e_value.PATH_OBJ] = other.id)
 			value[e_value.PATH_OBJ] = null
 			
+		if (value[e_value.FOG_DENSITY_PATH] = other.id)
+			value[e_value.FOG_DENSITY_PATH] = null
+
 		if (value[e_value.IK_TARGET] = other.id)
 			value[e_value.IK_TARGET] = null
 			
@@ -100,7 +103,7 @@ function tl_remove_clean()
 			
 		if (value_inherit[e_value.PATH_OBJ] = other.id)
 			update_matrix = true
-			
+
 		if (value[e_value.IK_TARGET] = other.id)
 			update_matrix = true
 			
@@ -125,6 +128,9 @@ function tl_remove_clean()
 		if (value[e_value.PATH_OBJ] = other.id)
 			value[e_value.PATH_OBJ] = null
 			
+		if (value[e_value.FOG_DENSITY_PATH] = other.id)
+			value[e_value.FOG_DENSITY_PATH] = null
+
 		if (value[e_value.IK_TARGET] = other.id)
 			value[e_value.IK_TARGET] = null
 			

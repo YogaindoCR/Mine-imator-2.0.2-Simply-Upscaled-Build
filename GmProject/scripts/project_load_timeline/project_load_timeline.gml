@@ -286,6 +286,11 @@ function project_load_timeline(map)
 			value_default[e_value.ENV_SKY_CLOUDS_OFFSET_Z] = 1024
 		}
 
+		// Migrate legacy appearance settings to the keyframeable fog values.
+		value_default[e_value.FOG_VOLUME_ENABLED] = value_get_real(map[?"volumetric_fog"], value_default[e_value.FOG_VOLUME_ENABLED])
+		value_default[e_value.FOG_VOLUME_DENSITY] = value_get_real(map[?"volumetric_fog_density"], value_default[e_value.FOG_VOLUME_DENSITY])
+		value_default[e_value.FOG_VOLUME_EDGE] = value_get_real(map[?"volumetric_fog_edge"], value_default[e_value.FOG_VOLUME_EDGE])
+
 		var defaultmap = map[?"default_values"];
 		project_load_values(defaultmap, value_default)
 		project_load_values_update_default(defaultmap, value_default)
@@ -434,6 +439,10 @@ function project_load_timeline(map)
 		glow = value_get_real(map[?"glow"], glow)
 		glow_texture = value_get_real(map[?"glow_texture"], glow_texture)
 		only_render_glow = value_get_real(map[?"only_render_glow"], only_render_glow)
+		volumetric_fog = value_get_real(map[?"volumetric_fog"], volumetric_fog)
+		volumetric_fog_override = value_get_real(map[?"volumetric_fog_override"], volumetric_fog_override)
+		volumetric_fog_density = value_get_real(map[?"volumetric_fog_density"], volumetric_fog_density)
+		volumetric_fog_edge = value_get_real(map[?"volumetric_fog_edge"], volumetric_fog_edge)
 		glint_mode = value_get_real(map[?"glint_mode"], e_glint.NONE)
 		glint_enabled = value_get_real(map[?"glint_enabled"], glint_mode != e_glint.NONE)
 		glint_scale = value_get_real(map[?"glint_scale"], glint_scale)
