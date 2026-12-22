@@ -32,7 +32,10 @@ function app_startup_interface()
 	// Run headless tests
 	if (test_project != "")
 	{
-		if (!project_load(test_project))
+		var projectloadstart = get_timer()
+		var projectloaded = project_load(test_project)
+		log("Test project open", string_format((get_timer() - projectloadstart) / 1000, 0, 3) + " msec")
+		if (!projectloaded)
 		{
 			error("error/test")
 			game_end()

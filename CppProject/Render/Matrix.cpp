@@ -3,6 +3,8 @@
 #include "Type/VarType.hpp"
 #include "Type/VecType.hpp"
 
+#include <cmath>
+
 namespace CppProject
 {
 	Matrix::Matrix(RealType m0, RealType m4, RealType m8, RealType m12,
@@ -240,9 +242,42 @@ namespace CppProject
 
 	Matrix Matrix::Rotation(RealType pitch, RealType roll, RealType yaw)
 	{
-		return Rotation({ 0, 0, 1 }, yaw) *
-			   Rotation({ 1, 0, 0 }, pitch) *
-			   Rotation({ 0, 1, 0 }, roll);
+		if (!std::isfinite(pitch) || !std::isfinite(roll) || !std::isfinite(yaw))
+			return Rotation({ 0, 0, 1 }, yaw) *
+				   Rotation({ 1, 0, 0 }, pitch) *
+				   Rotation({ 0, 1, 0 }, roll);
+
+		RealType sx = 0.0, sy = 0.0, sz = 0.0;
+		RealType cx = 1.0, cy = 1.0, cz = 1.0;
+		if (pitch != 0.0)
+		{
+			RealType angle = pitch * DEGTORAD;
+			sx = sin(angle);
+			cx = cos(angle);
+		}
+		if (roll != 0.0)
+		{
+			RealType angle = roll * DEGTORAD;
+			sy = sin(angle);
+			cy = cos(angle);
+		}
+		if (yaw != 0.0)
+		{
+			RealType angle = yaw * DEGTORAD;
+			sz = sin(angle);
+			cz = cos(angle);
+		}
+
+		// Compose Z, X, then Y without multiplying the sparse matrices
+		// Adding zero preserves the zero sign of the original dot products
+		RealType sxsz = sx * sz;
+		RealType sxcz = sx * cz;
+		return {
+			(cy * cz + sy * sxsz) + 0.0, (-cy * sz + sy * sxcz) + 0.0, sy * cx + 0.0, 0.0,
+			cx * sz + 0.0, cx * cz + 0.0, -sx + 0.0, 0.0,
+			(-sy * cz + cy * sxsz) + 0.0, (sy * sz + cy * sxcz) + 0.0, cy * cx + 0.0, 0.0,
+			0.0, 0.0, 0.0, 1.0
+		};
 	}
 
 	Matrix Matrix::Rotation(const VecType& angles)

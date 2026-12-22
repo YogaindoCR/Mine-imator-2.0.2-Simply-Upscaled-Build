@@ -13,6 +13,9 @@
 #include "Render/Raycast.hpp"
 #include "Render/VertexBufferRenderer.hpp"
 
+#include <cmath>
+#include <limits>
+
 namespace CppProject
 {
 	IntType gpu_get_blendmode()
@@ -276,9 +279,40 @@ namespace CppProject
 		if (noPos && !noRot && noScale)
 			return Matrix::Rotation(rotX, rotY, rotZ).GetTransposed();
 
-		return (Matrix::Scale(scaleX, scaleY, scaleZ) *
-			   Matrix::Rotation(rotX, rotY, rotZ)).GetTransposed() *
-			   Matrix::Translation(posX, posY, posZ);
+		// Keep the original propagation of non-finite values and potential overflow
+		constexpr RealType scaleLimit = std::numeric_limits<RealType>::max() / 2.0;
+		if (!std::isfinite(posX) || !std::isfinite(posY) || !std::isfinite(posZ) ||
+			!std::isfinite(rotX) || !std::isfinite(rotY) || !std::isfinite(rotZ) ||
+			!(std::abs(scaleX) <= scaleLimit && std::abs(scaleY) <= scaleLimit && std::abs(scaleZ) <= scaleLimit))
+		{
+			return (Matrix::Scale(scaleX, scaleY, scaleZ) *
+				   Matrix::Rotation(rotX, rotY, rotZ)).GetTransposed() *
+				   Matrix::Translation(posX, posY, posZ);
+		}
+
+		// Adding zero preserves the zero sign of the original dot products
+		if (noRot)
+			return Matrix(
+				scaleX + 0.0, 0.0, 0.0, posX + 0.0,
+				0.0, scaleY + 0.0, 0.0, posY + 0.0,
+				0.0, 0.0, scaleZ + 0.0, posZ + 0.0,
+				0.0, 0.0, 0.0, 1.0);
+
+		Matrix mat = Matrix::Rotation(rotX, rotY, rotZ).GetTransposed();
+		// Scale the rows of the transposed rotation, then apply translation
+		if (!noScale)
+		{
+			for (IntType col = 0; col < 12; col += 4)
+			{
+				mat.m[col] = scaleX * mat.m[col] + 0.0;
+				mat.m[col + 1] = scaleY * mat.m[col + 1] + 0.0;
+				mat.m[col + 2] = scaleZ * mat.m[col + 2] + 0.0;
+			}
+		}
+		mat.m[12] = posX + 0.0;
+		mat.m[13] = posY + 0.0;
+		mat.m[14] = posZ + 0.0;
+		return mat;
 	}
 
 	MatrixType matrix_get(IntType type)

@@ -64,11 +64,13 @@ function tests_run()
 		log("Test project export disabled")
 
 	// Run the queued resource loaders without drawing their loading popup
+	var loadstart = get_timer()
 	while (popup_loading.load_script != null)
 	{
 		with (popup_loading.load_object)
 			script_execute(app.popup_loading.load_script)
 	}
+	log("Test project deferred load", string_format((get_timer() - loadstart) / 1000, 0, 3) + " msec")
 	startup_error = false
 	log("Test project resources loaded")
 	
