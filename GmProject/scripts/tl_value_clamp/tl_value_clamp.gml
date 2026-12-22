@@ -162,9 +162,11 @@ function tl_value_clamp(vid, val)
 		case e_value.CAM_FX_CA_GREEN_OFFSET:
 		case e_value.CAM_FX_CA_BLUE_OFFSET:
 		case e_value.ENV_SUNLIGHT_STRENGTH:
+		case e_value.ENV_SUNLIGHT_VOLUME_STRENGTH:
 		case e_value.ENV_SUNLIGHT_SPECULAR_STRENGTH:
 		case e_value.ENV_GODRAY_STRENGTH:
 		case e_value.LIGHT_STRENGTH:
+		case e_value.LIGHT_VOLUME_STRENGTH:
 		case e_value.EMISSIVE:
 		case e_value.SUBSURFACE: return clamp(val, 0, no_limit)
 		case e_value.ENV_SKY_MOON_PHASE: return clamp(val, 0, 7)

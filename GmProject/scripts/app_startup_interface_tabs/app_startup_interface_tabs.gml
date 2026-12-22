@@ -79,6 +79,8 @@ function app_startup_interface_tabs()
 			
 			tbx_sunlight_strength = new_textbox_integer()
 			tbx_sunlight_strength.suffix = "%"
+			tbx_sunlight_volume_strength = new_textbox_integer()
+			tbx_sunlight_volume_strength.suffix = "%"
 			tbx_godray_strength = new_textbox_integer()
 			tbx_godray_strength.suffix = "%"
 			tbx_godray_density = new_textbox_integer()
@@ -940,6 +942,8 @@ function app_startup_interface_tabs()
 			tbx_range = new_textbox_decimals()
 			tbx_strength = new_textbox_integer()
 			tbx_strength.suffix = "%"
+			tbx_volume_strength = new_textbox_integer()
+			tbx_volume_strength.suffix = "%"
 			tbx_specular_strength = new_textbox_integer()
 			tbx_specular_strength.suffix = "%"
 			tbx_fade_size = new_textbox_integer()

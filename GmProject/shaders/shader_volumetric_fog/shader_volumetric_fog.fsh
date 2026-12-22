@@ -16,6 +16,9 @@ uniform float uFogVolumeScattering;
 uniform float uFogVolumeAbsorption;
 uniform float uFogVolumeAnisotropy;
 uniform vec3 uLightDirection;
+uniform vec4 uLightColor;
+uniform int uLightAmount; // static
+uniform vec4 uLightData[160]; // static
 uniform float uGamma;
 uniform float uFogScaleMode;
 uniform mat4 uFogVolumeMatrix;
@@ -156,6 +159,21 @@ float fogPhase(float anisotropy, float cosTheta)
 	return (exponent + 1.0) * pow(lobe, exponent);
 }
 
+float fogLightAttenuation(float lightDistance, float lightRange, float fadeSize, float realisticFalloff)
+{
+	if (realisticFalloff > 0.5)
+	{
+		float distanceRatio = lightDistance / max(lightRange, 0.0001);
+		float window = clamp(1.0 - distanceRatio * distanceRatio * distanceRatio * distanceRatio, 0.0, 1.0);
+		return window * window * 256.0 / (lightDistance * lightDistance + 256.0);
+	}
+
+	if (lightRange <= 0.0 || lightDistance >= lightRange)
+		return 0.0;
+	float safeFadeSize = max(fadeSize, 0.0001);
+	return 1.0 - clamp((lightDistance - lightRange * (1.0 - safeFadeSize)) / (lightRange * safeFadeSize), 0.0, 1.0);
+}
+
 float fogFractalNoise(vec3 position, float seed, float complexity, float detail, float footprint)
 {
 	float total = 0.0;
@@ -257,12 +275,17 @@ void main()
 			vec3 extinctionColor = pow(clamp(uFogVolumeExtinctionColor.rgb, 0.0, 1.0), vec3(uGamma));
 
 			float anisotropy = clamp(uFogVolumeAnisotropy, -0.95, 0.95);
-			float phase = 1.0;
-			if (segmentLength > 0.000001 && abs(anisotropy) > 0.000001 && length(uLightDirection) > 0.000001)
+			vec3 viewDirection = segmentLength > 0.000001 ? normalize(entryWorld - exitWorld) : vec3(0.0, 0.0, 1.0);
+			vec3 sunRadiance = pow(clamp(uLightColor.rgb, 0.0, 1.0), vec3(uGamma)) * max(uLightColor.a, 0.0);
+			float sunPhase = 0.0;
+			if (segmentLength > 0.000001 && dot(sunRadiance, sunRadiance) > 0.00000001 && length(uLightDirection) > 0.000001)
 			{
-				vec3 viewDirection = normalize(entryWorld - exitWorld);
-				float cosTheta = clamp(dot(-normalize(uLightDirection), viewDirection), -1.0, 1.0);
-				phase = clamp(fogPhase(anisotropy, cosTheta), 0.0, 8.0);
+				sunPhase = 1.0;
+				if (abs(anisotropy) > 0.000001)
+				{
+					float cosTheta = clamp(dot(-normalize(uLightDirection), viewDirection), -1.0, 1.0);
+					sunPhase = clamp(fogPhase(anisotropy, cosTheta), 0.0, 8.0);
+				}
 			}
 
 			vec3 fogColorTint = pow(uFogVolumeColor.rgb, vec3(uGamma));
@@ -368,6 +391,74 @@ void main()
 				float totalExtinction = totalScattering + baseDensity * absorption;
 				vec3 stepTransmittance = exp(-extinctionColor * totalExtinction * sampleLength);
 				float scatteringRatio = totalExtinction > 0.000001 ? totalScattering / totalExtinction : 0.0;
+				vec3 localLightScattering = vec3(0.0);
+				if (uLightAmount > 0)
+				{
+					for (int lightIndex = 0; lightIndex < 31; lightIndex++)
+					{
+						if (lightIndex < uLightAmount)
+						{
+							int lightDataOffset = lightIndex * 5;
+							vec4 lightPositionRange = uLightData[lightDataOffset];
+							vec4 lightDirectionParams = uLightData[lightDataOffset + 1];
+							vec4 lightColorStrength = uLightData[lightDataOffset + 2];
+							vec4 lightAttenuation = uLightData[lightDataOffset + 3];
+							vec4 lightAreaAxis = uLightData[lightDataOffset + 4];
+							vec3 sourceToSample = worldPosition - lightPositionRange.xyz;
+							float lightKind = lightAttenuation.w;
+							float lightMask = 1.0;
+							float centerDistance = length(sourceToSample);
+							if (centerDistance <= 0.0001)
+								lightMask = 0.0;
+							else if (lightKind > 0.5 && lightKind < 1.5)
+							{
+								float coneHalfAngle = radians(clamp(lightDirectionParams.w, 0.0, 179.0) * 0.5);
+								if (coneHalfAngle <= 0.0001)
+									lightMask = 0.0;
+								else
+								{
+									float coneFraction = acos(clamp(dot(normalize(lightDirectionParams.xyz), normalize(sourceToSample)), -1.0, 1.0)) / coneHalfAngle;
+									float sharpness = clamp(lightAttenuation.y, 0.0, 1.0);
+									lightMask = 1.0 - clamp((coneFraction - 0.5 * sharpness) / max(0.5 * (1.0 - sharpness), 0.0001), 0.0, 1.0);
+								}
+							}
+							else if (lightKind > 1.5)
+							{
+								vec3 areaDirection = normalize(lightDirectionParams.xyz);
+								if (dot(areaDirection, sourceToSample) <= 0.0)
+									lightMask = 0.0;
+								else
+								{
+									vec3 areaAxisX = normalize(lightAreaAxis.xyz);
+									vec3 areaAxisZ = cross(areaAxisX, areaDirection);
+									float areaAxisZLength = length(areaAxisZ);
+									if (areaAxisZLength <= 0.000001)
+										lightMask = 0.0;
+									else
+									{
+										areaAxisZ /= areaAxisZLength;
+										float areaPositionX = clamp(dot(sourceToSample, areaAxisX), -lightDirectionParams.w, lightDirectionParams.w);
+										float areaPositionZ = clamp(dot(sourceToSample, areaAxisZ), -lightAreaAxis.w, lightAreaAxis.w);
+										sourceToSample -= areaAxisX * areaPositionX + areaAxisZ * areaPositionZ;
+										float areaDistance = length(sourceToSample);
+										lightMask = areaDistance > 0.0001 ? max(dot(areaDirection, sourceToSample / areaDistance), 0.0) : 0.0;
+									}
+								}
+							}
+
+							float lightDistance = length(sourceToSample);
+							if (lightMask > 0.0 && lightDistance > 0.0001 && lightDistance < lightPositionRange.w)
+							{
+								vec3 lightRay = sourceToSample / lightDistance;
+								float attenuation = fogLightAttenuation(lightDistance, lightPositionRange.w, lightAttenuation.x, lightAttenuation.z);
+								float lightCosTheta = clamp(dot(-lightRay, viewDirection), -1.0, 1.0);
+								float lightPhase = clamp(fogPhase(anisotropy, lightCosTheta), 0.0, 8.0);
+								vec3 lightRadiance = pow(clamp(lightColorStrength.rgb, 0.0, 1.0), vec3(uGamma)) * lightColorStrength.a;
+								localLightScattering += lightRadiance * attenuation * lightMask * lightPhase;
+							}
+						}
+					}
+				}
 				float emissiveAmount = uFogEmissiveStrength * emissiveNoise;
 				vec3 sampleFogColor = fogColor;
 				if (uFogColorRampEnabled > 0.5)
@@ -384,7 +475,7 @@ void main()
 					}
 					sampleFogColor = pow(fogRampColor(rampPosition, uFogColorRampCount, uFogColorRampInterpolation), vec3(uGamma)) * fogColorTint;
 				}
-				vec3 scatterContribution = sampleFogColor * scatteringRatio * phase * (vec3(1.0) - stepTransmittance);
+				vec3 scatterContribution = sampleFogColor * scatteringRatio * (sunRadiance * sunPhase + localLightScattering) * (vec3(1.0) - stepTransmittance);
 				vec3 emissionContribution = emissiveColor * emissiveAmount * baseDensity * sampleLength;
 				inScatter += transmittance * (scatterContribution + emissionContribution);
 				transmittance *= stepTransmittance;

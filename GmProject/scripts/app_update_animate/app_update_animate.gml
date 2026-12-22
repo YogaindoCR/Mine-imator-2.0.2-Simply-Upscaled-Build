@@ -235,6 +235,7 @@ function app_update_animate(temppose = false, restoreenv = null)
 		env_sky_time					= envvalues[e_value.ENV_SKY_TIME]
 		env_sky_rotation				= envvalues[e_value.ENV_SKY_ROTATION]
 		env_sunlight_strength			= envvalues[e_value.ENV_SUNLIGHT_STRENGTH]
+		env_sunlight_volume_strength	= envvalues[e_value.ENV_SUNLIGHT_VOLUME_STRENGTH]
 		env_sunlight_specular_strength	= envvalues[e_value.ENV_SUNLIGHT_SPECULAR_STRENGTH]
 		env_sunlight_angle				= envvalues[e_value.ENV_SUNLIGHT_ANGLE]
 		env_twilight					= envvalues[e_value.ENV_TWILIGHT]

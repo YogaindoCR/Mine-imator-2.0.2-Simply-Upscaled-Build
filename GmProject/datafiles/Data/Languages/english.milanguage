@@ -4637,6 +4637,7 @@
 		},
 		"sunlight": "Sunlight",
 		"sunlight_strength": "Strength",
+		"sunlight_volume_strength": "Volume strength",
 		"godray": "God rays",
 		"godray_tip": "Adds depth-aware shafts of sunlight from bright areas of the scene.",
 		"godray_strength": "Strength",
@@ -5301,6 +5302,7 @@
 		"light/": {
 			"color": "Color",
 			"strength": "Strength",
+			"volume_strength": "Volume strength",
 			"specular_strength": "Specular strength",
 			"size": "Size",
 			"area_size/": {

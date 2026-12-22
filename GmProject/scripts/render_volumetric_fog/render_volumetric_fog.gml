@@ -15,6 +15,72 @@ function render_volumetric_fog(basesurf, scenedepth)
 	if (!render_volumetric_fog_active())
 		return basesurf
 
+	var fogLightMax = 31;
+	var fogLightAmount = 0;
+	var fogLightData = array_create(fogLightMax * 20, 0);
+	for (var i = 0; i < ds_list_size(app.project_timeline_list); i++)
+	{
+		var light = app.project_timeline_list[|i];
+		if (!type_is_light(light.type) || !light.value_inherit[e_value.VISIBLE] || light.hide || !light.mode_visible[renderer_current] || light.value_inherit[e_value.ALPHA] <= 0)
+			continue
+		if (fogLightAmount >= fogLightMax)
+			break
+
+		var range = light.value[e_value.LIGHT_RANGE];
+		var strength = light.value[e_value.LIGHT_STRENGTH] * light.value[e_value.LIGHT_VOLUME_STRENGTH];
+		if (range <= 0 || strength <= 0)
+			continue
+
+		var lightKind = 0;
+		var direction = vec3(0);
+		var areaAxis = vec3(0);
+		var spotRadius = 0;
+		var areaHalfX = 0;
+		var areaHalfZ = 0;
+		if (light.type = e_tl_type.SPOT_LIGHT || light.type = e_tl_type.AREA_LIGHT)
+		{
+			direction = vec3(light.matrix[4] + light.matrix[0] * 0.0001, light.matrix[5] + light.matrix[1] * 0.0001, light.matrix[6] + light.matrix[2] * 0.0001);
+			if (vec3_length(direction) <= 0.000001)
+				continue
+			direction = vec3_normalize(direction)
+			lightKind = (light.type = e_tl_type.SPOT_LIGHT ? 1 : 2)
+			if (light.type = e_tl_type.SPOT_LIGHT)
+				spotRadius = clamp(light.value[e_value.LIGHT_SPOT_RADIUS], 0, 179)
+			else
+			{
+				areaHalfX = max(0, light.value[e_value.LIGHT_AREA_SIZE_X]) * 0.5
+				areaHalfZ = max(0, light.value[e_value.LIGHT_AREA_SIZE_Z]) * 0.5
+				areaAxis = vec3(light.matrix[0], light.matrix[1], light.matrix[2])
+				if (areaHalfX <= 0 || areaHalfZ <= 0 || vec3_length(areaAxis) <= 0.000001)
+					continue
+				areaAxis = vec3_normalize(areaAxis)
+			}
+		}
+
+		var offset = fogLightAmount * 20;
+		fogLightData[offset] = light.world_pos[X];
+		fogLightData[offset + 1] = light.world_pos[Y];
+		fogLightData[offset + 2] = light.world_pos[Z];
+		fogLightData[offset + 3] = range;
+		fogLightData[offset + 4] = direction[X];
+		fogLightData[offset + 5] = direction[Y];
+		fogLightData[offset + 6] = direction[Z];
+		fogLightData[offset + 7] = (lightKind = 1 ? spotRadius : areaHalfX);
+		fogLightData[offset + 8] = color_get_red(light.value[e_value.LIGHT_COLOR]) / 255;
+		fogLightData[offset + 9] = color_get_green(light.value[e_value.LIGHT_COLOR]) / 255;
+		fogLightData[offset + 10] = color_get_blue(light.value[e_value.LIGHT_COLOR]) / 255;
+		fogLightData[offset + 11] = strength;
+		fogLightData[offset + 12] = light.value[e_value.LIGHT_FADE_SIZE];
+		fogLightData[offset + 13] = light.value[e_value.LIGHT_SPOT_SHARPNESS];
+		fogLightData[offset + 14] = light.realistic_falloff;
+		fogLightData[offset + 15] = lightKind;
+		fogLightData[offset + 16] = areaAxis[X];
+		fogLightData[offset + 17] = areaAxis[Y];
+		fogLightData[offset + 18] = areaAxis[Z];
+		fogLightData[offset + 19] = areaHalfZ;
+		fogLightAmount++
+	}
+
 	render_surface_volume_front = surface_require(render_surface_volume_front, render_width, render_height, true, surface_r32float)
 	render_surface_volume_back = surface_require(render_surface_volume_back, render_width, render_height, true, surface_r32float)
 
@@ -143,6 +209,10 @@ function render_volumetric_fog(basesurf, scenedepth)
 				render_set_uniform(e_uniform.FOG_VOLUME_ABSORPTION, tl.value[e_value.FOG_VOLUME_ABSORPTION])
 				render_set_uniform(e_uniform.FOG_VOLUME_ANISOTROPY, tl.value[e_value.FOG_VOLUME_ANISOTROPY])
 				render_set_uniform_vec3(e_uniform.LIGHT_DIRECTION, app.env_sun_direction[X], app.env_sun_direction[Y], app.env_sun_direction[Z])
+				var sunVolumeStrength = (app.env_sunlight_color != c_black ? app.env_sunlight_strength * app.env_sunlight_volume_strength : 0)
+				render_set_uniform_color(e_uniform.LIGHT_COLOR, app.env_sunlight_color_final, sunVolumeStrength)
+				render_set_uniform_int(e_uniform.LIGHT_AMOUNT, fogLightAmount)
+				render_set_uniform(e_uniform.LIGHT_DATA, fogLightData)
 				render_set_uniform_vec3(e_uniform.FOG_NOISE_OFFSET, tl.value[e_value.FOG_NOISE_OFFSET_X], tl.value[e_value.FOG_NOISE_OFFSET_Y], tl.value[e_value.FOG_NOISE_OFFSET_Z])
 				render_set_uniform(e_uniform.FOG_NOISE_SCALE, tl.value[e_value.FOG_NOISE_SCALE])
 				render_set_uniform(e_uniform.FOG_NOISE_STRENGTH, tl.value[e_value.FOG_NOISE_STRENGTH])

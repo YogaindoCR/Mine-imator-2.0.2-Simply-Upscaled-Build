@@ -10,6 +10,7 @@ function project_load_values_update(map = null)
 			value[e_value.ENV_IMAGE_SHOW] = app.env_background_image_show
 			
 			value[e_value.ENV_SUNLIGHT_STRENGTH] = app.env_sunlight_strength
+			value[e_value.ENV_SUNLIGHT_VOLUME_STRENGTH] = app.env_sunlight_volume_strength
 			
 			value[e_value.ENV_SKY_CLOUDS_SHOW] = app.env_sky_clouds_show
 			value[e_value.ENV_SKY_CLOUDS_OFFSET_Z] = app.env_sky_clouds_offset_z

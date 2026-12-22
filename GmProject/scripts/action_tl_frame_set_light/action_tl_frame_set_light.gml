@@ -1,4 +1,4 @@
-function action_tl_frame_set_light(color, strength, specstrength, size, range, fadesize, spotradius, spotsharpness, gobo, gobooffsetx, gobooffsety, goborepeatx, goborepeaty, areasizex, areasizez)
+function action_tl_frame_set_light(color, strength, specstrength, size, range, fadesize, spotradius, spotsharpness, gobo, gobooffsetx, gobooffsety, goborepeatx, goborepeaty, areasizex, areasizez, volumestrength)
 /// @arg color
 /// @arg strength
 /// @arg specularstrength
@@ -12,6 +12,8 @@ function action_tl_frame_set_light(color, strength, specstrength, size, range, f
 /// @arg goborepeatx
 /// @arg goborepeaty
 /// @arg areasizex
+/// @arg areasizez
+/// @arg volumestrength
 
 {
 	tl_value_set_start(action_tl_frame_set_light, false)
@@ -30,5 +32,6 @@ function action_tl_frame_set_light(color, strength, specstrength, size, range, f
 	tl_value_set(e_value.LIGHT_SPOT_GOBO_V_REPEAT, goborepeaty, false)
 	tl_value_set(e_value.LIGHT_AREA_SIZE_X, areasizex, false)
 	tl_value_set(e_value.LIGHT_AREA_SIZE_Z, areasizez, false)
+	tl_value_set(e_value.LIGHT_VOLUME_STRENGTH, volumestrength, false)
 	tl_value_set_done()
 }

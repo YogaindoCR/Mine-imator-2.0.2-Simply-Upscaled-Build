@@ -52,6 +52,10 @@ function tab_frame_editor_light()
 	tab_next()
 
 	tab_control_dragger()
+	draw_dragger("frame_editor/light/volume_strength", dx, dy, dragger_width, floor(tl_edit.value[e_value.LIGHT_VOLUME_STRENGTH] * 100), 0.1, 0, no_limit, 100, 1, tab.light.tbx_volume_strength, action_tl_frame_light_volume_strength)
+	tab_next()
+
+	tab_control_dragger()
 	draw_dragger("frame_editor/light/specular_strength", dx, dy, dragger_width, floor(tl_edit.value[e_value.LIGHT_SPECULAR_STRENGTH] * 100), 0.1, 0, no_limit, 100, 1, tab.light.tbx_specular_strength, action_tl_frame_light_specular_strength)
 	tab_next()
 

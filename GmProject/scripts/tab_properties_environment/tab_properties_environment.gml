@@ -257,6 +257,11 @@ function tab_properties_environment()
 		draw_dragger("environment/sunlight_strength", dx, dy, dragger_width, round(env_sunlight_strength * 100), 0.1, 0, no_limit, 100, 1, tab.environment.tbx_sunlight_strength, action_env_sunlight_strength)
 		tab_next()
 
+		// Sunlight volume strength
+		tab_control_dragger()
+		draw_dragger("environment/sunlight_volume_strength", dx, dy, dragger_width, round(env_sunlight_volume_strength * 100), 0.1, 0, no_limit, 100, 1, tab.environment.tbx_sunlight_volume_strength, action_env_sunlight_volume_strength)
+		tab_next()
+
 		// Sunlight specular strength
 		tab_control_dragger()
 		draw_dragger("environment/sunlight_specular_strength", dx, dy, dragger_width, round(env_sunlight_specular_strength * 100), 0.1, 0, no_limit, 100, 1, tab.environment.tbx_sunlight_specular_strength, action_env_sunlight_specular_strength)

@@ -107,6 +107,7 @@ function tl_value_default(valueid)
 		case e_value.FORCE_VORTEX: return 0
 		case e_value.LIGHT_COLOR: return c_white
 		case e_value.LIGHT_STRENGTH:
+		case e_value.LIGHT_VOLUME_STRENGTH:
 		case e_value.LIGHT_SPECULAR_STRENGTH: return 1
 		case e_value.LIGHT_SIZE: return 2
 		case e_value.LIGHT_RANGE: return 250
@@ -196,6 +197,7 @@ function tl_value_default(valueid)
 		case e_value.ENV_SKY_TIME: return app.env_sky_time
 		case e_value.ENV_SKY_ROTATION: return app.env_sky_rotation
 		case e_value.ENV_SUNLIGHT_STRENGTH: return app.env_sunlight_strength
+		case e_value.ENV_SUNLIGHT_VOLUME_STRENGTH: return app.env_sunlight_volume_strength
 		case e_value.ENV_SUNLIGHT_SPECULAR_STRENGTH: return app.env_sunlight_specular_strength
 		case e_value.ENV_SUNLIGHT_ANGLE: return app.env_sunlight_angle
 		case e_value.ENV_TWILIGHT: return app.env_twilight

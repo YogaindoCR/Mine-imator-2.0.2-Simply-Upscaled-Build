@@ -20,6 +20,7 @@ function project_reset_environment()
 	env_sky_time = 45
 	env_sky_rotation = -45
 	env_sunlight_strength = 1
+	env_sunlight_volume_strength = 1
 	env_sunlight_specular_strength = 1
 	env_sunlight_angle = .526
 	env_twilight = true
