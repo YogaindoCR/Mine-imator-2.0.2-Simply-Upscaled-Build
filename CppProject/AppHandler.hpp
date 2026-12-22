@@ -69,6 +69,7 @@ namespace CppProject
 
 		GfxApi gfxApi = DEFAULT_GFX_API;
 		BoolType headless = false;
+		BoolType startupFailed = false;
 		Surface* headlessSurface = nullptr;
 		PrimitiveRenderer* prRenderer = nullptr;
 		VertexBufferRenderer* vbRenderer = nullptr;

@@ -1,38 +1,35 @@
 #include "Generated/Scripts.hpp"
+#include "Diagnostics.hpp"
 
 namespace CppProject
 {
 	void Printer::Line(QString text)
 	{
-		QFile file(log_file_get());
-		AddPerms(file);
-
-		if (!file.open(QFile::Append))
-			return;
-
 		int ind = indent;
 		while (ind--)
 			text.insert(0, "   ");
 
-		static QLocale localFormat;
-		text.insert(0, QDateTime::currentDateTime().toString(localFormat.timeFormat(QLocale::LongFormat)) + " ");
+		Diagnostics::LogInfo(text);
+	}
 
-		QTextStream stream(&file);
-		stream << text << "\n";
+	void Printer::Debug(QString text)
+	{
+		int ind = indent;
+		while (ind--)
+			text.insert(0, "   ");
 
-	#if !RELEASE_MODE
-		std::cout << text.toStdString() << std::endl;
-	#endif
+		Diagnostics::LogDebug(text);
+
 	}
 
 	void Printer::Warning(QString text)
 	{
-		Printer::Line("[WARNING] " + text);
+		Diagnostics::LogWarning(text);
 	}
 
 	void Printer::Fatal(QString text)
 	{
-		Printer::Line("[FATAL ERROR] " + text);
+		Diagnostics::LogError(text);
 		throw text;
 	}
 

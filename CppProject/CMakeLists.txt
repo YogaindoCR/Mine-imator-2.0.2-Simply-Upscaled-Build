@@ -442,6 +442,7 @@ if(WIN32)
 		strmiids
 		Avrt
 		d3d11
+		dbghelp
 		"$<$<OR:$<CONFIG:Debug>,$<CONFIG:RelWithDebInfo>>:d3dcompiler>"
 	)
 	target_link_options(${PROJECT_NAME} PRIVATE

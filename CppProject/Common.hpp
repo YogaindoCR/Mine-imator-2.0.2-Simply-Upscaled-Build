@@ -34,7 +34,7 @@
 
 using std::function;
 
-#define DEBUG(line) Printer::Line(line)
+#define DEBUG(line) Printer::Debug(line)
 #define WARNING(line) Printer::Warning(QString(line) + " in " + QString(__FUNCTION__) + ":" + NumStr(__LINE__))
 #define FATAL(line) Printer::Fatal(QString(line) + "\nin " + QString(__FUNCTION__) + ":" + NumStr(__LINE__))
 #define CAST_BITS(type, bits) *(type*)&bits
@@ -160,6 +160,7 @@ namespace CppProject
 	struct Printer
 	{
 		static void Line(QString text);
+		static void Debug(QString text);
 		static void Warning(QString text);
 		static void Fatal(QString text);
 

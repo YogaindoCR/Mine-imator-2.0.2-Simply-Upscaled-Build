@@ -5,6 +5,7 @@
 #include "Asset/Shader.hpp"
 #include "Asset/Sound.hpp"
 #include "Asset/Surface.hpp"
+#include "Diagnostics.hpp"
 #include "ErrorDialog.hpp"
 #include "Generated/Scripts.hpp"
 #include "Render/GLWidget.hpp"
@@ -24,23 +25,111 @@
 #include <QStyle>
 #include <QTimer>
 
+#include <memory>
+#include <cstdlib>
+#include <stdexcept>
+
 #ifdef OS_WINDOWS
+#define NOMINMAX
 #define USE_GPU 1
 typedef unsigned long DWORD;
 extern "C" __declspec(dllexport) DWORD NvOptimusEnablement = USE_GPU;
 extern "C" __declspec(dllexport) DWORD AmdPowerXpressRequestHighPerformance = USE_GPU;
+#include <Windows.h>
 #elif OS_MAC
 #include <IOKit/hidsystem/IOLLEvent.h>
+#include <csignal>
 #else
 #include <X11/keysym.h>
+#include <csignal>
 #endif
 
 int main(int argc, char* argv[])
 {
-	CppProject::AppHandler* app = new CppProject::AppHandler(argc, argv);
-	int result = app->Run();
-	delete app;
-	return result;
+	QString executablePath = argc > 0 ? QString::fromLocal8Bit(argv[0]) : QString();
+	CppProject::Diagnostics::Initialize(executablePath);
+	CppProject::Diagnostics::InstallCrashHandlers();
+	for (int index = 1; index < argc; index++)
+		if (QString::fromLocal8Bit(argv[index]) == "--verbose-logs")
+			CppProject::Diagnostics::SetVerboseLogging(true);
+
+#if DEBUG_MODE
+	for (int index = 1; index + 1 < argc; index++)
+	{
+		if (QString::fromLocal8Bit(argv[index]) != "--diagnostics-test")
+			continue;
+
+		QString scenario = QString::fromLocal8Bit(argv[index + 1]);
+		if (scenario == "log-verbosity")
+		{
+			CppProject::Diagnostics::LogApplicationMessage("Routine diagnostics log test entry");
+			CppProject::Diagnostics::LogApplicationMessage("Warning: diagnostics warning test entry");
+			CppProject::Diagnostics::LogApplicationMessage("Test frame: diagnostics summary test entry");
+			CppProject::Diagnostics::LogApplicationMessage("Error: diagnostics error test entry");
+			std::_Exit(0);
+		}
+		if (scenario == "clean" || scenario == "lock-hold")
+		{
+			CppProject::Diagnostics::LogInfo("Diagnostics test: " + scenario);
+			CppProject::Diagnostics::LogDebug("Diagnostics verbose logging test entry");
+			if (scenario == "lock-hold")
+				QThread::msleep(2500);
+			std::_Exit(0);
+		}
+		if (scenario == "uncaught-exception")
+		{
+			try
+			{
+				throw std::runtime_error("Mine-imator diagnostics test exception");
+			}
+			catch (...)
+			{
+				std::terminate();
+			}
+		}
+		if (scenario == "native-crash")
+		{
+#ifdef OS_WINDOWS
+			RaiseException(0xE0424242, EXCEPTION_NONCONTINUABLE, 0, nullptr);
+#else
+			std::raise(SIGSEGV);
+#endif
+			return 1;
+		}
+	}
+#endif
+
+	try
+	{
+		std::unique_ptr<CppProject::AppHandler> app(new CppProject::AppHandler(argc, argv));
+		return app->Run();
+	}
+	catch (const QString& exception)
+	{
+		CppProject::Diagnostics::LogError("Fatal application error: " + exception);
+		QString reportPath = CppProject::Diagnostics::WriteCrashReport("Fatal application error", exception);
+		if (qApp)
+			new CppProject::ErrorDialog(exception, reportPath);
+		return 1;
+	}
+	catch (const std::exception& exception)
+	{
+		QString details = QString("%1: %2").arg(QString::fromLatin1(typeid(exception).name()), QString::fromLocal8Bit(exception.what()));
+		CppProject::Diagnostics::LogError("Unhandled C++ exception: " + details);
+		QString reportPath = CppProject::Diagnostics::WriteCrashReport("Unhandled C++ exception", details);
+		if (qApp)
+			new CppProject::ErrorDialog(details, reportPath);
+		return 1;
+	}
+	catch (...)
+	{
+		QString details = "A non-standard exception escaped the application entry point.";
+		CppProject::Diagnostics::LogError(details);
+		QString reportPath = CppProject::Diagnostics::WriteCrashReport("Unknown fatal error", details);
+		if (qApp)
+			new CppProject::ErrorDialog(details, reportPath);
+		return 1;
+	}
 }
 
 namespace CppProject
@@ -50,6 +139,16 @@ namespace CppProject
 	IntType Printer::indent = 0;
 
 	void PackCacheFinishWrites();
+
+	QString SaveFatalReport(const QString& error, bool alreadyLogged)
+	{
+		if (!alreadyLogged)
+			Diagnostics::LogError("Fatal application error: " + error);
+		QString reportPath = Diagnostics::WriteCrashReport("Fatal application error", error);
+		if (!reportPath.isEmpty())
+			Diagnostics::LogInfo("Crash report saved: " + reportPath);
+		return reportPath;
+	}
 
 	AppHandler::AppHandler(int& argc, char* argv[])
 	{
@@ -99,6 +198,8 @@ namespace CppProject
 				#endif
 					continue;
 				}
+				else if (arg == "--verbose-logs")
+					continue;
 				else if (arg == "--test" && !RELEASE_MODE)
 					headless = true;
 
@@ -113,7 +214,11 @@ namespace CppProject
 
 			// Create application
 			new QApplication(argc, argv);
+			Diagnostics::InstallCrashHandlers();
 			QCoreApplication::setApplicationName(PROJECT_NAME);
+			QString appVersion = version_get().QStr();
+			QCoreApplication::setApplicationVersion(appVersion);
+			Diagnostics::SetApplicationVersion(appVersion);
 
 			// Initialize HTTPS certificates while startup loads the application assets
 			QThread* sslThread = QThread::create([]
@@ -137,16 +242,7 @@ namespace CppProject
 			QDir().mkpath(user_directory_get());
 			QDir().mkpath(projects_directory_get());
 
-			// Cycle logs
-			StringType prevLog = log_file_get();
-			if (file_exists_lib(prevLog))
-			{
-				StringType prevLogDest = filename_change_ext(log_file_get(), ".previous.txt");
-				file_delete_lib(prevLogDest);
-				file_rename_lib(prevLog, prevLogDest);
-			}
-
-			DEBUG("Mine-imator version " + version_get() + " (" + mineimator_version_date + ")");
+			Diagnostics::LogInfo("Mine-imator version " + version_get() + " (" + mineimator_version_date + ")");
 
 		#if OS_WINDOWS
 		#ifdef _WIN64
@@ -156,14 +252,14 @@ namespace CppProject
 			DEBUG("Platform: Windows x86");
 			DEBUG("Executable: 32-bit");
 		#endif
-			DEBUG("Graphics API: " + QString(IS_D3D11 ? "D3D11" : "OpenGL"));
+			Diagnostics::LogInfo("Graphics API: " + QString(IS_D3D11 ? "D3D11" : "OpenGL"));
 		#elif OS_MAC
-			DEBUG("Platform: MacOS");
+			Diagnostics::LogInfo("Platform: MacOS");
 		#else
-			DEBUG("Platform: Linux");
+			Diagnostics::LogInfo("Platform: Linux");
 		#endif
 
-			DEBUG("OS: " + os_get());
+			Diagnostics::LogInfo("OS: " + os_get());
 			DEBUG("working_directory: " + gmlGlobal::working_directory);
 			DEBUG("user_directory: " + user_directory_get());
 			DEBUG("DPI: " + NumStr(qApp->desktop()->logicalDpiX()));
@@ -303,12 +399,32 @@ namespace CppProject
 		}
 		catch (const QString& ex)
 		{
-			if (headless)
-				DEBUG("[FATAL ERROR] " + ex);
-			else
-				new ErrorDialog(ex);
-			
-			qApp->exit(1);
+			startupFailed = true;
+			QString reportPath = SaveFatalReport(ex, true);
+			if (!headless && qApp)
+				new ErrorDialog(ex, reportPath);
+			if (qApp)
+				qApp->exit(1);
+		}
+		catch (const std::exception& ex)
+		{
+			startupFailed = true;
+			QString error = QString("Unhandled C++ exception: %1").arg(QString::fromLocal8Bit(ex.what()));
+			QString reportPath = SaveFatalReport(error, false);
+			if (!headless && qApp)
+				new ErrorDialog(error, reportPath);
+			if (qApp)
+				qApp->exit(1);
+		}
+		catch (...)
+		{
+			startupFailed = true;
+			QString error = "A non-standard exception occurred during startup.";
+			QString reportPath = SaveFatalReport(error, false);
+			if (!headless && qApp)
+				new ErrorDialog(error, reportPath);
+			if (qApp)
+				qApp->exit(1);
 		}
 	}
 
@@ -319,6 +435,11 @@ namespace CppProject
 
 	int AppHandler::Run()
 	{
+		if (startupFailed)
+			return 1;
+		if (!qApp)
+			return 0;
+
 		int result = qApp->exec();
 
 	#if OS_WINDOWS
@@ -367,7 +488,7 @@ namespace CppProject
 		gpu_set_zwriteenable(false);
 		gpu_set_cullmode(cull_counterclockwise);
 
-		DEBUG("Resources loaded");
+		Diagnostics::LogInfo("Resources loaded");
 
 		// Start application loop
 		fpsSampleStart = std::chrono::steady_clock::now();
@@ -523,10 +644,9 @@ namespace CppProject
 			}
 			catch (const QString& ex)
 			{
+				QString reportPath = SaveFatalReport(ex, true);
 				if (headless)
 				{
-					DEBUG("[FATAL ERROR] " + ex);
-
 					GFX->shader->EndUse();
 					GFX->surface->EndUse();
 					
@@ -535,9 +655,40 @@ namespace CppProject
 					return;
 				}
 				else
-					new ErrorDialog(ex);
+					new ErrorDialog(ex, reportPath);
 
 				qApp->exit(1);
+				return;
+			}
+			catch (const std::exception& ex)
+			{
+				QString error = QString("Unhandled C++ exception: %1").arg(QString::fromLocal8Bit(ex.what()));
+				QString reportPath = SaveFatalReport(error, false);
+				if (headless)
+				{
+					GFX->shader->EndUse();
+					GFX->surface->EndUse();
+					qApp->exit(1);
+					return;
+				}
+				new ErrorDialog(error, reportPath);
+				qApp->exit(1);
+				return;
+			}
+			catch (...)
+			{
+				QString error = "A non-standard exception occurred while running the application.";
+				QString reportPath = SaveFatalReport(error, false);
+				if (headless)
+				{
+					GFX->shader->EndUse();
+					GFX->surface->EndUse();
+					qApp->exit(1);
+					return;
+				}
+				new ErrorDialog(error, reportPath);
+				qApp->exit(1);
+				return;
 			}
 
 			GFX->SubmitBatch();

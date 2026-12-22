@@ -6,6 +6,6 @@ namespace CppProject
 {
 	struct ErrorDialog : QDialog
 	{
-		ErrorDialog(QString error);
+		ErrorDialog(QString error, QString crashReportPath);
 	};
 }

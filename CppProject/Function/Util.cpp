@@ -3,6 +3,7 @@
 #include "AppHandler.hpp"
 #include "AppWindow.hpp"
 #include "Asset/DataStructure.hpp"
+#include "Diagnostics.hpp"
 
 #if OS_WINDOWS
 #include <windows.h>
@@ -115,16 +116,12 @@ namespace CppProject
 
 	void log_message(StringType text)
 	{
-		Printer::Line(text);
+		Diagnostics::LogApplicationMessage(text);
 	}
 
 	StringType log_file_get()
 	{
-#if OS_WINDOWS
-		return data_directory + "/log.txt";
-#else
-		return QDir::homePath() + "/Mine-imator/log.txt";
-#endif
+		return StringType(Diagnostics::LogFilePath());
 	}
 
 	StringType get_open_filenames_ext(StringType filter, StringType file, StringType dir, StringType caption)
