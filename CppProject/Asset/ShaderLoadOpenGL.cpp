@@ -9,17 +9,13 @@ namespace CppProject
 {
 	void Shader::LoadCodeOpenGL(QString vsCode, QString fsCode, BoolType useCache)
 	{
-		// Batching requires SSBO (GL 4.3+ only)
-		if (!gl43Supported)
-			useBatching = false;
-
-		// Free program and SSBO
+		// Free program and object buffer
 		deleteAndReset(program);
 
-		if (glSsboId)
-			GFX->glDeleteBuffers(1, &glSsboId);
+		if (glObjectBufferId)
+			GFX->glDeleteBuffers(1, &glObjectBufferId);
 
-		glSsboId = 0;
+		glObjectBufferId = 0;
 
 		// Clear multi-view data
 		glPointEye = glPointProjection = glPointVertical = -1;
@@ -159,24 +155,26 @@ namespace CppProject
 		vsCode = processCode(vsCode, true);
 		fsCode = processCode(fsCode, false);
 
-		// Generate SSBO buffer statement
+		// Generate object uniform block
 		if (useBatching)
 		{
-			// Get maximum objects allowed
+			GLint maxUniformBlockSize = 0;
+			GFX->glGetIntegerv(GL_MAX_UNIFORM_BLOCK_SIZE, &maxUniformBlockSize);
+			IntType maxBatchBufferSize = std::min<IntType>(OPENGL_MAX_BATCH_BUFFER_SIZE, maxUniformBlockSize);
 			batchBufferObjectSize = ceil(batchBufferObjectSize / 16.0) * 16;
-			batchBufferMaxObjects = OPENGL_MAX_BATCH_BUFFER_SIZE / batchBufferObjectSize;
+			batchBufferMaxObjects = std::max<IntType>(1, maxBatchBufferSize / batchBufferObjectSize);
 			batchBufferSize = batchBufferMaxObjects * batchBufferObjectSize;
 
-			// Add SSBO for uniform data
-			QString ssboDef = "layout(std430, binding = 2) buffer _ssbo\n{\n";
-			ssboDef += "\tstruct\n\t{\n";
+			// Add a std140 uniform buffer for per-object data
+			QString uboDef = "layout(std140) uniform _ubo\n{\n";
+			uboDef += "\tstruct\n\t{\n";
 			for (IntType i = 0; i < numUniforms; i++)
 			{
 				UniformState& uni = uniforms[i];
 				if (uni.isStatic)
 					continue;
 
-				ssboDef += "\t\t" + uni.typeName + " " + uni.name + ";\n";
+				uboDef += "\t\t" + uni.typeName + " " + uni.name + ";\n";
 
 				// Remove uniform from header and add array accesor with vertex index
 				QRegularExpression uniHeader = GetRegex("uniform " + uni.typeName + " " + uni.name + ";(.*?)\n");
@@ -190,9 +188,9 @@ namespace CppProject
 				fsCode = fsCode.replace(uniFind, uniReplFs);
 			}
 
-			ssboDef += "\t} _obj[" + NumStr(batchBufferMaxObjects) + "];\n};\n\n";
-			vsCode = ssboDef + vsCode;
-			fsCode = ssboDef + fsCode;
+			uboDef += "\t} _obj[" + NumStr(batchBufferMaxObjects) + "];\n};\n\n";
+			vsCode = uboDef + vsCode;
+			fsCode = uboDef + fsCode;
 		}
 
 		// Add defines
@@ -283,15 +281,19 @@ namespace CppProject
 			// Create batch buffer
 			batchBufferData = new char[batchBufferSize];
 
-			// Create SSBO and initialize
-			GFX->glGenBuffers(1, &glSsboId);
-			GFX->glBindBuffer(GL_SHADER_STORAGE_BUFFER, glSsboId);
-			GFX->glBufferData(GL_SHADER_STORAGE_BUFFER, batchBufferSize, batchBufferData, GL_DYNAMIC_COPY);
-			GFX->glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
+			// Create uniform buffer and initialize
+			GFX->glGenBuffers(1, &glObjectBufferId);
+			GFX->glBindBuffer(GL_UNIFORM_BUFFER, glObjectBufferId);
+			GFX->glBufferData(GL_UNIFORM_BUFFER, batchBufferSize, batchBufferData, GL_DYNAMIC_COPY);
+			GFX->glBindBuffer(GL_UNIFORM_BUFFER, 0);
 			GL_CHECK_ERROR();
 
-			// Get block index
-			glSsboBlockIndex = gl43Core->glGetProgramResourceIndex(program->programId(), GL_SHADER_STORAGE_BLOCK, "_ssbo");
+			// Bind the object block to its buffer slot
+			glObjectBlockIndex = GFX->glGetUniformBlockIndex(program->programId(), "_ubo");
+			if (glObjectBlockIndex != GL_INVALID_INDEX)
+				GFX->glUniformBlockBinding(program->programId(), glObjectBlockIndex, 2);
+			else
+				WARNING("Shader: Object uniform block missing in " + name);
 		}
 
 		program->release();

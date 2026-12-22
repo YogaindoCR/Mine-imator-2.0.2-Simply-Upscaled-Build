@@ -508,13 +508,6 @@ namespace CppProject
 			// Later object records inherit the initialized first record
 			memset(batchBufferData, 0, batchBufferObjectSize);
 			batchBufferObjectIndex = 0;
-
-			if (IS_OPENGL)
-			{
-				// Bind SSBO
-				gl43Core->glShaderStorageBlockBinding(program->programId(), glSsboBlockIndex, 2);
-				GL_CHECK_ERROR();
-			}
 		}
 
 		// Clear static buffer
@@ -1136,18 +1129,18 @@ namespace CppProject
 				program->setUniformValueArray(texRepeatUniform.glLocation, (GLint*)samplerRepeat, numSamplers);
 			}
 
-			// Submit SSBO
+			// Submit object uniform buffer
 			if (useBatching)
 			{
 				if (objectBufferChanged)
 				{
-					GFX->glBindBuffer(GL_SHADER_STORAGE_BUFFER, glSsboId);
-					GFX->glBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, objectBytes, batchBufferData);
-					GFX->glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
+					GFX->glBindBuffer(GL_UNIFORM_BUFFER, glObjectBufferId);
+					GFX->glBufferSubData(GL_UNIFORM_BUFFER, 0, objectBytes, batchBufferData);
+					GFX->glBindBuffer(GL_UNIFORM_BUFFER, 0);
 					objectBufferChanged = false;
 				}
 
-				GFX->glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 2, glSsboId);
+				GFX->glBindBufferBase(GL_UNIFORM_BUFFER, 2, glObjectBufferId);
 				GL_CHECK_ERROR();
 
 				ResetObjects();

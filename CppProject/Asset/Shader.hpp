@@ -170,13 +170,13 @@ namespace CppProject
 		ID3D11Buffer* d3dStaticBuffer = nullptr;
 		static ID3D11InputLayout* d3dInputLayout[4];
 	#endif
-		QOpenGLShaderProgram* program = nullptr;
-		IntType glPointEye = -1, glPointProjection = -1, glPointVertical = -1;
-		IntType pointMultiviewUniform = -1;
-		GLuint glSsboId = 0, glSsboBlockIndex = GL_INVALID_INDEX;
+	QOpenGLShaderProgram* program = nullptr;
+	IntType glPointEye = -1, glPointProjection = -1, glPointVertical = -1;
+	IntType pointMultiviewUniform = -1;
+	GLuint glObjectBufferId = 0, glObjectBlockIndex = GL_INVALID_INDEX;
 
-		// Whether batching is supported for objects (requires Direct3D 11/OpenGL 4.3+)
-		BoolType useBatching = false;
+	// Whether object batching is supported (requires Direct3D 11/OpenGL 3.1+)
+	BoolType useBatching = false;
 
 		// Buffer info
 		char* batchBufferData = nullptr;

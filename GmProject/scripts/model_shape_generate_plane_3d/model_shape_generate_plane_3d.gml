@@ -72,6 +72,9 @@ function model_shape_generate_plane_3d(bend, alphaarr)
 	}
 	
 	var restmatrix = matrix_build(0, 0, 0, rotation[X], rotation[Y], rotation[Z], 1, 1, 1);
+	var innermats;
+	if (isbent && !gpubend)
+		innermats = array_create(samplesize[arrinneraxis] + 1)
 
 	// Precalculate points
 	var y1p, y2p, segouterpos, inflateouter, inflateinner;
@@ -115,31 +118,37 @@ function model_shape_generate_plane_3d(bend, alphaarr)
 			var mat;
 			if (isbent && !gpubend) // Apply segment bending
 			{
-				var segp, bendvec;
-				if (seginnerpos < bendstart) // No/below bend, no angle
-					segp = 0
-				else if (seginnerpos >= bendend) // Above bend, apply full angle
-					segp = 1
-				else // Inside bend, apply partial angle
-					segp = (1 - (bendend - seginnerpos) / bendsize)
-				
-				if (invangle)
-					segp = 1 - segp
-				
-				bendvec = model_shape_get_bend(bend, segp)
-				
-				// Blocky bending
-				var bendscale = vec3(0);
-				if (sharpbend)
-				{	
-					if (abs(segp - 0.5) > 0.001)
-						segp = round(segp)
+				if (outer = 0)
+				{
+					var segp, bendvec;
+					if (seginnerpos < bendstart) // No/below bend, no angle
+						segp = 0
+					else if (seginnerpos >= bendend) // Above bend, apply full angle
+						segp = 1
+					else // Inside bend, apply partial angle
+						segp = (1 - (bendend - seginnerpos) / bendsize)
 					
-					bendscale = model_shape_get_bend_scale(bendstart, bendend, segp, false, seginnerpos, bend)
-					bendvec = vec3_mul(bend, segp)
+					if (invangle)
+						segp = 1 - segp
+
+					bendvec = model_shape_get_bend(bend, segp)
+
+					// Blocky bending
+					var bendscale = vec3(0);
+					if (sharpbend)
+					{
+						if (abs(segp - 0.5) > 0.001)
+							segp = round(segp)
+
+						bendscale = model_shape_get_bend_scale(bendstart, bendend, segp, false, seginnerpos, bend)
+						bendvec = vec3_mul(bend, segp)
+					}
+
+					mat = model_part_get_bend_matrix(id, bendvec, vec3(0), vec3_add(vec3_add(vec3(1), bendscale), vec3(segp * scalef)))
+					innermats[inner] = mat
 				}
-				
-				mat = model_part_get_bend_matrix(id, bendvec, vec3(0), vec3_add(vec3_add(vec3(1), bendscale), vec3(segp * scalef)))
+				else
+					mat = innermats[inner]
 			}
 			else // Apply rotation only
 				mat = restmatrix
