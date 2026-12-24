@@ -28,20 +28,30 @@ Accessor::Accessor(
 	type = Type::Accessor;
 }
 
-DataType::CppType Accessor::numericArrayReadType()
+DataType::CppType Accessor::numericArrayReadType(DataType* arrayType)
 {
 	if (this->assignExpr == nullptr && this->arrayAccessors.size() == 1 &&
-		this->arrayAccessors[0]->type == DataType::Type::Array && Program::varTypeOverride.containsKey(this->name))
+		this->arrayAccessors[0]->type == DataType::Type::Array)
 	{
-		DataType::Assignment* array = Program::varTypeOverride[this->name]->getFirstAssignment(DataType::Type::Array);
-		if (array != nullptr && array->containerStorage != nullptr)
+		DataType::Assignment* array = nullptr;
+		if (Program::varTypeOverride.containsKey(this->name))
+			array = Program::varTypeOverride[this->name]->getFirstAssignment(DataType::Type::Array);
+		else if (arrayType != nullptr)
+			array = arrayType->getFirstAssignment(DataType::Type::Array);
+
+		DataType::CppType cppType = DataType::CppType::VarType;
+		if (array != nullptr && array->containerStorage != nullptr &&
+			array->containerStorage->assignments.size() == 1)
 		{
-			DataType::CppType cppType = array->containerStorage->cppType;
-			if (cppType == DataType::CppType::RealType ||
-				cppType == DataType::CppType::IntType ||
-				cppType == DataType::CppType::BoolType)
-				return cppType;
+			DataType::Assignment* element = &array->containerStorage->assignments[0];
+			if (DataType::isRawTypeReal(element->rawType) &&
+				(element->func == nullptr || !element->func->hasArrayElementWriteAtLine(element->line)))
+				cppType = array->containerStorage->cppType;
 		}
+		if (cppType == DataType::CppType::RealType ||
+			cppType == DataType::CppType::IntType ||
+			cppType == DataType::CppType::BoolType)
+			return cppType;
 	}
 	return DataType::CppType::VarType;
 }
@@ -68,6 +78,7 @@ void Accessor::resolve(ResolveScope* scope)
 		? this->arrayAccessors[0]->type
 		: DataType::Type::Array;
 	Variable* var = nullptr;
+	DataType arrayType;
 
 	// Function* call
 	if (this->callParameters != nullptr)
@@ -293,7 +304,10 @@ void Accessor::resolve(ResolveScope* scope)
 	else // Variable* reference
 	{
 		if (GML::variables.containsKey(this->name)) // Built-in variable
+		{
 			this->resolvedType->reset(*GML::variables[this->name]);
+			arrayType.reset(*this->resolvedType);
+		}
 
 		else if (GML::constants.containsKey(this->name)) // Built-in constant
 		{
@@ -308,6 +322,8 @@ void Accessor::resolve(ResolveScope* scope)
 
 			if (var == nullptr) // Declare new
 				var = Program::declareVariable(scope->currentInChain, this->name, *this->resolvedType, this->func, *scope->location, this->line, funcUpdateScope);
+			if (var != nullptr)
+				arrayType.reset(*var->type);
 
 			// Try to find container type
 			if (this->arrayAccessors.size() > 0)
@@ -423,8 +439,8 @@ void Accessor::resolve(ResolveScope* scope)
 			// Propagate explicitly typed array elements to local variables as well as emitted reads
 			if (!returnsRealReference)
 			{
-				this->resolvedTypeCpp = numericArrayReadType();
-				if (this->resolvedTypeCpp != DataType::CppType::VarType)
+				this->resolvedTypeCpp = numericArrayReadType(&arrayType);
+				if (this->resolvedTypeCpp != DataType::CppType::VarType && Program::varTypeOverride.containsKey(this->name))
 					this->resolvedType->reset(*Program::varTypeOverride[this->name]->getFirstAssignment(DataType::Type::Array)->containerStorage);
 			}
 		}
@@ -818,7 +834,12 @@ String Accessor::toCpp(ResolveScope* scope)
 				cpp += "global::_app->" + nameToCpp(this->name);
 
 			else if (scopeObj != nullptr && this->previousInChain != nullptr && this->previousInChain->name != STR(app) && this->previousInChain->name != STR(self)) // Ptr from chain
-				cpp += "ObjType(" + String(scopeObj->name) + ", " + this->previousInChain->toCpp(scope) + ")->" + nameToCpp(this->name);
+			{
+				if (var->scope == scopeObj->name && scopeObj->instanceVars.containsKey(this->name))
+					cpp += "static_cast<" + String(scopeObj->name) + "*>(Obj(" + this->previousInChain->toCpp(scope) + "))->" + nameToCpp(this->name);
+				else
+					cpp += "ObjType(" + String(scopeObj->name) + ", " + this->previousInChain->toCpp(scope) + ")->" + nameToCpp(this->name);
+			}
 
 			else if (var->scope == STR(global)) // Global/Macro
 			{
@@ -830,7 +851,7 @@ String Accessor::toCpp(ResolveScope* scope)
 			else if (var->scope == this->func->name || (thisPtrValid && var->scope == this->func->structObject->name)) // Instance (with same scope)
 			{
 				cpp += nameToCpp(this->name);
-				borrowArray = var->line == 0 && this->func->constRefArgs.contains(this->name) &&
+				borrowArray = var->line == 0 && this->func->hasConstRefArg(this->name) &&
 					this->writtenType->cppType == DataType::CppType::ArrType && this->assignExpr == nullptr;
 				if (var->isReference) // Get array/vector/matrix reference
 				{
@@ -909,9 +930,9 @@ String Accessor::toCpp(ResolveScope* scope)
 				
 				// Explicit numeric array types opt into reads without variant copies
 				if (accessorFunc == "Value" && dsType == DataType::Type::Array &&
-					this->writtenType->cppType == DataType::CppType::ArrType && Program::varTypeOverride.containsKey(this->name))
+					this->writtenType->cppType == DataType::CppType::ArrType)
 				{
-					switch (numericArrayReadType())
+					switch (this->resolvedTypeCpp)
 					{
 						case DataType::CppType::RealType: accessorFunc = "RealValue"; this->needLtZero = true; break;
 						case DataType::CppType::IntType: accessorFunc = "IntValue"; this->needLtZero = true; break;
@@ -1035,7 +1056,7 @@ String Accessor::toCpp(ResolveScope* scope)
 					Variable* var = Program::findVariable(argumentScope.current, array->name, this->func, *argumentScope.location, this->line);
 					if (array->nextInChain == nullptr && array->callParameters == nullptr && array->arrayAccessors.empty() &&
 						var != nullptr && var->scope == this->func->name && var->line == 0 &&
-						var->type->cppType == DataType::CppType::ArrType && this->func->constRefArgs.contains(array->name))
+						var->type->cppType == DataType::CppType::ArrType && this->func->hasConstRefArg(array->name))
 						return array->toCpp(argumentScope) + ".Size()";
 				}
 

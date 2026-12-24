@@ -625,7 +625,7 @@ public:
 	Accessor(StringId name, List<ArrayAccessor*> arrayAccessors, NullableList<Expression*> callParameters, Accessor* member, Token::Type addSubOp, int line);
 
 	// Gets the C++ type for reading from a numeric array.
-	DataType::CppType numericArrayReadType();
+	DataType::CppType numericArrayReadType(DataType* arrayType);
 
 	// Marks the accessor as an assignment.
 	void markAsAssign(Expression* expr);
@@ -952,6 +952,7 @@ public:
 	List<StringId> varArgsRequiredNames = List<StringId>();
 	List<StringId> arrRefs;
 	List<StringId> constRefArgs;
+	List<StringId> inferredConstRefArgs;
 	StatementList* statements{};
 	Object* structObject = nullptr;
 	List<String> cppLinesBegin = List<String>();
@@ -994,6 +995,9 @@ public:
 
 	// Writes the C++ arguments of the function.
 	void writeCppArguments(DeclarationList::WriteFormat format);
+	bool hasConstRefArg(const StringId& argName) const;
+	void inferConstRefArgs();
+	bool hasArrayElementWriteAtLine(int line) const;
 
 	// Write the C++ header of the function.
 	void writeCppHeader();

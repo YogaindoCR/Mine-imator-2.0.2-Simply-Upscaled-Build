@@ -238,6 +238,22 @@ int Program::main(int argc, char** argv)
 		Console::writeLine("Solved {0} out of {1} variable types ({2}%) in {3}ms", Variable::totalVariables - Variable::variantVariables, Variable::totalVariables, percResolved,(int)timer.elapsed.totalMilliseconds);
 	}
 
+	for (Function* function : Program::functions.values)
+		function->inferConstRefArgs();
+	for (Object* object : Program::objects.values)
+	{
+		if (object->createFunction != nullptr)
+			object->createFunction->inferConstRefArgs();
+		if (object->destroyFunction != nullptr)
+			object->destroyFunction->inferConstRefArgs();
+		if (object->constructor != nullptr)
+			object->constructor->inferConstRefArgs();
+		if (object->destructor != nullptr)
+			object->destructor->inferConstRefArgs();
+		for (Function* function : object->instanceFunctions.values)
+			function->inferConstRefArgs();
+	}
+
 	timer.restart();
 
 	// Generate GmlFunc.hpp

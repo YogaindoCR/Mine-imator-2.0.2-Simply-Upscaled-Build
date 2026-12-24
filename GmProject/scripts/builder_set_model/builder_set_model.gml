@@ -107,11 +107,10 @@ function builder_set_model(ongeneration = false)
 			block_tl_map[?build_pos_index] = [ block_current, block_state_id_current ]
 	
 		// Look for the render model of the current state
-		var statemodels = (ret = 0 ? block_get_state_models(block_current) : null);
-		if (statemodels != null)
+		var modelobj = (ret = 0 ? block_get_state_model(block_current, block_state_id_current) : null);
+		if (modelobj != null)
 		{
-			var modelobj = statemodels[block_state_id_current];
-			if (modelobj != null && modelobj != noone && !is_undefined(modelobj))
+			if (modelobj != noone && !is_undefined(modelobj))
 			{
 				var brightness, offset, offsetxy;
 				brightness = block_current.state_id_emissive[block_state_id_current]

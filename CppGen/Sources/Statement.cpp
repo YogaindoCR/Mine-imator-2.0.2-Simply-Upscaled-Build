@@ -203,7 +203,7 @@ void DeclarationList::writeCpp(ResolveScope* scope, WriteFormat format, String e
 		{
 			if (i > 0)
 				CodeWriter::write(", ");
-			if (this->func->constRefArgs.contains(decl->name))
+			if (this->func->hasConstRefArg(decl->name))
 				CodeWriter::write("const " + varTypes[i]->toCpp() + "& ");
 			else
 				CodeWriter::write(varTypes[i]->toCpp() + " ");

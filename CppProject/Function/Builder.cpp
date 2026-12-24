@@ -561,6 +561,45 @@ namespace CppProject
 		return res->scenery_filter_mode == e_block_filter_REMOVE ? !filtered : filtered;
 	}
 
+	VarType block_get_state_model(IntType blockObjId, IntType stateId)
+	{
+		obj_block* block = ObjTypeOpt(obj_block, blockObjId);
+		if (!block)
+			return null_;
+
+		auto getStateModel = [&](obj_resource* res, const VarType*& model)
+		{
+			if (!res)
+				return false;
+
+			const IntHashMap* stateModels = dynamic_cast<const IntHashMap*>(FindMap(res->block_state_id_model_map));
+			if (!stateModels)
+				return false;
+
+			auto blockModels = stateModels->hash.constFind(block->block_id);
+			if (blockModels == stateModels->hash.constEnd() || blockModels.value().value.IsUndefined())
+				return false;
+
+			const VarType& models = blockModels.value().value;
+			model = models.IsArray() ? &models.Arr().ValueRef(stateId) : &models;
+			return true;
+		};
+
+		IntType projectResId = res_eval(project_pack_res);
+		if (projectResId != global::mc_res)
+		{
+			const VarType* model = nullptr;
+			if (getStateModel(ObjTypeOpt(obj_resource, projectResId), model))
+				return *model;
+		}
+
+		const VarType* model = nullptr;
+		if (getStateModel(ObjTypeOpt(obj_resource, global::mc_res), model))
+			return *model;
+
+		return null_;
+	}
+
 	IntType block_get_render_model(ScopeAny self, VarType object, RealType emissive, BoolType offset, BoolType offsetXY)
 	{
 		const ArrType& models = idVar(object, model).Arr();

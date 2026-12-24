@@ -24,3 +24,16 @@ function block_get_state_models(block)
 
 	return null
 }
+
+/// CppSeparate VarType block_get_state_model(IntType, IntType)
+function block_get_state_model(block, stateid)
+{
+	if (block = null)
+		return null
+
+	var models = block_get_state_models(block);
+	if (models != null)
+		return models[stateid]
+
+	return null
+}

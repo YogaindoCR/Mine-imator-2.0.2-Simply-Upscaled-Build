@@ -2,6 +2,319 @@
 
 namespace CppGen
 {
+static bool isSafeConstRefArrayElementType(DataType::CppType type)
+{
+	switch (type)
+	{
+		case DataType::CppType::IntType:
+		case DataType::CppType::RealType:
+		case DataType::CppType::BoolType:
+			return true;
+
+		default:
+			return false;
+	}
+}
+
+static Accessor* getDirectAccessor(Expression* expression)
+{
+	while (expression != nullptr && expression->type == Expression::Type::Parenthesis)
+		expression = static_cast<ExpressionParenthesis*>(expression)->expr;
+
+	if (expression == nullptr || expression->type != Expression::Type::Accessor)
+		return nullptr;
+
+	return static_cast<Accessor*>(expression);
+}
+
+static bool isDirectConstRefArgument(Expression* expression, StringId name)
+{
+	Accessor* accessor = getDirectAccessor(expression);
+	return accessor != nullptr && accessor->name == name && accessor->previousInChain == nullptr &&
+		accessor->nextInChain == nullptr && accessor->arrayAccessors.empty() &&
+		accessor->callParameters == nullptr;
+}
+
+static bool isSafeConstRefExpression(Expression* expression, StringId name, bool& used)
+{
+	if (expression == nullptr)
+		return true;
+
+	switch (expression->type)
+	{
+		case Expression::Type::Parenthesis:
+			return isSafeConstRefExpression(static_cast<ExpressionParenthesis*>(expression)->expr, name, used);
+
+		case Expression::Type::UnaryOperation:
+			return isSafeConstRefExpression(static_cast<UnaryOperation*>(expression)->expr, name, used);
+
+		case Expression::Type::BinaryOperation:
+		{
+			BinaryOperation* operation = static_cast<BinaryOperation*>(expression);
+			return isSafeConstRefExpression(operation->left, name, used) &&
+				isSafeConstRefExpression(operation->right, name, used);
+		}
+
+		case Expression::Type::TernaryCondition:
+		{
+			TernaryCondition* condition = static_cast<TernaryCondition*>(expression);
+			return isSafeConstRefExpression(condition->expr1, name, used) &&
+				isSafeConstRefExpression(condition->expr2, name, used) &&
+				isSafeConstRefExpression(condition->expr3, name, used);
+		}
+
+		case Expression::Type::Array:
+			for (Expression* item : static_cast<ExpressionArray*>(expression)->expressions)
+				if (!isSafeConstRefExpression(item, name, used))
+					return false;
+			return true;
+
+		case Expression::Type::Accessor:
+		{
+			Accessor* accessor = static_cast<Accessor*>(expression);
+			if (accessor->callParameters != nullptr)
+			{
+				if (accessor->name != STR(array_length) || accessor->previousInChain != nullptr ||
+					accessor->nextInChain != nullptr ||
+					!accessor->arrayAccessors.empty() || accessor->callParameters.size() != 1)
+					return false;
+
+				if (isDirectConstRefArgument(accessor->callParameters[0], name))
+				{
+					used = true;
+					return true;
+				}
+
+				return isSafeConstRefExpression(accessor->callParameters[0], name, used);
+			}
+
+			if (accessor->assignExpr != nullptr)
+				return false;
+
+			if (accessor->name == name && accessor->previousInChain == nullptr)
+			{
+				if (accessor->nextInChain != nullptr || accessor->arrayAccessors.size() != 1 ||
+					accessor->arrayAccessors[0]->isReference ||
+					!isSafeConstRefArrayElementType(accessor->resolvedTypeCpp))
+					return false;
+
+				used = true;
+			}
+
+			for (Accessor::ArrayAccessor* arrayAccessor : accessor->arrayAccessors)
+			{
+				if (arrayAccessor->isReference ||
+					!isSafeConstRefExpression(arrayAccessor->expr, name, used))
+					return false;
+			}
+
+			return isSafeConstRefExpression(accessor->nextInChain, name, used);
+		}
+
+		case Expression::Type::Value:
+			return true;
+
+		case Expression::Type::New:
+		default:
+			return false;
+	}
+}
+
+static bool isSafeConstRefStatement(Statement* statement, Function* function, StringId name, bool& used);
+
+static bool isSafeConstRefDeclarationList(DeclarationList* declarations, StringId name, bool& used)
+{
+	if (declarations == nullptr)
+		return true;
+
+	for (Declaration* declaration : declarations->declarations)
+		if (declaration->isReference || !isSafeConstRefExpression(declaration->expr, name, used))
+			return false;
+
+	return true;
+}
+
+static bool isSafeConstRefStatementList(StatementList* statements, Function* function, StringId name, bool& used)
+{
+	if (statements == nullptr)
+		return true;
+
+	for (Statement* statement : statements->statements)
+		if (!isSafeConstRefStatement(statement, function, name, used))
+			return false;
+
+	return true;
+}
+
+static bool isSafeConstRefStatement(Statement* statement, Function* function, StringId name, bool& used)
+{
+	if (statement == nullptr)
+		return true;
+
+	switch (statement->type)
+	{
+		case Statement::Type::StatementList:
+			return isSafeConstRefStatementList(static_cast<StatementList*>(statement), function, name, used);
+
+		case Statement::Type::DeclarationList:
+			return isSafeConstRefDeclarationList(static_cast<DeclarationList*>(statement), name, used);
+
+		case Statement::Type::Declare:
+		{
+			DeclareStatement* declaration = static_cast<DeclareStatement*>(statement);
+			return !declaration->globalScope &&
+				isSafeConstRefDeclarationList(declaration->declarations, name, used);
+		}
+
+		case Statement::Type::Call:
+			return isSafeConstRefExpression(static_cast<CallStatement*>(statement)->acc, name, used);
+
+		case Statement::Type::Assign:
+		{
+			AssignStatement* assignment = static_cast<AssignStatement*>(statement);
+			Accessor* target = assignment->target;
+			if (target == nullptr || target->previousInChain != nullptr || target->nextInChain != nullptr ||
+				!target->arrayAccessors.empty() || target->callParameters != nullptr || !assignment->location.has_value())
+				return false;
+
+			Variable* variable = Program::findVariable(function->name, target->name, function,
+				*assignment->location, assignment->line, nullptr, false);
+			if (variable == nullptr || variable->scope != function->name ||
+				(variable->type->cppType != DataType::CppType::IntType &&
+				 variable->type->cppType != DataType::CppType::RealType &&
+				 variable->type->cppType != DataType::CppType::BoolType))
+				return false;
+
+			return isSafeConstRefExpression(assignment->expr, name, used);
+		}
+
+		case Statement::Type::If:
+		{
+			IfStatement* branch = static_cast<IfStatement*>(statement);
+			return isSafeConstRefExpression(branch->condition, name, used) &&
+				isSafeConstRefStatement(branch->statement, function, name, used) &&
+				isSafeConstRefStatement(branch->elseStatement, function, name, used);
+		}
+
+		case Statement::Type::While:
+		{
+			WhileStatement* loop = static_cast<WhileStatement*>(statement);
+			return isSafeConstRefExpression(loop->loopCondition, name, used) &&
+				isSafeConstRefStatement(loop->statement, function, name, used);
+		}
+
+		case Statement::Type::DoUntil:
+		{
+			DoUntilStatement* loop = static_cast<DoUntilStatement*>(statement);
+			return isSafeConstRefStatement(loop->statement, function, name, used) &&
+				isSafeConstRefExpression(loop->breakCondition, name, used);
+		}
+
+		case Statement::Type::For:
+		{
+			ForStatement* loop = static_cast<ForStatement*>(statement);
+			return isSafeConstRefStatement(loop->initStatement, function, name, used) &&
+				isSafeConstRefExpression(loop->loopCondition, name, used) &&
+				isSafeConstRefStatement(loop->incStatement, function, name, used) &&
+				isSafeConstRefStatement(loop->statement, function, name, used);
+		}
+
+		case Statement::Type::Repeat:
+		{
+			RepeatStatement* loop = static_cast<RepeatStatement*>(statement);
+			return isSafeConstRefExpression(loop->expr, name, used) &&
+				isSafeConstRefStatement(loop->statement, function, name, used);
+		}
+
+		case Statement::Type::Switch:
+		{
+			SwitchStatement* switchStatement = static_cast<SwitchStatement*>(statement);
+			if (!isSafeConstRefExpression(switchStatement->expr, name, used))
+				return false;
+
+			for (SwitchStatement::Case* caseStatement : switchStatement->cases)
+				if (!isSafeConstRefExpression(caseStatement->expr, name, used) ||
+					!isSafeConstRefStatementList(caseStatement->statements, function, name, used))
+					return false;
+
+			return isSafeConstRefStatementList(switchStatement->defaultStatements, function, name, used);
+		}
+
+		case Statement::Type::Break:
+		case Statement::Type::Continue:
+			return true;
+
+		case Statement::Type::Return:
+			return isSafeConstRefExpression(static_cast<ReturnStatement*>(statement)->expr, name, used);
+
+		case Statement::Type::With:
+		case Statement::Type::Delete:
+		case Statement::Type::CustomCpp:
+		case Statement::Type::Macro:
+		case Statement::Type::Enum:
+		default:
+			return false;
+	}
+}
+
+static bool isArrayElementWriteAtLine(Statement* statement, int line)
+{
+	if (statement == nullptr)
+		return false;
+
+	switch (statement->type)
+	{
+		case Statement::Type::StatementList:
+			for (Statement* nested : static_cast<StatementList*>(statement)->statements)
+				if (isArrayElementWriteAtLine(nested, line))
+					return true;
+			return false;
+
+		case Statement::Type::Assign:
+		{
+			AssignStatement* assignment = static_cast<AssignStatement*>(statement);
+			return assignment->line == line && assignment->target != nullptr &&
+				!assignment->target->arrayAccessors.empty();
+		}
+
+		case Statement::Type::If:
+		{
+			IfStatement* branch = static_cast<IfStatement*>(statement);
+			return isArrayElementWriteAtLine(branch->statement, line) ||
+				isArrayElementWriteAtLine(branch->elseStatement, line);
+		}
+
+		case Statement::Type::While:
+			return isArrayElementWriteAtLine(static_cast<WhileStatement*>(statement)->statement, line);
+
+		case Statement::Type::DoUntil:
+			return isArrayElementWriteAtLine(static_cast<DoUntilStatement*>(statement)->statement, line);
+
+		case Statement::Type::For:
+		{
+			ForStatement* loop = static_cast<ForStatement*>(statement);
+			return isArrayElementWriteAtLine(loop->initStatement, line) ||
+				isArrayElementWriteAtLine(loop->incStatement, line) ||
+				isArrayElementWriteAtLine(loop->statement, line);
+		}
+
+		case Statement::Type::Repeat:
+			return isArrayElementWriteAtLine(static_cast<RepeatStatement*>(statement)->statement, line);
+
+		case Statement::Type::Switch:
+		{
+			SwitchStatement* switchStatement = static_cast<SwitchStatement*>(statement);
+			for (SwitchStatement::Case* caseStatement : switchStatement->cases)
+				if (isArrayElementWriteAtLine(caseStatement->statements, line))
+					return true;
+			return isArrayElementWriteAtLine(switchStatement->defaultStatements, line);
+		}
+
+		default:
+			return false;
+	}
+}
+
 Function::Function(StringId name, String gml, bool isCppSeparate, String cppSeparateHeader)
 {
 	this->name = name;
@@ -106,6 +419,37 @@ void Function::writeCppArguments(DeclarationList::WriteFormat format)
 		CodeWriter::write(String("VarArgs argument") + (format == DeclarationList::WriteFormat::ArgsHeader ? " = VarArgs()": ""));
 	else if (this->args != nullptr && this->args->declarations.size() > 0) // Declarations
 		this->args->writeCpp(ResolveScope(STR(global)), format);
+}
+
+bool Function::hasConstRefArg(const StringId& argName) const
+{
+	return this->constRefArgs.contains(argName) || this->inferredConstRefArgs.contains(argName);
+}
+
+void Function::inferConstRefArgs()
+{
+	this->inferredConstRefArgs.clear();
+	if (this->isCppSeparate || this->varArgs || this->args == nullptr || this->statements == nullptr)
+		return;
+
+	for (Declaration* declaration : this->args->declarations)
+	{
+		if (this->constRefArgs.contains(declaration->name))
+			continue;
+
+		Variable* variable = Program::findVariable(this->name, declaration->name, this, Statement::Location(), 0);
+		if (variable == nullptr || variable->type->cppType != DataType::CppType::ArrType)
+			continue;
+
+		bool used = false;
+		if (isSafeConstRefStatementList(this->statements, this, declaration->name, used) && used)
+			this->inferredConstRefArgs.add(declaration->name);
+	}
+}
+
+bool Function::hasArrayElementWriteAtLine(int line) const
+{
+	return isArrayElementWriteAtLine(this->statements, line);
 }
 
 void Function::writeCppHeader()

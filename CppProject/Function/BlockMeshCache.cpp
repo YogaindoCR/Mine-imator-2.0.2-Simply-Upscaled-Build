@@ -73,6 +73,9 @@ namespace CppProject
 		return;
 	#endif
 
+		if (global::debug_skip_blocks)
+			return;
+
 		obj_resource* res = self.object;
 		if (!res->block_meshes.Size())
 			return;
@@ -174,6 +177,9 @@ namespace CppProject
 	#if !BLOCK_MESH_CACHE_ENABLED
 		return false;
 	#endif
+
+		if (hasSource && global::debug_skip_blocks)
+			return false;
 
 		Timer tmr;
 		tmr.Print("Decompress block mesh cache");
