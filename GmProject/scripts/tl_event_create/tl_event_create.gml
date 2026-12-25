@@ -11,6 +11,8 @@
 /// CppGen matrix matrix_render
 /// CppGen matrix matrix_parent
 /// CppGen matrix matrix_parent_rotation
+/// CppGen matrix matrix_rotation_copy_outer
+/// CppGen matrix matrix_rotation_copy_parent
 /// CppGen matrix matrix_rotation
 /// CppGen matrix matrix_parent_position
 /// CppGen matrix matrix_parent_pre_ik
@@ -248,6 +250,8 @@ function tl_event_create()
 	matrix_local = MAT_IDENTITY
 	matrix_parent = MAT_IDENTITY
 	matrix_parent_rotation = MAT_IDENTITY
+	matrix_rotation_copy_outer = MAT_IDENTITY
+	matrix_rotation_copy_parent = MAT_IDENTITY
 	matrix_parent_position = MAT_IDENTITY
 	matrix_parent_pre_ik = MAT_IDENTITY
 	

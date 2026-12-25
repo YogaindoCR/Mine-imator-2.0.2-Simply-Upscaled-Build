@@ -1,3 +1,45 @@
+function tl_constraint_limit_value(value, minenabled, minvalue, maxenabled, maxvalue)
+{
+	if (minenabled && maxenabled)
+		return clamp(value, min(minvalue, maxvalue), max(minvalue, maxvalue))
+	else if (minenabled)
+		return max(value, minvalue)
+	else if (maxenabled)
+		return min(value, maxvalue)
+
+	return value
+}
+
+function tl_value_clamp_constraint(vid, val, target = null)
+{
+	if (target = null)
+		target = id
+
+	var axis;
+	if (vid >= e_value.POS_X && vid <= e_value.POS_Z)
+	{
+		axis = vid - e_value.POS_X
+		return tl_constraint_limit_value(val, target.value[e_value.LIMIT_POS_MIN_ENABLED_X + axis], target.value[e_value.LIMIT_POS_MIN_X + axis], target.value[e_value.LIMIT_POS_MAX_ENABLED_X + axis], target.value[e_value.LIMIT_POS_MAX_X + axis])
+	}
+	else if (vid >= e_value.ROT_X && vid <= e_value.ROT_Z)
+	{
+		axis = vid - e_value.ROT_X
+		return tl_constraint_limit_value(val, target.value[e_value.LIMIT_ROT_MIN_ENABLED_X + axis], target.value[e_value.LIMIT_ROT_MIN_X + axis], target.value[e_value.LIMIT_ROT_MAX_ENABLED_X + axis], target.value[e_value.LIMIT_ROT_MAX_X + axis])
+	}
+	else if (vid >= e_value.BEND_ANGLE_X && vid <= e_value.BEND_ANGLE_Z)
+	{
+		axis = vid - e_value.BEND_ANGLE_X
+		return tl_constraint_limit_value(val, target.value[e_value.LIMIT_BEND_MIN_ENABLED_X + axis], target.value[e_value.LIMIT_BEND_MIN_X + axis], target.value[e_value.LIMIT_BEND_MAX_ENABLED_X + axis], target.value[e_value.LIMIT_BEND_MAX_X + axis])
+	}
+	else if (vid >= e_value.SCA_X && vid <= e_value.SCA_Z)
+	{
+		axis = vid - e_value.SCA_X
+		return tl_constraint_limit_value(val, target.value[e_value.LIMIT_SCALE_MIN_ENABLED_X + axis], target.value[e_value.LIMIT_SCALE_MIN_X + axis], target.value[e_value.LIMIT_SCALE_MAX_ENABLED_X + axis], target.value[e_value.LIMIT_SCALE_MAX_X + axis])
+	}
+
+	return val
+}
+
 /// @desc Evaluates timeline transforms and returns inherited pose bending.
 /// CppGen matrix transformmatrix
 /// CppGen vec transformpos
@@ -6,7 +48,6 @@
 /// CppGen vec transformpartpos
 /// CppGen vec transformpartrot
 /// CppGen matrix transformnoscale
-
 function tl_update_transform(usepaths, updatepose, hasik)
 {
 	// Get parent matrix
@@ -112,14 +153,25 @@ function tl_update_transform(usepaths, updatepose, hasik)
 	matrix_parent_rotation[MAT_Y] = 0
 	matrix_parent_rotation[MAT_Z] = 0
 
-	// Keep the full position basis before resize mode removes inherited scaling
-	matrix_parent_position = matrix_copy(matrix_parent)
-
 	// Create main matrix
 	var transformpos, transformrot, transformsca;
 	transformpos = point3D(value[e_value.POS_X], value[e_value.POS_Y], value[e_value.POS_Z])
 	transformrot = vec3(value[e_value.ROT_X], value[e_value.ROT_Y], value[e_value.ROT_Z])
 	transformsca = vec3(value[e_value.SCA_X], value[e_value.SCA_Y], value[e_value.SCA_Z])
+	var scaletarget = value[e_value.SCALE_TARGET];
+	if (scaletarget != null && instance_exists(scaletarget) && value[e_value.COPY_SCALE_BLEND] > 0)
+		for (var axis = X; axis <= Z; axis++)
+			if (value[e_value.COPY_SCALE_X + axis])
+			{
+				var targetscale = tl_constraint_limit_value(scaletarget.value[e_value.SCA_X + axis], scaletarget.value[e_value.LIMIT_SCALE_MIN_ENABLED_X + axis], scaletarget.value[e_value.LIMIT_SCALE_MIN_X + axis], scaletarget.value[e_value.LIMIT_SCALE_MAX_ENABLED_X + axis], scaletarget.value[e_value.LIMIT_SCALE_MAX_X + axis]);
+				transformsca[axis] = lerp(transformsca[axis], targetscale, value[e_value.COPY_SCALE_BLEND])
+			}
+	for (var axis = X; axis <= Z; axis++)
+	{
+		transformpos[axis] = tl_constraint_limit_value(transformpos[axis], value[e_value.LIMIT_POS_MIN_ENABLED_X + axis], value[e_value.LIMIT_POS_MIN_X + axis], value[e_value.LIMIT_POS_MAX_ENABLED_X + axis], value[e_value.LIMIT_POS_MAX_X + axis])
+		transformrot[axis] = tl_constraint_limit_value(transformrot[axis], value[e_value.LIMIT_ROT_MIN_ENABLED_X + axis], value[e_value.LIMIT_ROT_MIN_X + axis], value[e_value.LIMIT_ROT_MAX_ENABLED_X + axis], value[e_value.LIMIT_ROT_MAX_X + axis])
+		transformsca[axis] = tl_constraint_limit_value(transformsca[axis], value[e_value.LIMIT_SCALE_MIN_ENABLED_X + axis], value[e_value.LIMIT_SCALE_MIN_X + axis], value[e_value.LIMIT_SCALE_MAX_ENABLED_X + axis], value[e_value.LIMIT_SCALE_MAX_X + axis])
+	}
 	
 	var localchanged = !transform_local_cache_valid;
 	for (var j = X; j <= Z; j++)
@@ -134,9 +186,11 @@ function tl_update_transform(usepaths, updatepose, hasik)
 		transform_local_scale = transformsca
 		transform_local_cache_valid = true
 	}
-	
+
 	var transformmatrix = matrix_multiply(matrix_local, matrix_parent);
 	matrix_rotation = matrix_multiply(matrix_create(vec3(0), transformrot, vec3(1)), matrix_parent_rotation)
+	matrix_rotation_copy_parent = (inherit_rotation ? matrix_copy(matrix_parent_rotation) : MAT_IDENTITY)
+	matrix_rotation_copy_outer = MAT_IDENTITY
 	
 	// Remove old rotation and re-add own
 	if (!inherit_rotation)
@@ -154,6 +208,7 @@ function tl_update_transform(usepaths, updatepose, hasik)
 	{
 		transformmatrix = matrix_multiply(part_joints_matrix[0], transformmatrix)
 		matrix_rotation = matrix_multiply(part_joints_matrix[0], matrix_rotation)
+		matrix_rotation_copy_outer = matrix_multiply(part_joints_matrix[0], matrix_rotation_copy_outer)
 	}
 	
 	// Check body part model timeline is "Inherit pose" is enabled, look at parent of root model and search for matching body parts to inherit from
@@ -173,6 +228,7 @@ function tl_update_transform(usepaths, updatepose, hasik)
 			// Local orientation
 			transformmatrix = matrix_multiply(posetl.matrix_local, transformmatrix)
 			matrix_rotation = matrix_multiply(matrix_create(vec3(0), posetl.transform_local_rot, vec3(1)), matrix_rotation)
+			matrix_rotation_copy_outer = matrix_multiply(matrix_create(vec3(0), posetl.transform_local_rot, vec3(1)), matrix_rotation_copy_outer)
 			if (inherit_scale)
 				transform_pose_scale = posetl.transform_local_scale
 			
@@ -186,6 +242,7 @@ function tl_update_transform(usepaths, updatepose, hasik)
 			{
 				transformmatrix = matrix_multiply(posetl.part_joints_matrix[0], transformmatrix)
 				matrix_rotation = matrix_multiply(posetl.part_joints_matrix[0], matrix_rotation)
+				matrix_rotation_copy_outer = matrix_multiply(posetl.part_joints_matrix[0], matrix_rotation_copy_outer)
 			}
 		}
 	}
@@ -203,7 +260,7 @@ function tl_update_transform(usepaths, updatepose, hasik)
 			if (!tl.inherit_scale || par = app)
 				break
 			
-			transformsca = vec3_mul(transformsca, vec3(par.value[e_value.SCA_X], par.value[e_value.SCA_Y], par.value[e_value.SCA_Z]))
+			transformsca = vec3_mul(transformsca, par.transform_local_scale)
 			transformsca = vec3_mul(transformsca, par.transform_pose_scale)
 			tl = par
 		}
@@ -216,6 +273,7 @@ function tl_update_transform(usepaths, updatepose, hasik)
 		// Remove rotation
 		if (!inherit_rotation)
 			matrix_remove_rotation(transformparmat)
+		matrix_parent_position = matrix_copy(transformparmat)
 		
 		transformnoscale = matrix_multiply(matrix_create(transformpos, transformrot, vec3(1)), transformparmat)
 		
@@ -234,20 +292,19 @@ function tl_update_transform(usepaths, updatepose, hasik)
 			transformmatrix[p] = transformnoscale[p]
 		
 		// Re-add calculated or own scale
-		if (inherit_scale)
-			transformmatrix = matrix_multiply(matrix_create(point3D(0), vec3(0), transformsca), transformmatrix)
-		else
-			transformmatrix = matrix_multiply(matrix_create(point3D(0), vec3(0), vec3(value[e_value.SCA_X], value[e_value.SCA_Y], value[e_value.SCA_Z])), transformmatrix)
+		transformmatrix = matrix_multiply(matrix_create(point3D(0), vec3(0), transformsca), transformmatrix)
 	}
+	else
+		matrix_parent_position = matrix_copy(matrix_parent)
 	
 	// Replace position
 	if (!inherit_position)
 	{
 		matrix_parent_position = MAT_IDENTITY
 		matrix_remove_rotation(matrix_parent)
-		transformmatrix[MAT_X] = value[e_value.POS_X]
-		transformmatrix[MAT_Y] = value[e_value.POS_Y]
-		transformmatrix[MAT_Z] = value[e_value.POS_Z]
+		transformmatrix[MAT_X] = transformpos[X]
+		transformmatrix[MAT_Y] = transformpos[Y]
+		transformmatrix[MAT_Z] = transformpos[Z]
 	}
 	
 	// Create rotation point

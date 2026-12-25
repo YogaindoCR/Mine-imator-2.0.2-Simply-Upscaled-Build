@@ -8,9 +8,14 @@ function tab_frame_editor_bend()
 	draw_label(text_get("frame_editor/bend"), dx, dy + 12, fa_left, fa_middle, c_text_secondary, a_text_secondary, font_label)
 	dy += 26
 	
-	var snapval, def;
+	var snapval, def, bend;
 	snapval = (dragger_snap ? setting_snap_size_rotation : 0.1)
 	def = tl_edit.model_part.bend_default_angle
+	bend = point3D(
+		tl_value_clamp_constraint(e_value.BEND_ANGLE_X, tl_edit.value[e_value.BEND_ANGLE_X], tl_edit),
+		tl_value_clamp_constraint(e_value.BEND_ANGLE_Y, tl_edit.value[e_value.BEND_ANGLE_Y], tl_edit),
+		tl_value_clamp_constraint(e_value.BEND_ANGLE_Z, tl_edit.value[e_value.BEND_ANGLE_Z], tl_edit)
+	)
 	
 	// Sliders
 	var axis, axislen, axisname, wheelx, wheel, color;
@@ -45,7 +50,7 @@ function tab_frame_editor_bend()
 					continue
 				
 				tab_control_meter()
-				draw_meter("frame_editor/bend/" + axisname[i], dx, dy, dw, tl_edit.value[e_value.BEND_ANGLE_X + axis_edit], tl_edit.model_part.bend_direction_min[axis_edit], tl_edit.model_part.bend_direction_max[axis_edit], def[X + axis_edit], snapval, tab.transform.tbx_bend[i], action_tl_frame_bend_angle)
+				draw_meter("frame_editor/bend/" + axisname[i], dx, dy, dw, bend[axis_edit], tl_edit.model_part.bend_direction_min[axis_edit], tl_edit.model_part.bend_direction_max[axis_edit], def[X + axis_edit], snapval, tab.transform.tbx_bend[i], action_tl_frame_bend_angle)
 				tab_next()
 			}
 		}
@@ -61,7 +66,7 @@ function tab_frame_editor_bend()
 					if (!tl_edit.model_part.bend_axis[axis_edit])
 						continue
 				
-					draw_wheel("frame_editor/bend/wheel" + axisname[i], wheelx[wheel], dy + 24, color[axis_edit], tl_edit.value[e_value.BEND_ANGLE_X + axis_edit], tl_edit.model_part.bend_direction_min[axis_edit], tl_edit.model_part.bend_direction_max[axis_edit], def[X + axis_edit], snapval, tab.transform.tbx_bend[i], action_tl_frame_bend_angle)
+					draw_wheel("frame_editor/bend/wheel" + axisname[i], wheelx[wheel], dy + 24, color[axis_edit], bend[axis_edit], tl_edit.model_part.bend_direction_min[axis_edit], tl_edit.model_part.bend_direction_max[axis_edit], def[X + axis_edit], snapval, tab.transform.tbx_bend[i], action_tl_frame_bend_angle)
 					wheel++
 				}
 			
@@ -74,7 +79,7 @@ function tab_frame_editor_bend()
 				if (!tl_edit.model_part.bend_axis[axis_edit])
 					continue
 				
-				textfield_group_add("frame_editor/bend/" + axisname[i], tl_edit.value[e_value.BEND_ANGLE_X + axis_edit], def[X + axis_edit], action_tl_frame_bend_angle, axis_edit, tab.transform.tbx_bend[axis_edit], null, 0.1, tl_edit.model_part.bend_direction_min[axis_edit], tl_edit.model_part.bend_direction_max[axis_edit])
+				textfield_group_add("frame_editor/bend/" + axisname[i], bend[axis_edit], def[X + axis_edit], action_tl_frame_bend_angle, axis_edit, tab.transform.tbx_bend[axis_edit], null, 0.1, tl_edit.model_part.bend_direction_min[axis_edit], tl_edit.model_part.bend_direction_max[axis_edit])
 			}
 			
 			tab_control_textfield_group()

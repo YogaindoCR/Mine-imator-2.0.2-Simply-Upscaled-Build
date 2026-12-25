@@ -13,6 +13,7 @@ function tl_value_is_obj(vid)
 			vid = e_value.ROT_TARGET ||
 			vid = e_value.POS_TARGET ||
 			vid = e_value.SCALE_TARGET ||
+			vid = e_value.COPY_BEND_TARGET ||
 			vid = e_value.LOOK_AT_TARGET ||
 			vid = e_value.ROT_TARGET ||
 			tl_value_is_texture(vid))

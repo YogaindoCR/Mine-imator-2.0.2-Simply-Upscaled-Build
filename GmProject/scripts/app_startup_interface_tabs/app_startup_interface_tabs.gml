@@ -983,6 +983,27 @@ function app_startup_interface_tabs()
 			tbx_copy_rot_offset = [new_textbox_decimals(), new_textbox_decimals(), new_textbox_decimals()]
 			tbx_copy_scale_blend = new_textbox_integer()
 			tbx_copy_scale_blend.suffix = "%"
+			tbx_copy_bend_blend = new_textbox_integer()
+			tbx_copy_bend_blend.suffix = "%"
+			tbx_copy_bend_offset = [new_textbox_decimals(), new_textbox_decimals(), new_textbox_decimals()]
+			for (var axis = X; axis <= Z; axis++)
+				tbx_copy_bend_offset[axis].suffix = "°"
+
+			tbx_limit_pos_min = [new_textbox_decimals(), new_textbox_decimals(), new_textbox_decimals()]
+			tbx_limit_pos_max = [new_textbox_decimals(), new_textbox_decimals(), new_textbox_decimals()]
+			tbx_limit_rot_min = [new_textbox_decimals(), new_textbox_decimals(), new_textbox_decimals()]
+			tbx_limit_rot_max = [new_textbox_decimals(), new_textbox_decimals(), new_textbox_decimals()]
+			tbx_limit_bend_min = [new_textbox_decimals(), new_textbox_decimals(), new_textbox_decimals()]
+			tbx_limit_bend_max = [new_textbox_decimals(), new_textbox_decimals(), new_textbox_decimals()]
+			tbx_limit_scale_min = [new_textbox_decimals(), new_textbox_decimals(), new_textbox_decimals()]
+			tbx_limit_scale_max = [new_textbox_decimals(), new_textbox_decimals(), new_textbox_decimals()]
+			for (var axis = X; axis <= Z; axis++)
+			{
+				tbx_limit_rot_min[axis].suffix = "°"
+				tbx_limit_rot_max[axis].suffix = "°"
+				tbx_limit_bend_min[axis].suffix = "°"
+				tbx_limit_bend_max[axis].suffix = "°"
+			}
 			
 		}
 

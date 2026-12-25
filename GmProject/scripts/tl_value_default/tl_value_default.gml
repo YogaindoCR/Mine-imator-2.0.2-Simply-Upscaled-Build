@@ -86,7 +86,34 @@ function tl_value_default(valueid)
 		case e_value.COPY_ROT_BEND:
 		case e_value.COPY_SCALE_X:
 		case e_value.COPY_SCALE_Y:
-		case e_value.COPY_SCALE_Z: return true
+		case e_value.COPY_SCALE_Z:
+		case e_value.COPY_BEND_X:
+		case e_value.COPY_BEND_Y:
+		case e_value.COPY_BEND_Z: return true
+		case e_value.LIMIT_POS_MIN_ENABLED_X:
+		case e_value.LIMIT_POS_MIN_ENABLED_Y:
+		case e_value.LIMIT_POS_MIN_ENABLED_Z:
+		case e_value.LIMIT_POS_MAX_ENABLED_X:
+		case e_value.LIMIT_POS_MAX_ENABLED_Y:
+		case e_value.LIMIT_POS_MAX_ENABLED_Z:
+		case e_value.LIMIT_ROT_MIN_ENABLED_X:
+		case e_value.LIMIT_ROT_MIN_ENABLED_Y:
+		case e_value.LIMIT_ROT_MIN_ENABLED_Z:
+		case e_value.LIMIT_ROT_MAX_ENABLED_X:
+		case e_value.LIMIT_ROT_MAX_ENABLED_Y:
+		case e_value.LIMIT_ROT_MAX_ENABLED_Z:
+		case e_value.LIMIT_BEND_MIN_ENABLED_X:
+		case e_value.LIMIT_BEND_MIN_ENABLED_Y:
+		case e_value.LIMIT_BEND_MIN_ENABLED_Z:
+		case e_value.LIMIT_BEND_MAX_ENABLED_X:
+		case e_value.LIMIT_BEND_MAX_ENABLED_Y:
+		case e_value.LIMIT_BEND_MAX_ENABLED_Z:
+		case e_value.LIMIT_SCALE_MIN_ENABLED_X:
+		case e_value.LIMIT_SCALE_MIN_ENABLED_Y:
+		case e_value.LIMIT_SCALE_MIN_ENABLED_Z:
+		case e_value.LIMIT_SCALE_MAX_ENABLED_X:
+		case e_value.LIMIT_SCALE_MAX_ENABLED_Y:
+		case e_value.LIMIT_SCALE_MAX_ENABLED_Z: return false
 		case e_value.MODIFIER_SHAKE:
 		case e_value.MODIFIER_SHAKE_POSITION:
 		case e_value.MODIFIER_SHAKE_ROTATION:
@@ -245,6 +272,7 @@ function tl_value_default(valueid)
 		case e_value.POS_TARGET:
 		case e_value.ROT_TARGET:
 		case e_value.SCALE_TARGET:
+		case e_value.COPY_BEND_TARGET:
 		case e_value.ATTRACTOR:
 		case e_value.TEXTURE_OBJ:
 		case e_value.TEXTURE_MATERIAL_OBJ:
@@ -257,6 +285,7 @@ function tl_value_default(valueid)
 		case e_value.COPY_POS_BLEND:
 		case e_value.COPY_ROT_BLEND:
 		case e_value.COPY_SCALE_BLEND:
+		case e_value.COPY_BEND_BLEND:
 		case e_value.SOUND_VOLUME:
 		case e_value.SOUND_PITCH: return 1
 		case e_value.VISIBLE: return true

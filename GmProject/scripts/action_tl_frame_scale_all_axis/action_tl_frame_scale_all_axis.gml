@@ -1,6 +1,6 @@
 function action_tl_frame_scale_all_axis(value, add)
 {
-	var oldval, historyobj, mul, stopdrag;
+	var oldval, historyobj, mul, stopdrag, additive;
 	axis_edit = X
 	oldval = tl_edit.value[e_value.SCA_X + axis_edit]
 	historyobj = (history_pos > 0 || history_amount = 0 ? null : history[0])
@@ -20,19 +20,34 @@ function action_tl_frame_scale_all_axis(value, add)
 		oldval = history_data.scale_oldval
 		history_data.scale_link_drag_val += value
 		
-		mul = (oldval + history_data.scale_link_drag_val) / oldval
+		if (oldval != 0)
+			mul = (oldval + history_data.scale_link_drag_val) / oldval
+		else
+			additive = history_data.scale_link_drag_val
 	}
 	else // Manual input
 	{
 		tl_value_set_start(action_tl_frame_scale_all_axis, historyobj = null || !historyobj.scale_link_drag)
 		history_data.scale_link_drag = false
 		
-		mul = value / oldval
+		if (oldval != 0)
+			mul = value / oldval
+		else
+			additive = value - oldval
 	}
-	
-	tl_value_set(e_value.SCA_X, mul, false, true)
-	tl_value_set(e_value.SCA_Y, mul, false, true)
-	tl_value_set(e_value.SCA_Z, mul, false, true)
+
+	if (oldval != 0)
+	{
+		tl_value_set(e_value.SCA_X, mul, false, true)
+		tl_value_set(e_value.SCA_Y, mul, false, true)
+		tl_value_set(e_value.SCA_Z, mul, false, true)
+	}
+	else
+	{
+		tl_value_set(e_value.SCA_X, additive, true)
+		tl_value_set(e_value.SCA_Y, additive, true)
+		tl_value_set(e_value.SCA_Z, additive, true)
+	}
 	
 	tl_value_set_done()
 	

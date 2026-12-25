@@ -14,16 +14,18 @@ function tl_update_values_ease(vid, cachechannel = false)
 		if (cachechannel && curval != nextval)
 			array_push(keyframe_value_cache_channels, vid)
 
-		if ((oldval = curval) && (oldval = nextval))
-			return false
-		
-		val = tl_value_interpolate(vid, keyframe_progress_ease, curval, nextval)
+		if (curval = nextval)
+			val = curval
+		else
+			val = tl_value_interpolate(vid, keyframe_progress_ease, curval, nextval)
 	}
 	else if (keyframe_next)
 		val = keyframe_next.value[vid]
 	else
 		val = value_default[vid]
-	
+
+	val = tl_value_clamp_constraint(vid, val)
+
 	if (oldval != val)
 	{
 		// Keep explicit update_matrix callers as conservative full invalidations
@@ -42,6 +44,14 @@ function tl_update_values_ease(vid, cachechannel = false)
 			if (vid >= e_value.IK_TARGET)
 				updateflags = updateflags | e_tl_update.BEND
 		}
+		else if (vid >= e_value.LIMIT_BEND_MIN_ENABLED_X && vid <= e_value.LIMIT_BEND_MAX_Z)
+			updateflags = e_tl_update.TRANSFORM | e_tl_update.BEND
+		else if (vid >= e_value.COPY_BEND_TARGET && vid <= e_value.COPY_BEND_OFFSET_Z)
+			updateflags = e_tl_update.TRANSFORM | e_tl_update.BEND
+		else if ((vid >= e_value.LIMIT_POS_MIN_ENABLED_X && vid <= e_value.LIMIT_POS_MAX_Z) ||
+				 (vid >= e_value.LIMIT_ROT_MIN_ENABLED_X && vid <= e_value.LIMIT_ROT_MAX_Z) ||
+				 (vid >= e_value.LIMIT_SCALE_MIN_ENABLED_X && vid <= e_value.LIMIT_SCALE_MAX_Z))
+			updateflags = e_tl_update.TRANSFORM
 		else if (vid >= e_value.CAM_ROTATE && vid <= e_value.CAM_ROTATE_ANGLE_Z)
 			updateflags = e_tl_update.TRANSFORM
 		

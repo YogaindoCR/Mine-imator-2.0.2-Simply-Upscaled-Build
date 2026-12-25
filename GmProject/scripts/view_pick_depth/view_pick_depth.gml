@@ -1,5 +1,6 @@
 /// @arg view
 /// @arg camera
+/// CppGen VarType view_pick_raycast_result
 
 function view_pick_depth(view, cam)
 {
@@ -10,11 +11,11 @@ function view_pick_depth(view, cam)
 	if (!mouse_left_pressed || view.surface_width <= 0 || view.surface_height <= 0)
 		return 0
 
-	var hit, viewdepth;
-	hit = view_raycast(view, mouse_x - content_x, mouse_y - content_y)
+	var view_pick_raycast_result, viewdepth;
+	view_pick_raycast_result = view_raycast(view, mouse_x - content_x, mouse_y - content_y)
 	viewdepth = project_render_distance
 
-	if (hit[e_raycast.HIT])
+	if (view_pick_raycast_result[e_raycast.HIT])
 	{
 		if (!cam)
 		{
@@ -25,10 +26,10 @@ function view_pick_depth(view, cam)
 			if (view_second.show && instance_exists(focuscam))
 				focuspos = focuscam.world_pos
 
-			viewdepth = clamp(round(point3D_distance(hit[e_raycast.POSITION], focuspos)), 0, project_render_distance)
+			viewdepth = clamp(round(point3D_distance(view_pick_raycast_result[e_raycast.POSITION], focuspos)), 0, project_render_distance)
 		}
 		else
-			viewdepth = clamp(round(hit[e_raycast.DEPTH]), 0, project_render_distance)
+			viewdepth = clamp(round(view_pick_raycast_result[e_raycast.DEPTH]), 0, project_render_distance)
 	}
 
 	camera_effect_type_edit = e_cam_fx.DOF

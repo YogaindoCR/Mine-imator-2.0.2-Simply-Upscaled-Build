@@ -44,5 +44,16 @@ function tl_value_is_bool(vid)
 			vid = e_value.COPY_SCALE_X ||
 			vid = e_value.COPY_SCALE_Y ||
 			vid = e_value.COPY_SCALE_Z ||
+			vid = e_value.COPY_BEND_X ||
+			vid = e_value.COPY_BEND_Y ||
+			vid = e_value.COPY_BEND_Z ||
+			(vid >= e_value.LIMIT_POS_MIN_ENABLED_X && vid <= e_value.LIMIT_POS_MIN_ENABLED_Z) ||
+			(vid >= e_value.LIMIT_POS_MAX_ENABLED_X && vid <= e_value.LIMIT_POS_MAX_ENABLED_Z) ||
+			(vid >= e_value.LIMIT_ROT_MIN_ENABLED_X && vid <= e_value.LIMIT_ROT_MIN_ENABLED_Z) ||
+			(vid >= e_value.LIMIT_ROT_MAX_ENABLED_X && vid <= e_value.LIMIT_ROT_MAX_ENABLED_Z) ||
+			(vid >= e_value.LIMIT_BEND_MIN_ENABLED_X && vid <= e_value.LIMIT_BEND_MIN_ENABLED_Z) ||
+			(vid >= e_value.LIMIT_BEND_MAX_ENABLED_X && vid <= e_value.LIMIT_BEND_MAX_ENABLED_Z) ||
+			(vid >= e_value.LIMIT_SCALE_MIN_ENABLED_X && vid <= e_value.LIMIT_SCALE_MIN_ENABLED_Z) ||
+			(vid >= e_value.LIMIT_SCALE_MAX_ENABLED_X && vid <= e_value.LIMIT_SCALE_MAX_ENABLED_Z) ||
 			vid = e_value.VISIBLE)
 }

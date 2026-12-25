@@ -109,10 +109,12 @@ function tl_value_set(vid = undefined, val = undefined, add = false, mul = false
 				else
 					nval = value[vid] * add + targetval
 
+				nval = tl_value_clamp(vid, nval)
+				nval = tl_value_clamp_constraint(vid, nval)
 				if (value[vid] != nval)
 					update_matrix = true
 
-				value[vid] = tl_value_clamp(vid, nval)
+				value[vid] = nval
 
 				if (type = e_tl_type.TEXT && vid = e_value.TEXT && !animated)
 					value_default[vid] = value[vid]
@@ -147,7 +149,9 @@ function tl_value_set(vid = undefined, val = undefined, add = false, mul = false
 				else
 					nval = value[vid] * add + targetval
 				
-				value[vid] = tl_value_clamp(vid, nval)
+				nval = tl_value_clamp(vid, nval)
+				nval = tl_value_clamp_constraint(vid, nval)
+				value[vid] = nval
 				
 				history_data.kf_set_new_value[k, history_data.par_set_n] = tl_value_get_save_id(vid, value[vid])
 			}

@@ -88,6 +88,7 @@ function history_save_tl(tl)
 		usage_tl_look_at_target_amount = 0
 		usage_tl_copy_pos_target_amount = 0
 		usage_tl_copy_scale_target_amount = 0
+		usage_tl_copy_bend_target_amount = 0
 		usage_tl_bnd_ik_target_amount = 0
 		
 		with (obj_timeline)
@@ -151,6 +152,12 @@ function history_save_tl(tl)
 				save.usage_tl_copy_scale_target_amount++
 			}
 			
+			if (value[e_value.COPY_BEND_TARGET] = tl)
+			{
+				save.usage_tl_copy_bend_target_save_id[save.usage_tl_copy_bend_target_amount] = save_id
+				save.usage_tl_copy_bend_target_amount++
+			}
+
 			if (value[e_value.BEND_IK_TARGET] = tl)
 			{
 				save.usage_tl_bnd_ik_target_save_id[save.usage_tl_bnd_ik_target_amount] = save_id
@@ -170,6 +177,7 @@ function history_save_tl(tl)
 		usage_kf_copy_rot_target_amount = 0
 		usage_kf_copy_pos_target_amount = 0
 		usage_kf_copy_scale_target_amount = 0
+		usage_kf_copy_bend_target_amount = 0
 		usage_kf_attractor_amount = 0
 		
 		with (obj_keyframe)
@@ -244,6 +252,13 @@ function history_save_tl(tl)
 				save.usage_kf_copy_scale_target_amount++
 			}
 			
+			if (value[e_value.COPY_BEND_TARGET] = tl)
+			{
+				save.usage_kf_copy_bend_target_tl_save_id[save.usage_kf_copy_bend_target_amount] = save_id_get(timeline)
+				save.usage_kf_copy_bend_target_index[save.usage_kf_copy_bend_target_amount] = ds_list_find_index(timeline.keyframe_list, id)
+				save.usage_kf_copy_bend_target_amount++
+			}
+
 			if (value[e_value.BEND_IK_TARGET] = tl)
 			{
 				save.usage_kf_bnd_ik_target_tl_save_id[save.usage_kf_bnd_ik_target_amount] = save_id_get(timeline)

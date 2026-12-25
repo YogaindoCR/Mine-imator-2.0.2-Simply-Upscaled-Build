@@ -5410,6 +5410,60 @@
 			"y": "Y",
 			"z": "Z"
 		},
+		"copy_bend": "Copy Bend",
+		"copy_bend/": {
+			"target": "Target part",
+			"blend": "Blend",
+			"axis": "Copy Axis",
+			"x": "X",
+			"y": "Y",
+			"z": "Z",
+			"offset": "Offset"
+		},
+		"limit_position": "Limit Position",
+		"limit_position/": {
+			"minimum_enabled": "Enable minimum",
+			"minimum_enabled/": { "x": "X", "y": "Y", "z": "Z" },
+			"minimum/": { "x": "X", "y": "Y", "z": "Z" },
+			"minimum_value": "Minimum",
+			"maximum_enabled": "Enable maximum",
+			"maximum_enabled/": { "x": "X", "y": "Y", "z": "Z" },
+			"maximum/": { "x": "X", "y": "Y", "z": "Z" },
+			"maximum_value": "Maximum"
+		},
+		"limit_rotation": "Limit Rotation",
+		"limit_rotation/": {
+			"minimum_enabled": "Enable minimum",
+			"minimum_enabled/": { "x": "X", "y": "Y", "z": "Z" },
+			"minimum/": { "x": "X", "y": "Y", "z": "Z" },
+			"minimum_value": "Minimum",
+			"maximum_enabled": "Enable maximum",
+			"maximum_enabled/": { "x": "X", "y": "Y", "z": "Z" },
+			"maximum/": { "x": "X", "y": "Y", "z": "Z" },
+			"maximum_value": "Maximum"
+		},
+		"limit_bend": "Limit Bend",
+		"limit_bend/": {
+			"minimum_enabled": "Enable minimum",
+			"minimum_enabled/": { "x": "X", "y": "Y", "z": "Z" },
+			"minimum/": { "x": "X", "y": "Y", "z": "Z" },
+			"minimum_value": "Minimum",
+			"maximum_enabled": "Enable maximum",
+			"maximum_enabled/": { "x": "X", "y": "Y", "z": "Z" },
+			"maximum/": { "x": "X", "y": "Y", "z": "Z" },
+			"maximum_value": "Maximum"
+		},
+		"limit_scale": "Limit Scale",
+		"limit_scale/": {
+			"minimum_enabled": "Enable minimum",
+			"minimum_enabled/": { "x": "X", "y": "Y", "z": "Z" },
+			"minimum/": { "x": "X", "y": "Y", "z": "Z" },
+			"minimum_value": "Minimum",
+			"maximum_enabled": "Enable maximum",
+			"maximum_enabled/": { "x": "X", "y": "Y", "z": "Z" },
+			"maximum/": { "x": "X", "y": "Y", "z": "Z" },
+			"maximum_value": "Maximum"
+		},
 		
 		"modifier" : "MODIFIERS",
 		"modifier/": {

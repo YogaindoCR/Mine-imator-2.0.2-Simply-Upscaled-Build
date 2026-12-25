@@ -2,6 +2,7 @@
 function tab_frame_editor_copy_constraints()
 {
 	var axisnames = ["x", "y", "z"];
+	var axismap = [X, (setting_z_is_up ? Y : Z), (setting_z_is_up ? Z : Y)];
 	var posaxisactions = [action_tl_frame_copy_pos_x, action_tl_frame_copy_pos_y, action_tl_frame_copy_pos_z];
 	var posoffsetactions = [action_tl_frame_copy_pos_offset_x, action_tl_frame_copy_pos_offset_y, action_tl_frame_copy_pos_offset_z];
 	var rotaxisactions = [action_tl_frame_copy_rot_x, action_tl_frame_copy_rot_y, action_tl_frame_copy_rot_z];
@@ -30,9 +31,11 @@ function tab_frame_editor_copy_constraints()
 		draw_meter("frame_editor/copy_position/blend", dx, dy, dw, round(tl_edit.value[e_value.COPY_POS_BLEND] * 100), 0, 100, 100, 1, tab.constraints.tbx_copy_pos_blend, action_tl_frame_copy_pos_blend)
 		tab_next()
 		
-		togglebutton_add("frame_editor/copy_position/x", null, !tl_edit.value[e_value.COPY_POS_X], tl_edit.value[e_value.COPY_POS_X], action_tl_frame_copy_pos_x, X)
-		togglebutton_add("frame_editor/copy_position/y", null, !tl_edit.value[e_value.COPY_POS_X + axis_edit], tl_edit.value[e_value.COPY_POS_Y], action_tl_frame_copy_pos_y, Y)
-		togglebutton_add("frame_editor/copy_position/z", null, !tl_edit.value[e_value.COPY_POS_X + axis_edit], tl_edit.value[e_value.COPY_POS_Z], action_tl_frame_copy_pos_z, Z)
+		for (var displayaxis = X; displayaxis <= Z; displayaxis++)
+		{
+			var internalaxis = axismap[displayaxis];
+			togglebutton_add("frame_editor/copy_position/" + axisnames[displayaxis], null, !tl_edit.value[e_value.COPY_POS_X + internalaxis], tl_edit.value[e_value.COPY_POS_X + internalaxis], posaxisactions[internalaxis], internalaxis)
+		}
 		tab_control_togglebutton()
 		draw_togglebutton("frame_editor/copy_position/axis", dx, dy)
 		tab_next()
@@ -42,9 +45,11 @@ function tab_frame_editor_copy_constraints()
 		def = point3D(0, 0, 0)
 		snapval = (dragger_snap ? setting_snap_size_position : snap_min)
 		
-		textfield_group_add("frame_editor/copy_position/x", tl_edit.value[e_value.COPY_POS_OFFSET_X], def[X], action_tl_frame_copy_pos_offset_x, X, tab.constraints.tbx_copy_pos_offset[X], null, mul)
-		textfield_group_add("frame_editor/copy_position/y", tl_edit.value[e_value.COPY_POS_OFFSET_X + axis_edit], def[X + axis_edit], action_tl_frame_copy_pos_offset_y, Y, tab.constraints.tbx_copy_pos_offset[Y], null, mul)
-		textfield_group_add("frame_editor/copy_position/z", tl_edit.value[e_value.COPY_POS_OFFSET_X + axis_edit], def[X + axis_edit], action_tl_frame_copy_pos_offset_z, Z, tab.constraints.tbx_copy_pos_offset[Z], null, mul)
+		for (var displayaxis = X; displayaxis <= Z; displayaxis++)
+		{
+			var internalaxis = axismap[displayaxis];
+			textfield_group_add("frame_editor/copy_position/" + axisnames[displayaxis], tl_edit.value[e_value.COPY_POS_OFFSET_X + internalaxis], def[internalaxis], posoffsetactions[internalaxis], internalaxis, tab.constraints.tbx_copy_pos_offset[displayaxis], null, mul)
+		}
 		tab_control_textfield_group(false)
 		draw_textfield_group("frame_editor/copy_position/offset", dx, dy, dw, null, -no_limit, no_limit, snapval, false, true, 1) 
 		tab_next()
@@ -76,9 +81,11 @@ function tab_frame_editor_copy_constraints()
 		draw_meter("frame_editor/copy_rotation/blend", dx, dy, dw, round(tl_edit.value[e_value.COPY_ROT_BLEND] * 100), 0, 100, 100, 1, tab.constraints.tbx_copy_rot_blend, action_tl_frame_copy_rot_blend)
 		tab_next()
 		
-		togglebutton_add("frame_editor/copy_rotation/x", null, !tl_edit.value[e_value.COPY_ROT_X], tl_edit.value[e_value.COPY_ROT_X], action_tl_frame_copy_rot_x, X)
-		togglebutton_add("frame_editor/copy_rotation/y", null, !tl_edit.value[e_value.COPY_ROT_Y], tl_edit.value[e_value.COPY_ROT_Y], action_tl_frame_copy_rot_y, Y)
-		togglebutton_add("frame_editor/copy_rotation/z", null, !tl_edit.value[e_value.COPY_ROT_Z], tl_edit.value[e_value.COPY_ROT_Z], action_tl_frame_copy_rot_z, Z)
+		for (var displayaxis = X; displayaxis <= Z; displayaxis++)
+		{
+			var internalaxis = axismap[displayaxis];
+			togglebutton_add("frame_editor/copy_rotation/" + axisnames[displayaxis], null, !tl_edit.value[e_value.COPY_ROT_X + internalaxis], tl_edit.value[e_value.COPY_ROT_X + internalaxis], rotaxisactions[internalaxis], internalaxis)
+		}
 		tab_control_togglebutton()
 		draw_togglebutton("frame_editor/copy_rotation/axis", dx, dy)
 		tab_next()
@@ -91,21 +98,23 @@ function tab_frame_editor_copy_constraints()
 		if (!app.panel_compact)
 		{
 			tab_control_wheel()
-			axis_edit = X
-			draw_wheel("frameeditorcopyrotxoffsetwheel", floor(dx + dw/6), dy + 24, c_axisred, tl_edit.value[e_value.COPY_ROT_OFFSET_X], -no_limit, no_limit, def[X], snapval, tab.constraints.tbx_copy_rot_offset[X], action_tl_frame_copy_rot_offset_x)
-	
-			axis_edit = Y
-			draw_wheel("frameeditorcopyrotyoffsetwheel", floor(dx + dw/2), dy + 24, c_axisgreen, tl_edit.value[e_value.COPY_ROT_OFFSET_X + axis_edit], -no_limit, no_limit, def[X + axis_edit], snapval, tab.constraints.tbx_copy_rot_offset[Y], action_tl_frame_copy_rot_offset_y)
-	
-			axis_edit = Z
-			draw_wheel("frameeditorcopyrotzoffsetwheel", floor(dx + dw - dw/6), dy + 24, c_axisblue, tl_edit.value[e_value.COPY_ROT_OFFSET_X + axis_edit], -no_limit, no_limit, def[X + axis_edit], snapval, tab.constraints.tbx_copy_rot_offset[Z], action_tl_frame_copy_rot_offset_z)
+			axis_edit = axismap[X]
+			draw_wheel("frameeditorcopyrotxoffsetwheel", floor(dx + dw/6), dy + 24, c_axisred, tl_edit.value[e_value.COPY_ROT_OFFSET_X + axis_edit], -no_limit, no_limit, def[axis_edit], snapval, tab.constraints.tbx_copy_rot_offset[X], rotoffsetactions[axis_edit])
+
+			axis_edit = axismap[Y]
+			draw_wheel("frameeditorcopyrotyoffsetwheel", floor(dx + dw/2), dy + 24, c_axisgreen, tl_edit.value[e_value.COPY_ROT_OFFSET_X + axis_edit], -no_limit, no_limit, def[axis_edit], snapval, tab.constraints.tbx_copy_rot_offset[Y], rotoffsetactions[axis_edit])
+
+			axis_edit = axismap[Z]
+			draw_wheel("frameeditorcopyrotzoffsetwheel", floor(dx + dw - dw/6), dy + 24, c_axisblue, tl_edit.value[e_value.COPY_ROT_OFFSET_X + axis_edit], -no_limit, no_limit, def[axis_edit], snapval, tab.constraints.tbx_copy_rot_offset[Z], rotoffsetactions[axis_edit])
 			tab_next()
 		}
 		
 		// Textboxes
-		textfield_group_add("frame_editor/copy_rotation/x", tl_edit.value[e_value.COPY_ROT_OFFSET_X], def[X], action_tl_frame_copy_rot_offset_x, X, tab.constraints.tbx_copy_rot_offset[X])
-		textfield_group_add("frame_editor/copy_rotation/y", tl_edit.value[e_value.COPY_ROT_OFFSET_Y], def[Y], action_tl_frame_copy_rot_offset_y, Y, tab.constraints.tbx_copy_rot_offset[Y])
-		textfield_group_add("frame_editor/copy_rotation/z", tl_edit.value[e_value.COPY_ROT_OFFSET_Z], def[Z], action_tl_frame_copy_rot_offset_z, Z, tab.constraints.tbx_copy_rot_offset[Z])
+		for (var displayaxis = X; displayaxis <= Z; displayaxis++)
+		{
+			var internalaxis = axismap[displayaxis];
+			textfield_group_add("frame_editor/copy_rotation/" + axisnames[displayaxis], tl_edit.value[e_value.COPY_ROT_OFFSET_X + internalaxis], def[internalaxis], rotoffsetactions[internalaxis], internalaxis, tab.constraints.tbx_copy_rot_offset[displayaxis])
+		}
 	
 		tab_control_textfield_group(false)
 		draw_textfield_group("frame_editor/copy_rotation/offset", dx, dy, dw, 0.1, -no_limit, no_limit, snapval, false, true, 1)
@@ -135,13 +144,55 @@ function tab_frame_editor_copy_constraints()
 		draw_meter("frame_editor/copy_scale/blend", dx, dy, dw, round(tl_edit.value[e_value.COPY_SCALE_BLEND] * 100), 0, 100, 100, 1, tab.constraints.tbx_copy_scale_blend, action_tl_frame_copy_scale_blend)
 		tab_next()
 		
-		for (var axis = X; axis <= Z; axis++)
+		for (var displayaxis = X; displayaxis <= Z; displayaxis++)
 		{
+			var internalaxis = axismap[displayaxis];
 			tab_control_switch()
-			draw_switch("frame_editor/copy_scale/" + axisnames[axis], dx, dy, tl_edit.value[e_value.COPY_SCALE_X + axis], scaleaxisactions[axis])
+			draw_switch("frame_editor/copy_scale/" + axisnames[displayaxis], dx, dy, tl_edit.value[e_value.COPY_SCALE_X + internalaxis], scaleaxisactions[internalaxis])
 			tab_next()
 		}
 		
 		tab_collapse_end()
+	}
+
+	if (tl_edit.type = e_tl_type.MODEL_PART && tl_edit.model_part != null && tl_edit.model_part.bend_part != null)
+	{
+		tab_control_switch()
+		draw_button_collapse("frame_editor/copy_bend", collapse_map[?"frame_editor/copy_bend"], null, true, "frame_editor/copy_bend")
+		tab_next()
+
+		if (collapse_map[?"frame_editor/copy_bend"])
+		{
+			tab_collapse_start()
+			target_text = (tl_edit.value[e_value.COPY_BEND_TARGET] != null ? tl_edit.value[e_value.COPY_BEND_TARGET].display_name : text_get("list/none"))
+
+			tab_control_menu()
+			draw_button_menu("frame_editor/copy_bend/target", e_menu.TIMELINE, dx, dy, dw, 24, tl_edit.value[e_value.COPY_BEND_TARGET], target_text, action_tl_frame_copy_bend_target)
+			tab_next()
+
+			tab_control_meter()
+			draw_meter("frame_editor/copy_bend/blend", dx, dy, dw, round(tl_edit.value[e_value.COPY_BEND_BLEND] * 100), 0, 100, 100, 1, tab.constraints.tbx_copy_bend_blend, action_tl_frame_copy_bend_blend)
+			tab_next()
+
+			for (var displayaxis = X; displayaxis <= Z; displayaxis++)
+			{
+				var internalaxis = axismap[displayaxis];
+				togglebutton_add("frame_editor/copy_bend/" + axisnames[displayaxis], null, !tl_edit.value[e_value.COPY_BEND_X + internalaxis], tl_edit.value[e_value.COPY_BEND_X + internalaxis], action_tl_frame_copy_bend_axis, internalaxis)
+			}
+			tab_control_togglebutton()
+			draw_togglebutton("frame_editor/copy_bend/axis", dx, dy)
+			tab_next()
+
+			for (var displayaxis = X; displayaxis <= Z; displayaxis++)
+			{
+				var internalaxis = axismap[displayaxis];
+				textfield_group_add("frame_editor/copy_bend/" + axisnames[displayaxis], tl_edit.value[e_value.COPY_BEND_OFFSET_X + internalaxis], 0, action_tl_frame_copy_bend_offset, internalaxis, tab.constraints.tbx_copy_bend_offset[displayaxis])
+			}
+			tab_control_textfield_group(false)
+			draw_textfield_group("frame_editor/copy_bend/offset", dx, dy, dw, 0.1, -no_limit, no_limit, snap_min, false, true, 1)
+			tab_next()
+
+			tab_collapse_end()
+		}
 	}
 }

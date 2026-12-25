@@ -5,7 +5,10 @@
 function view_control_scale_apply(scale, mat)
 {
 	var factors, move;
-	factors = vec3_div(scale, view_control_value_scale)
+	factors = vec3(1)
+	for (var i = X; i <= Z; i++)
+		if (view_control_value_scale[i] != 0)
+			factors[i] = scale[i] / view_control_value_scale[i]
 	move = vec3_sub(scale, view_control_value_scale)
 	
 	tl_value_set_start(view_control_scale_apply, view_control_history_started)
@@ -70,7 +73,10 @@ function view_control_scale_apply(scale, mat)
 				var axis = vec3(0);
 				axis[i] = 1
 				axis = vec3_mul(vec3_mul_matrix(axis, basis), factors)
-				result[i] = start[0][i] * vec3_length(axis)
+				if (start[0][i] = 0)
+					result[i] = move[i]
+				else
+					result[i] = start[0][i] * vec3_length(axis)
 			}
 		}
 

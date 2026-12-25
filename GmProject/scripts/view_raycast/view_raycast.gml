@@ -4,11 +4,12 @@
 /// @arg y
 /// @arg [placing]
 /// @arg [build]
+/// CppGen VarType view_raycast_result
 
 function view_raycast(view, xx, yy, placing = false, build = false)
 {
 	// Unproject near and far points, supporting perspective and orthographic views
-	var tx, ty, nearpos, farpos, viewray, origin, endpoint, dir, dis, result;
+	var tx, ty, nearpos, farpos, viewray, origin, endpoint, dir, dis, view_raycast_result;
 	tx = xx / view.surface_width * 2 - 1
 	ty = 1 - yy / view.surface_height * 2
 	nearpos = vec4_homogenize(vec4_mul_matrix(vec4(tx, ty, 0, 1), view.surface_proj_matrix_inverse))
@@ -25,14 +26,14 @@ function view_raycast(view, xx, yy, placing = false, build = false)
 	if (placing)
 		dis = min(dis, build ? build_far : place_far)
 
-	result = world_raycast(view, origin, dir, dis, placing, build)
+	view_raycast_result = world_raycast(view, origin, dir, dis, placing, build)
 
 	// DOF uses camera-space depth rather than distance along the mouse ray
 	if (!placing)
 	{
-		var viewpos = point3D_mul_matrix(result[e_raycast.POSITION], view.surface_view_matrix);
-		result[@e_raycast.DEPTH] = viewpos[Z]
+		var viewpos = point3D_mul_matrix(view_raycast_result[e_raycast.POSITION], view.surface_view_matrix);
+		view_raycast_result[@e_raycast.DEPTH] = viewpos[Z]
 	}
 
-	return result
+	return view_raycast_result
 }

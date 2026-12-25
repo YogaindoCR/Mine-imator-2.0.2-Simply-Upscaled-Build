@@ -26,6 +26,61 @@ function action_tl_frame_copy_rot_offset_z(value, add) { tl_value_set_start(acti
 function action_tl_frame_copy_scale_x(value) { tl_value_set_start(action_tl_frame_copy_scale_x, false); tl_value_set(e_value.COPY_SCALE_X, value, false); tl_value_set_done() }
 function action_tl_frame_copy_scale_y(value) { tl_value_set_start(action_tl_frame_copy_scale_y, false); tl_value_set(e_value.COPY_SCALE_Y, value, false); tl_value_set_done() }
 function action_tl_frame_copy_scale_z(value) { tl_value_set_start(action_tl_frame_copy_scale_z, false); tl_value_set(e_value.COPY_SCALE_Z, value, false); tl_value_set_done() }
+function action_tl_frame_copy_bend_target(target)
+{
+	if (target != null && (!instance_exists(target) || target = tl_edit || target.type != e_tl_type.MODEL_PART || target.model_part = null || target.model_part.bend_part = null))
+		return 0
+
+	render_low_drawing = -1
+	tl_value_set_start(action_tl_frame_copy_bend_target, true)
+	tl_value_set(e_value.COPY_BEND_TARGET, target, false)
+
+	if (target != null)
+		for (var axis = X; axis <= Z; axis++)
+			tl_value_set(e_value.COPY_BEND_OFFSET_X + axis, tl_edit.value_inherit[e_value.BEND_ANGLE_X + axis] - target.value[e_value.BEND_ANGLE_X + axis], false)
+
+	tl_value_set_done()
+}
+function action_tl_frame_copy_bend_axis(value) { tl_value_set_start(action_tl_frame_copy_bend_axis, false); tl_value_set(e_value.COPY_BEND_X + axis_edit, value, false); tl_value_set_done() }
+function action_tl_frame_copy_bend_blend(value, add) { tl_value_set_start(action_tl_frame_copy_bend_blend, true); tl_value_set(e_value.COPY_BEND_BLEND, value / 100, add); tl_value_set_done() }
+function action_tl_frame_copy_bend_offset(value, add) { tl_value_set_start(action_tl_frame_copy_bend_offset, true); tl_value_set(e_value.COPY_BEND_OFFSET_X + axis_edit, value, add); tl_value_set_done() }
+function action_tl_frame_limit_clamp_transform(vid)
+{
+	if (self.id = noone)
+		return 0
+
+	var targets = ds_map_create()
+	for (var t = 0; t < history_data.tl_set_amount; t++)
+	{
+		var target = save_id_find(history_data.tl_set_save_id[t])
+		targets[?target.id] = target.value[vid]
+	}
+	for (var k = 0; k < history_data.kf_set_amount; k++)
+	{
+		var target = save_id_find(history_data.kf_set_tl_save_id[k]).keyframe_list[|history_data.kf_set_index[k]]
+		targets[?target.id] = target.value[vid]
+	}
+
+	tl_value_set(vid, 0, false, false, targets)
+	ds_map_destroy(targets)
+}
+
+function action_tl_frame_limit_pos_min_enabled(value) { tl_value_set_start(action_tl_frame_limit_pos_min_enabled, false); tl_value_set(e_value.LIMIT_POS_MIN_ENABLED_X + axis_edit, value, false); action_tl_frame_limit_clamp_transform(e_value.POS_X + axis_edit); tl_value_set_done() }
+function action_tl_frame_limit_pos_min(value, add) { tl_value_set_start(action_tl_frame_limit_pos_min, true); tl_value_set(e_value.LIMIT_POS_MIN_X + axis_edit, value, add); action_tl_frame_limit_clamp_transform(e_value.POS_X + axis_edit); tl_value_set_done() }
+function action_tl_frame_limit_pos_max_enabled(value) { tl_value_set_start(action_tl_frame_limit_pos_max_enabled, false); tl_value_set(e_value.LIMIT_POS_MAX_ENABLED_X + axis_edit, value, false); action_tl_frame_limit_clamp_transform(e_value.POS_X + axis_edit); tl_value_set_done() }
+function action_tl_frame_limit_pos_max(value, add) { tl_value_set_start(action_tl_frame_limit_pos_max, true); tl_value_set(e_value.LIMIT_POS_MAX_X + axis_edit, value, add); action_tl_frame_limit_clamp_transform(e_value.POS_X + axis_edit); tl_value_set_done() }
+function action_tl_frame_limit_rot_min_enabled(value) { tl_value_set_start(action_tl_frame_limit_rot_min_enabled, false); tl_value_set(e_value.LIMIT_ROT_MIN_ENABLED_X + axis_edit, value, false); action_tl_frame_limit_clamp_transform(e_value.ROT_X + axis_edit); tl_value_set_done() }
+function action_tl_frame_limit_rot_min(value, add) { tl_value_set_start(action_tl_frame_limit_rot_min, true); tl_value_set(e_value.LIMIT_ROT_MIN_X + axis_edit, value, add); action_tl_frame_limit_clamp_transform(e_value.ROT_X + axis_edit); tl_value_set_done() }
+function action_tl_frame_limit_rot_max_enabled(value) { tl_value_set_start(action_tl_frame_limit_rot_max_enabled, false); tl_value_set(e_value.LIMIT_ROT_MAX_ENABLED_X + axis_edit, value, false); action_tl_frame_limit_clamp_transform(e_value.ROT_X + axis_edit); tl_value_set_done() }
+function action_tl_frame_limit_rot_max(value, add) { tl_value_set_start(action_tl_frame_limit_rot_max, true); tl_value_set(e_value.LIMIT_ROT_MAX_X + axis_edit, value, add); action_tl_frame_limit_clamp_transform(e_value.ROT_X + axis_edit); tl_value_set_done() }
+function action_tl_frame_limit_bend_min_enabled(value) { tl_value_set_start(action_tl_frame_limit_bend_min_enabled, false); tl_value_set(e_value.LIMIT_BEND_MIN_ENABLED_X + axis_edit, value, false); action_tl_frame_limit_clamp_transform(e_value.BEND_ANGLE_X + axis_edit); tl_value_set_done() }
+function action_tl_frame_limit_bend_min(value, add) { tl_value_set_start(action_tl_frame_limit_bend_min, true); tl_value_set(e_value.LIMIT_BEND_MIN_X + axis_edit, value, add); action_tl_frame_limit_clamp_transform(e_value.BEND_ANGLE_X + axis_edit); tl_value_set_done() }
+function action_tl_frame_limit_bend_max_enabled(value) { tl_value_set_start(action_tl_frame_limit_bend_max_enabled, false); tl_value_set(e_value.LIMIT_BEND_MAX_ENABLED_X + axis_edit, value, false); action_tl_frame_limit_clamp_transform(e_value.BEND_ANGLE_X + axis_edit); tl_value_set_done() }
+function action_tl_frame_limit_bend_max(value, add) { tl_value_set_start(action_tl_frame_limit_bend_max, true); tl_value_set(e_value.LIMIT_BEND_MAX_X + axis_edit, value, add); action_tl_frame_limit_clamp_transform(e_value.BEND_ANGLE_X + axis_edit); tl_value_set_done() }
+function action_tl_frame_limit_scale_min_enabled(value) { tl_value_set_start(action_tl_frame_limit_scale_min_enabled, false); tl_value_set(e_value.LIMIT_SCALE_MIN_ENABLED_X + axis_edit, value, false); action_tl_frame_limit_clamp_transform(e_value.SCA_X + axis_edit); tl_value_set_done() }
+function action_tl_frame_limit_scale_min(value, add) { tl_value_set_start(action_tl_frame_limit_scale_min, true); tl_value_set(e_value.LIMIT_SCALE_MIN_X + axis_edit, value, add); action_tl_frame_limit_clamp_transform(e_value.SCA_X + axis_edit); tl_value_set_done() }
+function action_tl_frame_limit_scale_max_enabled(value) { tl_value_set_start(action_tl_frame_limit_scale_max_enabled, false); tl_value_set(e_value.LIMIT_SCALE_MAX_ENABLED_X + axis_edit, value, false); action_tl_frame_limit_clamp_transform(e_value.SCA_X + axis_edit); tl_value_set_done() }
+function action_tl_frame_limit_scale_max(value, add) { tl_value_set_start(action_tl_frame_limit_scale_max, true); tl_value_set(e_value.LIMIT_SCALE_MAX_X + axis_edit, value, add); action_tl_frame_limit_clamp_transform(e_value.SCA_X + axis_edit); tl_value_set_done() }
 function action_tl_frame_modifier_frameskip(value) { tl_value_set_start(action_tl_frame_modifier_frameskip, false); tl_value_set(e_value.MODIFIER_FRAMESKIP, value, false); tl_value_set_done() }
 function action_tl_frame_modifier_frameskip_value(value, add) { tl_value_set_start(action_tl_frame_modifier_frameskip_value, true); tl_value_set(e_value.MODIFIER_FRAMESKIP_VALUE, value, add); tl_value_set_done() }
 function action_tl_frame_modifier_shake(value) { tl_value_set_start(action_tl_frame_modifier_shake, false); tl_value_set(e_value.MODIFIER_SHAKE, value, false); tl_value_set_done() }

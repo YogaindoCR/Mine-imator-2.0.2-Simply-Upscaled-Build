@@ -5,8 +5,26 @@ function tl_update_values_batch(transitions = false)
 	if (keyframe_value_cache_reuse)
 	{
 		if (!transitions)
+		{
 			for (var i = 0; i < array_length(keyframe_value_cache_channels); i++)
 				tl_update_values_ease(keyframe_value_cache_channels[i])
+
+			if (value_type[e_value_type.TRANSFORM_POS])
+				for (var vid = e_value.POS_X; vid <= e_value.POS_Z; vid++)
+					tl_update_values_ease(vid)
+
+			if (value_type[e_value_type.TRANSFORM_ROT])
+				for (var vid = e_value.ROT_X; vid <= e_value.ROT_Z; vid++)
+					tl_update_values_ease(vid)
+
+			if (value_type[e_value_type.TRANSFORM_SCA])
+				for (var vid = e_value.SCA_X; vid <= e_value.SCA_Z; vid++)
+					tl_update_values_ease(vid)
+
+			if (value_type[e_value_type.TRANSFORM_BEND])
+				for (var vid = e_value.BEND_ANGLE_X; vid <= e_value.BEND_ANGLE_Z; vid++)
+					tl_update_values_ease(vid)
+		}
 		
 		return 0
 	}
@@ -18,6 +36,16 @@ function tl_update_values_batch(transitions = false)
 		
 		return 0
 	}
+
+	// Constraints must be sampled before local transform values are clamped
+	for (var vid = e_value.BEND_IK_TARGET; vid <= e_value.COPY_SCALE_Z; vid++)
+		tl_update_values_ease(vid, true)
+
+	for (var vid = e_value.MODIFIER_SHAKE; vid <= e_value.MODIFIER_FRAMESKIP_VALUE; vid++)
+		tl_update_values_ease(vid, true)
+
+	for (var vid = e_value.LIMIT_POS_MIN_ENABLED_X; vid <= e_value.COPY_BEND_OFFSET_Z; vid++)
+		tl_update_values_ease(vid, true)
 
 	// Position
 	if (value_type[e_value_type.TRANSFORM_POS])
@@ -149,12 +177,5 @@ function tl_update_values_batch(transitions = false)
 
 	// Visible
 	tl_update_values_ease(e_value.VISIBLE, true)
-
-	// Constraints
-	for (var vid = e_value.BEND_IK_TARGET; vid <= e_value.COPY_SCALE_Z; vid++)
-		tl_update_values_ease(vid, true)
-	
-	for (var vid = e_value.MODIFIER_SHAKE; vid <= e_value.MODIFIER_FRAMESKIP_VALUE; vid++)
-		tl_update_values_ease(vid, true)
 
 }

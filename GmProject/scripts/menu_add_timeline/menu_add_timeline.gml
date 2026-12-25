@@ -6,10 +6,17 @@
 
 function menu_add_timeline(tl, root, level, menu)
 {
-	if (tl = tl_edit && !menu.menu_include_tl_edit)
+	var bendtargetmenu = (menu.menu_name = "frame_editor/copy_bend/target");
+	if (tl = tl_edit && !menu.menu_include_tl_edit && !bendtargetmenu)
 		return 0
+
+	var includetimeline = (!bendtargetmenu || tl = null || (tl != tl_edit && tl.type = e_tl_type.MODEL_PART && tl.model_part != null && tl.model_part.bend_part != null));
 	
-	if (tl = null)
+	if (!includetimeline)
+	{
+		// Keep looking through non-bendable parents so bendable descendants remain available
+	}
+	else if (tl = null)
 		list_item_add(text_get("timeline/none"), tl)
 	else
 	{
@@ -41,10 +48,10 @@ function menu_add_timeline(tl, root, level, menu)
 			list_item_add_action(list_item_last, string(tl) + "extend", menu_item_set_extend, tl.tree_extend, tl, null, "left", tl.tree_extend ? "tooltip/tl/collapse" : "tooltip/tl/expand", spr_chevron_ani)
 	}
 	
-	if (!menu_expose)
+	if (includetimeline && !menu_expose)
 		list_item_last.indent = max(0, level * 32)
 	
-	if (tl != null && !tl.tree_extend && !menu_expose)
+	if (tl != null && !tl.tree_extend && !menu_expose && !bendtargetmenu)
 		return 0
 	
 	if (tl = null)
