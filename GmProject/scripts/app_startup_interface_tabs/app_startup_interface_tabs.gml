@@ -975,6 +975,8 @@ function app_startup_interface_tabs()
 			tbx_look_at_blend = new_textbox_integer()
 			tbx_look_at_blend.suffix = "%"
 			tbx_look_at_offset = [new_textbox_decimals(), new_textbox_decimals(), new_textbox_decimals()]
+			for (var axis = X; axis <= Z; axis++)
+				tbx_look_at_offset[axis].suffix = "°"
 			tbx_copy_pos_blend = new_textbox_integer()
 			tbx_copy_pos_blend.suffix = "%"
 			tbx_copy_pos_offset = [new_textbox_decimals(), new_textbox_decimals(), new_textbox_decimals()]
