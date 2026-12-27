@@ -8,9 +8,6 @@ function tab_frame_editor_constraints()
 		tab_control_menu()
 		draw_button_menu("frame_editor/modifier_add_constraints", e_menu.LIST, dx, dy, dw, 24, null, "+", action_tl_modifier_add)
 		tab_next()
-		tab_control_menu()
-		draw_button_menu("frame_editor/modifier_list_constraints", e_menu.LIST, dx, dy, dw, 24, null, text_get("frame_editor/modifier_list"), action_tl_select_single)
-		tab_next()
 		return 0
 	}
 

@@ -34,6 +34,25 @@ function tl_modifier_value_supported(modifiertype, vid)
 	return (vid >= range[0] && vid <= range[1])
 }
 
+function tl_modifier_is_advanced(modifiertype)
+{
+	return (modifiertype >= e_modifier.BEND_IK && modifiertype <= e_modifier.LIMIT_SCALE)
+}
+
+function tl_modifier_mark_values_applied(target)
+{
+	if (target = null || !instance_exists(target))
+		return 0
+
+	if (target.type = e_tl_type.MODIFIER)
+	{
+		if (target.parent != app && instance_exists(target.parent))
+			target.parent.modifier_values_applied = true
+	}
+	else
+		target.modifier_values_applied = true
+}
+
 function tl_modifier_supported(target, modifiertype)
 {
 	if (target = null || !instance_exists(target) || target.type = e_tl_type.MODIFIER || target.type = e_tl_type.PATH || target.type = e_tl_type.PATH_POINT || target.type = e_tl_type.FOLDER)
@@ -96,15 +115,24 @@ function tl_modifier_apply(target, modifiertype = -1)
 {
 	if (target = null || !instance_exists(target) || target.type = e_tl_type.MODIFIER)
 		return 0
+	if (!target.modifier_values_applied)
+		return 0
 
 	// Find the active modifier of each type
 	var sources = array_create(e_modifier.amount, null);
+	var hasmodifier = false;
 	for (var i = 0; i < ds_list_size(target.tree_list); i++)
 	{
 		var child = target.tree_list[|i];
-		if (child.type = e_tl_type.MODIFIER && child.parent = target && !child.hide)
-			sources[child.modifier_type] = child
+		if (child.type = e_tl_type.MODIFIER && child.parent = target)
+		{
+			hasmodifier = true
+			if (!child.hide)
+				sources[child.modifier_type] = child
+		}
 	}
+	if (hasmodifier)
+		target.modifier_values_applied = true
 
 	// Only invalidate the target if a value differs
 	var changed = false;
@@ -129,23 +157,42 @@ function tl_modifier_apply(target, modifiertype = -1)
 
 	if (changed)
 		target.update_matrix = true
+	if (!hasmodifier && modifiertype < 0)
+		target.modifier_values_applied = false
 }
 
 function tl_modifier_update_values(temppose = false)
 {
+	var modifiers, targets;
+	modifiers = []
+	targets = []
 	with (obj_timeline)
-		if (type = e_tl_type.MODIFIER && modifier_type = e_modifier.FRAMESKIP)
-			tl_update_values(temppose)
+	{
+		if (type = e_tl_type.MODIFIER)
+			array_push(modifiers, id)
+		else
+			array_push(targets, id)
+	}
 
-	with (obj_timeline)
-		if (type != e_tl_type.MODIFIER)
-			tl_modifier_apply(id, e_modifier.FRAMESKIP)
+	for (var i = 0; i < array_length(modifiers); i++)
+	{
+		var modifier = modifiers[i];
+		if (modifier.modifier_type = e_modifier.FRAMESKIP)
+			with (modifier)
+				tl_update_values(temppose)
+	}
 
-	with (obj_timeline)
-		if (type = e_tl_type.MODIFIER && modifier_type != e_modifier.FRAMESKIP)
-			tl_update_values(temppose)
+	for (var i = 0; i < array_length(targets); i++)
+		tl_modifier_apply(targets[i], e_modifier.FRAMESKIP)
 
-	with (obj_timeline)
-		if (type != e_tl_type.MODIFIER)
-			tl_modifier_apply(id)
+	for (var i = 0; i < array_length(modifiers); i++)
+	{
+		var modifier = modifiers[i];
+		if (modifier.modifier_type != e_modifier.FRAMESKIP)
+			with (modifier)
+				tl_update_values(temppose)
+	}
+
+	for (var i = 0; i < array_length(targets); i++)
+		tl_modifier_apply(targets[i])
 }

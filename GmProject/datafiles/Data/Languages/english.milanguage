@@ -5365,13 +5365,9 @@
 			"scale": "Scale"
 		},
 		"constraints": "CONSTRAINTS",
-		"modifier_list": "Added modifiers",
 		"modifier_add_constraints": "Add constraint",
-		"modifier_list_constraints": "Added constraints",
 		"modifier_add_effects": "Add modifier",
-		"modifier_list_effects": "Added modifiers",
 		"modifier_add_fog": "Add fog modifier",
-		"modifier_list_fog": "Added fog modifiers",
 		"modifier_add/": {
 			"path": "Follow path",
 			"ik": "Inverse kinematics",

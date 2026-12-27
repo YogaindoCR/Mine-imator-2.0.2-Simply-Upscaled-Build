@@ -165,6 +165,7 @@ function tl_event_create()
 	level_display = []
 	parent = null
 	modifier_parent = null
+	modifier_values_applied = true
 	parent_filter = null
 	parent_is_selected = false
 	child_is_animated = false

@@ -30,6 +30,7 @@ function tl_value_set(vid = undefined, val = undefined, add = false, mul = false
 				with (kflist[|kfindex])
 					for (var v = 0; v < history_data.par_set_amount; v++)
 						value[history_data.value[v]] = tl_value_find_save_id(history_data.value[v], history_data.kf_set_new_value[k, v], history_data.kf_set_old_value[k, v])
+				tl_modifier_mark_values_applied(kflist[|kfindex].timeline)
 			}
 		}
 
@@ -49,6 +50,7 @@ function tl_value_set(vid = undefined, val = undefined, add = false, mul = false
 						value_default[vid] = value[vid]
 				}
 				update_matrix = true
+				tl_modifier_mark_values_applied(id)
 			}
 		}
 	}
@@ -61,9 +63,14 @@ function tl_value_set(vid = undefined, val = undefined, add = false, mul = false
 		
 		// Restore keyframes
 		for (var k = 0; k < history_data.kf_set_amount; k++)
+		{
 			with (save_id_find(history_data.kf_set_tl_save_id[k]).keyframe_list[|history_data.kf_set_index[k]])
-				for (var v = 0; v < history_data.par_set_amount; v++) 
+			{
+				for (var v = 0; v < history_data.par_set_amount; v++)
 					value[history_data.value[v]] = tl_value_find_save_id(history_data.value[v], history_data.kf_set_old_value[k, v], history_data.kf_set_new_value[k, v])
+				tl_modifier_mark_values_applied(timeline)
+			}
+		}
 
 		// Restore values
 		for (var t = 0; t < history_data.tl_set_amount; t++)
@@ -81,6 +88,7 @@ function tl_value_set(vid = undefined, val = undefined, add = false, mul = false
 						value_default[vid] = value[vid]
 				}
 				update_matrix = true
+				tl_modifier_mark_values_applied(id)
 			}
 		}
 	}
@@ -115,6 +123,7 @@ function tl_value_set(vid = undefined, val = undefined, add = false, mul = false
 					update_matrix = true
 
 				value[vid] = nval
+				tl_modifier_mark_values_applied(id)
 
 				if (type = e_tl_type.TEXT && vid = e_value.TEXT && !animated)
 					value_default[vid] = value[vid]
@@ -152,6 +161,7 @@ function tl_value_set(vid = undefined, val = undefined, add = false, mul = false
 				nval = tl_value_clamp(vid, nval)
 				nval = tl_value_clamp_constraint(vid, nval)
 				value[vid] = nval
+				tl_modifier_mark_values_applied(timeline)
 				
 				history_data.kf_set_new_value[k, history_data.par_set_n] = tl_value_get_save_id(vid, value[vid])
 			}

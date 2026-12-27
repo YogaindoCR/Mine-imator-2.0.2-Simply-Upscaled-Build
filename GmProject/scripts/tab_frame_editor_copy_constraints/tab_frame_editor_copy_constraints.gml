@@ -94,7 +94,7 @@ function tab_frame_editor_copy_constraints()
 		tab_next()
 		
 		
-		var snapval = (dragger_snap ? setting_snap_size_position : snap_min)
+		var snapval = (dragger_snap ? setting_snap_size_rotation : snap_min)
 		var def = point3D(0, 0, 0)
 		
 		// Wheels
@@ -195,7 +195,7 @@ function tab_frame_editor_copy_constraints()
 				textfield_group_add("frame_editor/copy_bend/" + axisnames[displayaxis], tl_edit.value[e_value.COPY_BEND_OFFSET_X + internalaxis], 0, action_tl_frame_copy_bend_offset, internalaxis, tab.constraints.tbx_copy_bend_offset[displayaxis])
 			}
 			tab_control_textfield_group(false)
-			draw_textfield_group("frame_editor/copy_bend/offset", dx, dy, dw, 0.1, -no_limit, no_limit, snap_min, false, true, 1)
+			draw_textfield_group("frame_editor/copy_bend/offset", dx, dy, dw, 0.1, -no_limit, no_limit, (dragger_snap ? setting_snap_size_rotation : snap_min), false, true, 1)
 			tab_next()
 
 			tab_collapse_end()

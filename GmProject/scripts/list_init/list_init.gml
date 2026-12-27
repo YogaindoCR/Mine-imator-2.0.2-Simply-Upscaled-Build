@@ -59,41 +59,14 @@ function list_init(name)
 			var lasttype = (isconstraint ? e_modifier.LIMIT_SCALE : (isfog ? e_modifier.FOG_TOP_CUTOFF : e_modifier.SHAKE));
 			for (var modifiertype = firsttype; modifiertype <= lasttype; modifiertype++)
 			{
+				if (!setting_advanced_mode && isconstraint && tl_modifier_is_advanced(modifiertype))
+					continue
 				if (!tl_modifier_supported(target, modifiertype))
 					continue
 
 				menu_add_item(modifiertype, text_get("frame_editor/modifier_add/" + modifier_name_list[|modifiertype]))
 				if (tl_modifier_find(target, modifiertype) != null)
 					list_item_last.disabled = true
-			}
-
-			return list_init_end()
-		}
-
-		case "frame_editor/modifier_list_constraints":
-		case "frame_editor/modifier_list_effects":
-		case "frame_editor/modifier_list_fog":
-		{
-			var target = tl_edit;
-			if (target.type = e_tl_type.MODIFIER)
-				target = target.parent
-
-			for (var i = 0; i < ds_list_size(target.tree_list); i++)
-			{
-				var child = target.tree_list[|i];
-				if (child.type != e_tl_type.MODIFIER)
-					continue
-
-				var isconstraint = (name = "frame_editor/modifier_list_constraints");
-				var isfog = (name = "frame_editor/modifier_list_fog");
-				if (isconstraint && child.modifier_type >= e_modifier.FRAMESKIP)
-					continue
-				if (isfog && child.modifier_type < e_modifier.FOG_NOISE)
-					continue
-				if (!isconstraint && !isfog && (child.modifier_type < e_modifier.FRAMESKIP || child.modifier_type >= e_modifier.FOG_NOISE))
-					continue
-
-				menu_add_item(child, child.display_name, null, timeline_icon_list[|child.type])
 			}
 
 			return list_init_end()

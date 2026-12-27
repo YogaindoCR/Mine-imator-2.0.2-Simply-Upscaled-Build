@@ -78,9 +78,6 @@ function tab_frame_editor_material()
 		tab_control_menu()
 		draw_button_menu("frame_editor/modifier_add_fog", e_menu.LIST, dx, dy, dw, ui_small_height, null, "+", action_tl_modifier_add)
 		tab_next()
-		tab_control_menu()
-		draw_button_menu("frame_editor/modifier_list_fog", e_menu.LIST, dx, dy, dw, ui_small_height, null, text_get("frame_editor/modifier_list_fog"), action_tl_select_single)
-		tab_next()
 	}
 
 	if (false)

@@ -10,6 +10,119 @@ function tl_constraint_limit_value(value, minenabled, minvalue, maxenabled, maxv
 	return value
 }
 
+function tl_constraint_blend_rotation(currentmat, targetmat, amount)
+{
+	var currentquat, targetquat, trace, scale, dot, theta, sin_theta, blendquat, quatlength, blendedmat;
+	currentquat = array_create(4, 0)
+	targetquat = array_create(4, 0)
+	trace = currentmat[MAT_00] + currentmat[MAT_11] + currentmat[MAT_22]
+	if (trace > 0)
+	{
+		scale = sqrt(trace + 1) * 2
+		currentquat[X] = (currentmat[MAT_21] - currentmat[MAT_12]) / scale
+		currentquat[Y] = (currentmat[MAT_02] - currentmat[MAT_20]) / scale
+		currentquat[Z] = (currentmat[MAT_10] - currentmat[MAT_01]) / scale
+		currentquat[W] = 0.25 * scale
+	}
+	else if (currentmat[MAT_00] > currentmat[MAT_11] && currentmat[MAT_00] > currentmat[MAT_22])
+	{
+		scale = sqrt(1 + currentmat[MAT_00] - currentmat[MAT_11] - currentmat[MAT_22]) * 2
+		currentquat[X] = 0.25 * scale
+		currentquat[Y] = (currentmat[MAT_01] + currentmat[MAT_10]) / scale
+		currentquat[Z] = (currentmat[MAT_02] + currentmat[MAT_20]) / scale
+		currentquat[W] = (currentmat[MAT_21] - currentmat[MAT_12]) / scale
+	}
+	else if (currentmat[MAT_11] > currentmat[MAT_22])
+	{
+		scale = sqrt(1 + currentmat[MAT_11] - currentmat[MAT_00] - currentmat[MAT_22]) * 2
+		currentquat[X] = (currentmat[MAT_01] + currentmat[MAT_10]) / scale
+		currentquat[Y] = 0.25 * scale
+		currentquat[Z] = (currentmat[MAT_12] + currentmat[MAT_21]) / scale
+		currentquat[W] = (currentmat[MAT_02] - currentmat[MAT_20]) / scale
+	}
+	else
+	{
+		scale = sqrt(1 + currentmat[MAT_22] - currentmat[MAT_00] - currentmat[MAT_11]) * 2
+		currentquat[X] = (currentmat[MAT_02] + currentmat[MAT_20]) / scale
+		currentquat[Y] = (currentmat[MAT_12] + currentmat[MAT_21]) / scale
+		currentquat[Z] = 0.25 * scale
+		currentquat[W] = (currentmat[MAT_10] - currentmat[MAT_01]) / scale
+	}
+
+	trace = targetmat[MAT_00] + targetmat[MAT_11] + targetmat[MAT_22]
+	if (trace > 0)
+	{
+		scale = sqrt(trace + 1) * 2
+		targetquat[X] = (targetmat[MAT_21] - targetmat[MAT_12]) / scale
+		targetquat[Y] = (targetmat[MAT_02] - targetmat[MAT_20]) / scale
+		targetquat[Z] = (targetmat[MAT_10] - targetmat[MAT_01]) / scale
+		targetquat[W] = 0.25 * scale
+	}
+	else if (targetmat[MAT_00] > targetmat[MAT_11] && targetmat[MAT_00] > targetmat[MAT_22])
+	{
+		scale = sqrt(1 + targetmat[MAT_00] - targetmat[MAT_11] - targetmat[MAT_22]) * 2
+		targetquat[X] = 0.25 * scale
+		targetquat[Y] = (targetmat[MAT_01] + targetmat[MAT_10]) / scale
+		targetquat[Z] = (targetmat[MAT_02] + targetmat[MAT_20]) / scale
+		targetquat[W] = (targetmat[MAT_21] - targetmat[MAT_12]) / scale
+	}
+	else if (targetmat[MAT_11] > targetmat[MAT_22])
+	{
+		scale = sqrt(1 + targetmat[MAT_11] - targetmat[MAT_00] - targetmat[MAT_22]) * 2
+		targetquat[X] = (targetmat[MAT_01] + targetmat[MAT_10]) / scale
+		targetquat[Y] = 0.25 * scale
+		targetquat[Z] = (targetmat[MAT_12] + targetmat[MAT_21]) / scale
+		targetquat[W] = (targetmat[MAT_02] - targetmat[MAT_20]) / scale
+	}
+	else
+	{
+		scale = sqrt(1 + targetmat[MAT_22] - targetmat[MAT_00] - targetmat[MAT_11]) * 2
+		targetquat[X] = (targetmat[MAT_02] + targetmat[MAT_20]) / scale
+		targetquat[Y] = (targetmat[MAT_12] + targetmat[MAT_21]) / scale
+		targetquat[Z] = 0.25 * scale
+		targetquat[W] = (targetmat[MAT_10] - targetmat[MAT_01]) / scale
+	}
+
+	dot = 0
+	for (var axis = X; axis <= W; axis++)
+		dot += currentquat[axis] * targetquat[axis]
+	if (dot < 0)
+	{
+		dot = -dot
+		for (var axis = X; axis <= W; axis++)
+			targetquat[axis] = -targetquat[axis]
+	}
+
+	blendquat = array_create(4, 0)
+	if (dot > 0.9995)
+	{
+		for (var axis = X; axis <= W; axis++)
+			blendquat[axis] = lerp(currentquat[axis], targetquat[axis], amount)
+	}
+	else
+	{
+		theta = arctan2(sqrt(max(0, 1 - dot * dot)), dot)
+		sin_theta = sin(theta)
+		var currentweight, targetweight;
+		currentweight = sin((1 - amount) * theta) / sin_theta
+		targetweight = sin(amount * theta) / sin_theta
+		for (var axis = X; axis <= W; axis++)
+			blendquat[axis] = currentquat[axis] * currentweight + targetquat[axis] * targetweight
+	}
+
+	quatlength = sqrt(blendquat[X] * blendquat[X] + blendquat[Y] * blendquat[Y] + blendquat[Z] * blendquat[Z] + blendquat[W] * blendquat[W])
+	for (var axis = X; axis <= W; axis++)
+		blendquat[axis] /= quatlength
+
+	blendedmat = [
+		1 - 2 * (blendquat[Y] * blendquat[Y] + blendquat[Z] * blendquat[Z]), 2 * (blendquat[X] * blendquat[Y] - blendquat[Z] * blendquat[W]), 2 * (blendquat[X] * blendquat[Z] + blendquat[Y] * blendquat[W]), 0,
+		2 * (blendquat[X] * blendquat[Y] + blendquat[Z] * blendquat[W]), 1 - 2 * (blendquat[X] * blendquat[X] + blendquat[Z] * blendquat[Z]), 2 * (blendquat[Y] * blendquat[Z] - blendquat[X] * blendquat[W]), 0,
+		2 * (blendquat[X] * blendquat[Z] - blendquat[Y] * blendquat[W]), 2 * (blendquat[Y] * blendquat[Z] + blendquat[X] * blendquat[W]), 1 - 2 * (blendquat[X] * blendquat[X] + blendquat[Y] * blendquat[Y]), 0,
+		0, 0, 0, 1
+	]
+	return matrix_rotation_global(blendedmat)
+}
+
 function tl_value_clamp_constraint(vid, val, target = null)
 {
 	if (target = null)
@@ -162,19 +275,22 @@ function tl_update_transform(usepaths, updatepose, hasik)
 	transformpos = point3D(value[e_value.POS_X], value[e_value.POS_Y], value[e_value.POS_Z])
 	transformrot = vec3(value[e_value.ROT_X], value[e_value.ROT_Y], value[e_value.ROT_Z])
 	transformsca = vec3(value[e_value.SCA_X], value[e_value.SCA_Y], value[e_value.SCA_Z])
-	var scaletarget = value[e_value.SCALE_TARGET];
-	if (scaletarget != null && instance_exists(scaletarget) && value[e_value.COPY_SCALE_BLEND] > 0)
-		for (var axis = X; axis <= Z; axis++)
-			if (value[e_value.COPY_SCALE_X + axis])
-			{
-				var targetscale = tl_constraint_limit_value(scaletarget.value[e_value.SCA_X + axis], scaletarget.value[e_value.LIMIT_SCALE_MIN_ENABLED_X + axis], scaletarget.value[e_value.LIMIT_SCALE_MIN_X + axis], scaletarget.value[e_value.LIMIT_SCALE_MAX_ENABLED_X + axis], scaletarget.value[e_value.LIMIT_SCALE_MAX_X + axis]);
-				transformsca[axis] = lerp(transformsca[axis], targetscale, value[e_value.COPY_SCALE_BLEND])
-			}
-	for (var axis = X; axis <= Z; axis++)
+	if (modifier_values_applied)
 	{
-		transformpos[axis] = tl_constraint_limit_value(transformpos[axis], value[e_value.LIMIT_POS_MIN_ENABLED_X + axis], value[e_value.LIMIT_POS_MIN_X + axis], value[e_value.LIMIT_POS_MAX_ENABLED_X + axis], value[e_value.LIMIT_POS_MAX_X + axis])
-		transformrot[axis] = tl_constraint_limit_value(transformrot[axis], value[e_value.LIMIT_ROT_MIN_ENABLED_X + axis], value[e_value.LIMIT_ROT_MIN_X + axis], value[e_value.LIMIT_ROT_MAX_ENABLED_X + axis], value[e_value.LIMIT_ROT_MAX_X + axis])
-		transformsca[axis] = tl_constraint_limit_value(transformsca[axis], value[e_value.LIMIT_SCALE_MIN_ENABLED_X + axis], value[e_value.LIMIT_SCALE_MIN_X + axis], value[e_value.LIMIT_SCALE_MAX_ENABLED_X + axis], value[e_value.LIMIT_SCALE_MAX_X + axis])
+		var scaletarget = value[e_value.SCALE_TARGET];
+		if (scaletarget != null && instance_exists(scaletarget) && value[e_value.COPY_SCALE_BLEND] > 0)
+			for (var axis = X; axis <= Z; axis++)
+				if (value[e_value.COPY_SCALE_X + axis])
+				{
+					var targetscale = tl_constraint_limit_value(scaletarget.value[e_value.SCA_X + axis], scaletarget.value[e_value.LIMIT_SCALE_MIN_ENABLED_X + axis], scaletarget.value[e_value.LIMIT_SCALE_MIN_X + axis], scaletarget.value[e_value.LIMIT_SCALE_MAX_ENABLED_X + axis], scaletarget.value[e_value.LIMIT_SCALE_MAX_X + axis]);
+					transformsca[axis] = lerp(transformsca[axis], targetscale, value[e_value.COPY_SCALE_BLEND])
+				}
+		for (var axis = X; axis <= Z; axis++)
+		{
+			transformpos[axis] = tl_constraint_limit_value(transformpos[axis], value[e_value.LIMIT_POS_MIN_ENABLED_X + axis], value[e_value.LIMIT_POS_MIN_X + axis], value[e_value.LIMIT_POS_MAX_ENABLED_X + axis], value[e_value.LIMIT_POS_MAX_X + axis])
+			transformrot[axis] = tl_constraint_limit_value(transformrot[axis], value[e_value.LIMIT_ROT_MIN_ENABLED_X + axis], value[e_value.LIMIT_ROT_MIN_X + axis], value[e_value.LIMIT_ROT_MAX_ENABLED_X + axis], value[e_value.LIMIT_ROT_MAX_X + axis])
+			transformsca[axis] = tl_constraint_limit_value(transformsca[axis], value[e_value.LIMIT_SCALE_MIN_ENABLED_X + axis], value[e_value.LIMIT_SCALE_MIN_X + axis], value[e_value.LIMIT_SCALE_MAX_ENABLED_X + axis], value[e_value.LIMIT_SCALE_MAX_X + axis])
+		}
 	}
 	
 	var localchanged = !transform_local_cache_valid;

@@ -42,6 +42,8 @@ function history_restore_tl(save, tl = null, buildblock = true)
 		}
 		
 		ds_list_insert(parent.tree_list, parent_tree_index, id)
+		if (parent != app)
+			tl_modifier_mark_values_applied(parent)
 		
 		// Restore pattern data
 		if (save.pattern_type != "")

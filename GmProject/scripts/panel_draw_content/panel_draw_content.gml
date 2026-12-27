@@ -55,6 +55,8 @@ function panel_draw_content()
 				// Advanced mode only
 				if (!setting_advanced_mode && tab.category[c] = frame_editor.item)
 					continue
+				if (!setting_advanced_mode && tl_edit != null && tab.category[c] = frame_editor.constraints && tl_edit.type = e_tl_type.MODIFIER && tl_modifier_is_advanced(tl_edit.modifier_type))
+					continue
 				
 				cat[catamount] = tab.category[c]
 				catamount++
