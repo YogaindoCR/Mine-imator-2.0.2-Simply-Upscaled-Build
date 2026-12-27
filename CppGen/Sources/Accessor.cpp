@@ -109,6 +109,11 @@ void Accessor::resolve(ResolveScope* scope)
 			if (scope->location->level == 0 && userFunction->hasInstanceVars)
 				this->func->assignFunctionScope(userFunction, this->func, this->line);
 
+			bool valueHelper = (this->name == STR(value_get_string) || this->name == STR(value_get_real)) &&
+				Program::functions.containsKey(this->name) && Program::functions[this->name] == userFunction;
+			if (valueHelper)
+				this->resolvedTypeCpp = userFunction->getReturnType()->cppType;
+
 			if (this->name == STR(new_obj)) // new_obj(objName) returns reference<objName>
 			{
 				if (this->callParameters.size() != 1 || this->callParameters[0]->type != Type::Accessor)
@@ -159,6 +164,29 @@ void Accessor::resolve(ResolveScope* scope)
 			else if (this->name == STR(test)) // test(bool, arg1, arg2) returns typeof arg1
 				this->resolvedType->reset(*inputTypes[1]);
 
+			else if (valueHelper && this->name == STR(value_get_string) &&
+				(inputTypes.size() == 1 || (inputTypes.size() == 2 &&
+				 inputTypes[1]->cppType == DataType::CppType::StringType &&
+				 this->callParameters[1]->getResolvedCppType() == DataType::CppType::StringType)))
+			{
+				this->resolvedType->reset(DataType::Type::String);
+			}
+			else if (valueHelper && this->name == STR(value_get_real) && inputTypes.size() >= 1 &&
+				inputTypes[0]->assignments.size() == 1 &&
+				DataType::isRawTypeReal(inputTypes[0]->assignments[0].rawType) &&
+				this->callParameters[0]->getResolvedCppType() == inputTypes[0]->cppType)
+			{
+				Expression* input = this->callParameters[0];
+				while (input->type == Type::Parenthesis)
+					input = static_cast<ExpressionParenthesis*>(input)->expr;
+				Accessor* scalar = input->unwrapTailAccessor();
+				if (input->type == Type::Value)
+					this->resolvedType->reset(input->isIntValue() ? DataType::Type::Integer : DataType::Type::Real);
+				else if (scalar != nullptr && scalar->callParameters == nullptr && scalar->arrayAccessors.empty())
+					this->resolvedType->reset(*inputTypes[0]);
+				else
+					this->resolvedType->reset(*userFunction->getReturnType());
+			}
 			else
 				this->resolvedType->reset(*userFunction->getReturnType());
 		}
@@ -248,7 +276,21 @@ void Accessor::resolve(ResolveScope* scope)
 			{
 				int i = 0;
 				for (Expression* expr : this->callParameters)
-					expr->applyType(scope, *funcSign->argTypes[i++]);
+				{
+					// Array references do not require variant storage for a known dynamic array
+					bool arrayArgument =
+						((this->name == STR(array_copy) && (i == 0 || i == 2)) ||
+						 (this->name == STR(array_contains) && i == 0) ||
+						 this->name == STR(array_equals) ||
+						 this->name == STR(array_shift));
+					bool concreteArray = expr->resolvedType->isUnknown() ||
+						(expr->resolvedType->assignments.size() == 1 &&
+						 expr->resolvedType->assignments[0].rawType == DataType::Type::Array &&
+						 !expr->resolvedType->assignments[0].hasFixedArrayType);
+					if (!arrayArgument || !concreteArray)
+						expr->applyType(scope, *funcSign->argTypes[i]);
+					i++;
+				}
 			}
 		}
 		else if (this->previousInChain == nullptr) // Missing function
@@ -419,7 +461,7 @@ void Accessor::resolve(ResolveScope* scope)
 					}
 
 					if (this->resolvedType->isUnknown())
-						this->resolvedType->reset(DataType::Type::Variant);
+						this->resolvedType->reset(returnsRealReference ? DataType::Type::Real : DataType::Type::Variant);
 				}
 				else if (this->resolvedType->assignments.size() == 1 &&
 						 this->resolvedType->assignments[0].rawType == DataType::Type::Variant)

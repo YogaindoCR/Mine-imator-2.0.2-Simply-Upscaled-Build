@@ -167,6 +167,7 @@ public:
 		bool rawTypeReal = false;
 		bool rawTypeArray = false;
 		bool rawTypeMap = false;
+		bool hasFixedArrayType = false; // Vector or matrix was merged into this array type
 
 		Assignment() = default;
 		Assignment(const Assignment& other) = default;
@@ -431,6 +432,7 @@ public:
 	bool isReference = false;
 	inline static int totalVariables = 0;
 	inline static int variantVariables = 0;
+	inline static std::size_t typeRevision = 0;
 
 	Variable(StringId scope, StringId name, const DataType& type, int line = 0, const Statement::Location& location = Statement::Location());
 	bool assignType(const DataType& inputType, Function* sourceFunc, int sourceLine);

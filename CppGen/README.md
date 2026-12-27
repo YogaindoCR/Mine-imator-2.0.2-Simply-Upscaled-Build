@@ -3,6 +3,8 @@ CppGen is a tool used by the build system that converts the GameMaker scripts an
 
 Note that this software is not general-purpose and won't work outside the Mine-imator project.
 
+The resolver specializes calls to `value_get_string` when their default is known to be a string, and calls to `value_get_real` when their input is a known numeric scalar. Other calls retain their dynamic return type because defaults and `null` can have different types. Update these inference rules if the helpers' behavior changes.
+
 ## Script commands
 GML scripts can include `///` directives to guide C++ code generation:
 * `/// CppSeparate <signature>`: Declares a script implemented manually in C++ with the given signature instead of generating its body from GML.
@@ -24,6 +26,8 @@ CppGen.exe [repo-root] [gml-spec] [--clean]
 ```
 
 The repository root directory defaults to `../../`, while the GML specification file defaults to `../gml.json`. With the `--clean` flag supplied, the existing cache from previous runs will be ignored.
+
+On Windows, run [CppGenTypeInference.ps1](../tests/CppGenTypeInference.ps1) to exercise array argument type inference and resolver cache hot reload. Pass `-Executable` to test a different CppGen build.
 
 ## Building CppGen (Windows) (optional):
 ```

@@ -233,7 +233,7 @@ namespace CppProject
 	{
 		StringType filename = global::load_assets_zip_file;
 		if (res->id != global::mc_res)
-			filename = VarGetStr(global::load_folder) + "/" + res->filename.ToStr();
+			filename = StringType(global::load_folder) + "/" + res->filename.ToStr();
 
 		QFileInfo file(filename.QStr());
 		if (res->id != global::mc_res && !file.exists())

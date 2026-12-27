@@ -112,13 +112,19 @@ namespace CppGen
 	ADD(Stack) \
 	ADD(Priority) \
 	ADD(save_id_find) \
+	ADD(value_get_real) \
+	ADD(value_get_string) \
 	ADD(ds_int_map_create) \
 	ADD(ds_string_map_create) \
 	ADD(json_load) \
 	ADD(test) \
 	ADD(array_create) \
+	ADD(array_copy) \
+	ADD(array_contains) \
+	ADD(array_equals) \
 	ADD(array_length) \
 	ADD(array_push) \
+	ADD(array_shift) \
 	ADD(choose) \
 	ADD(max) \
 	ADD(min) \

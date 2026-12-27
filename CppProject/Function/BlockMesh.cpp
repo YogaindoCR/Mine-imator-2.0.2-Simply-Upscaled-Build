@@ -875,7 +875,7 @@ namespace CppProject
 		if (res)
 		{
 			builder->build_randomize = res->scenery_randomize;
-			builder->block_tl_add = res->scenery_tl_all_types || res->scenery_tl_types.Arr().Size() > 0;
+			builder->block_tl_add = res->scenery_tl_all_types || res->scenery_tl_types.Size() > 0;
 			builder->block_tl_types = res_get_block_timeline_types(Scope<obj_resource>(res));
 		}
 

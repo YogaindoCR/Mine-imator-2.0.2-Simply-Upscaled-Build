@@ -9,7 +9,7 @@ namespace CppGen
 namespace
 {
 constexpr std::uint32_t CacheMagic = 0x43475043; // CGPC
-constexpr std::uint32_t CacheVersion = 9;
+constexpr std::uint32_t CacheVersion = 10;
 constexpr std::uint64_t MaxCacheFileSize = 128ull * 1024 * 1024;
 constexpr std::uint32_t MaxCacheItems = 4 * 1024 * 1024;
 
@@ -261,6 +261,7 @@ public:
 		{
 			value(static_cast<std::int32_t>(assignment.rawType));
 			stringId(assignment.refId);
+			boolean(assignment.hasFixedArrayType);
 			boolean(assignment.containerStorage != nullptr);
 			if (assignment.containerStorage != nullptr)
 				dataType(*assignment.containerStorage);
@@ -590,11 +591,13 @@ public:
 		{
 			const auto rawType = static_cast<DataType::Type>(value<std::int32_t>());
 			const StringId refId = stringId();
+			const bool hasFixedArrayType = boolean();
 			const bool hasContainer = boolean();
 			std::optional<DataType> container;
 			if (hasContainer)
 				container.emplace(dataType());
 			output.assignments.emplace_back(rawType, refId, container ? &*container : nullptr);
+			output.assignments.back().hasFixedArrayType = hasFixedArrayType;
 		}
 		output.updateCppType();
 		return output;

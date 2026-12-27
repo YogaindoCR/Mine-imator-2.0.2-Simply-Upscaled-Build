@@ -989,10 +989,10 @@ namespace CppProject
 			return true;
 
 		// Missing world
-		if (!QDir(self->world_regions_dir.Str()).exists())
+		if (!QDir(StringType(self->world_regions_dir).QStr()).exists())
 			return false;
 
-		World::Open((QString)self->world_regions_dir.Str());
+		World::Open(StringType(self->world_regions_dir).QStr());
 
 		// Missing regions in dimension
 		if (!World::regions.count())
@@ -1019,7 +1019,7 @@ namespace CppProject
 		WorldBox box(WorldVec(boxStart.x, boxStart.y, boxStart.z), WorldVec(boxEnd.x, boxEnd.y, boxEnd.z));
 
 		// Find level.dat above the dimension's region directory
-		QDir worldDir(self->world_regions_dir.Str());
+		QDir worldDir(StringType(self->world_regions_dir).QStr());
 		while (!worldDir.exists("level.dat") && worldDir.cdUp()) {}
 
 		// Extract DataVersion and create schematic exporter

@@ -435,6 +435,11 @@ bool DataType::assign(const DataType& inputType, Function* func, int line, int c
 				(ass.rawTypeArray && inputAss.rawTypeArray)) // Both array
 			{
 				addNew = false;
+				if (inputAss.hasFixedArrayType && !ass.hasFixedArrayType)
+				{
+					ass.hasFixedArrayType = true;
+					changed = true;
+				}
 				// A dynamic array cannot be narrowed to a fixed-size vector or matrix
 				if (ass.rawTypeArray && inputAss.rawTypeArray &&
 					(ass.rawType == Type::Array || inputRawType == Type::Array))
@@ -564,6 +569,7 @@ void DataType::reset(Type rawType)
 		assignment.rawTypeReal = DataType::isRawTypeReal(assignment.rawType);
 		assignment.rawTypeArray = DataType::isRawTypeArray(assignment.rawType);
 		assignment.rawTypeMap = DataType::isRawTypeMap(assignment.rawType);
+		assignment.hasFixedArrayType = rawType == Type::Vector || rawType == Type::Matrix;
 		assignment.refId.clear();
 		assignment.containerStorage.reset();
 		assignment.func = nullptr;
@@ -590,6 +596,7 @@ void DataType::reset(Type rawType, const StringId& refId)
 		assignment.rawTypeReal = DataType::isRawTypeReal(assignment.rawType);
 		assignment.rawTypeArray = DataType::isRawTypeArray(assignment.rawType);
 		assignment.rawTypeMap = DataType::isRawTypeMap(assignment.rawType);
+		assignment.hasFixedArrayType = rawType == Type::Vector || rawType == Type::Matrix;
 		assignment.refId = refId;
 		assignment.containerStorage.reset();
 		assignment.func = nullptr;
@@ -616,6 +623,7 @@ void DataType::reset(Type rawType, const DataType& containerType)
 		assignment.rawTypeReal = DataType::isRawTypeReal(assignment.rawType);
 		assignment.rawTypeArray = DataType::isRawTypeArray(assignment.rawType);
 		assignment.rawTypeMap = DataType::isRawTypeMap(assignment.rawType);
+		assignment.hasFixedArrayType = rawType == Type::Vector || rawType == Type::Matrix;
 		assignment.refId.clear();
 		if (assignment.containerStorage != nullptr && assignment.containerStorage.use_count() == 1)
 			assignment.containerStorage->reset(containerType);
@@ -645,7 +653,8 @@ DataType::Assignment::Assignment(const DataType::Assignment& other, Function* fu
 	line(line),
 	rawTypeReal(other.rawTypeReal),
 	rawTypeArray(other.rawTypeArray),
-	rawTypeMap(other.rawTypeMap)
+	rawTypeMap(other.rawTypeMap),
+	hasFixedArrayType(other.hasFixedArrayType)
 {
 }
 
@@ -659,6 +668,7 @@ DataType::Assignment::Assignment(Type type, StringId refId, const DataType* cont
 	this->rawTypeReal = DataType::isRawTypeReal(this->rawType);
 	this->rawTypeArray = DataType::isRawTypeArray(this->rawType);
 	this->rawTypeMap = DataType::isRawTypeMap(this->rawType);
+	this->hasFixedArrayType = type == Type::Vector || type == Type::Matrix;
 }
 
 String DataType::Assignment::toString()

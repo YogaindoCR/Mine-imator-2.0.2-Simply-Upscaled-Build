@@ -29,6 +29,8 @@ bool Variable::assignType(const DataType& inputType, Function* sourceFunc, int s
 		Variable::variantVariables -= this->type->isCppVarType() ? 1 : 0;
 
 	bool changed = this->type->assign(inputType, sourceFunc, sourceLine);
+	if (changed)
+		Variable::typeRevision++;
 
 	if (this->scope != 0)
 		Variable::variantVariables += this->type->isCppVarType() ? 1 : 0;
@@ -42,7 +44,12 @@ void Variable::markReference()
 	if (Program::functions[this->scope]->varArgs)
 		Program::addSyntaxError("@ operator not supported inside scripts using argument[] in " + String(this->scope) + ":" + this->line);
 
-	this->type->assign(DataType(DataType::Type::Variant), nullptr, 0); // Convert to VarType to allow .Arr()/.Ref(i)
+	if (this->scope != 0)
+		Variable::variantVariables -= this->type->isCppVarType() ? 1 : 0;
+	if (this->type->assign(DataType(DataType::Type::Variant), nullptr, 0)) // Convert to VarType to allow .Arr()/.Ref(i)
+		Variable::typeRevision++;
+	if (this->scope != 0)
+		Variable::variantVariables += this->type->isCppVarType() ? 1 : 0;
 	this->isReference = true;
 
 	for (Declaration* decl : Program::functions[this->scope]->args->declarations)

@@ -274,7 +274,7 @@ namespace CppProject
 		try
 		{
 			QByteArray data = Serialize();
-			QString folder = global::_app->project_folder.Str();
+			QString folder = StringType(global::_app->project_folder).QStr();
 			QString filename = StringType(res_get_world_filename(ScopeAny(global::_app->id), resource->world_name, Extension(), resource->id)).QStr();
 			resource->filename = filename;
 

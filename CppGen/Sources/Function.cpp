@@ -680,6 +680,8 @@ void Function::assignReturnType(const DataType& type, Function* func, int line)
 	if (this->cppSeparateReturnType == nullptr)
 	{
 		const bool changed = this->returnType->assign(type, func, line);
+		if (changed)
+			Variable::typeRevision++;
 		if (Program::hotReloading && changed)
 			Program::hotReloadSignaturesChanged = true;
 	}

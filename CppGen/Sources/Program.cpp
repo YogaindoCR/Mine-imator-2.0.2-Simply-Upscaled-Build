@@ -676,7 +676,8 @@ void Program::resolveProject()
 
 	while (true)
 	{
-		int passVariants = Variable::variantVariables;
+		std::size_t passTypeRevision = Variable::typeRevision;
+		int passVariables = Variable::totalVariables;
 		bool mergedTypes = false;
 		for (Function* func : allFunctions)
 			func->isTraversed = false;
@@ -768,8 +769,8 @@ void Program::resolveProject()
 			}
 		}
 
-		// Nothing was changed, break pass
-		if (!mergedTypes && Variable::variantVariables == passVariants)
+		// Raw and container types can change without changing the variant count
+		if (!mergedTypes && Variable::typeRevision == passTypeRevision && Variable::totalVariables == passVariables)
 		{
 			// Propagate dynamic arguments once all available argument types have been inferred
 			bool resolvedArgs = false;
@@ -817,11 +818,19 @@ int Program::hotReloadFunctions(const List<String>& modifiedGmlFiles)
 				for (Variable* variable : function->vars)
 					if (variable->line == 0 && variable->name == declaration->name)
 						declaration->isReference = variable->isReference;
-		if (previousScopes.size() == 0)
-			function->resolve(ResolveScope(previousScope));
-		else
-			for (StringId scope : previousScopes)
-				function->resolve(ResolveScope(scope));
+		std::size_t previousRevision;
+		int previousVariables;
+		do
+		{
+			previousRevision = Variable::typeRevision;
+			previousVariables = Variable::totalVariables;
+			function->isTraversed = false;
+			if (previousScopes.size() == 0)
+				function->resolve(ResolveScope(previousScope));
+			else
+				for (StringId scope : previousScopes)
+					function->resolve(ResolveScope(scope));
+		} while (Variable::typeRevision != previousRevision || Variable::totalVariables != previousVariables);
 		reloaded++;
 	}
 	Program::hotReloadTargets.clear();
