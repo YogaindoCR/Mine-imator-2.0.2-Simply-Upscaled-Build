@@ -425,8 +425,13 @@ if(WIN32)
 	set_property(TARGET ${PROJECT_NAME} PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded")
 	target_compile_options(${PROJECT_NAME} PRIVATE /MP /bigobj)
 	target_compile_definitions(${PROJECT_NAME} PRIVATE OS_WINDOWS)
+	if(MSVC)
+		target_compile_options(${PROJECT_NAME} PRIVATE "$<$<CONFIG:Release>:/Zi>")
+		target_link_options(${PROJECT_NAME} PRIVATE "$<$<CONFIG:Release>:/DEBUG:FULL>")
+	endif()
 
 	target_link_libraries(${PROJECT_NAME} PRIVATE
+		Advapi32
 		"${EXTERNAL_PLATFORM_DIR}/zip.lib"
 		"${EXTERNAL_PLATFORM_DIR}/OpenAL32.lib"
 		"${EXTERNAL_PLATFORM_DIR}/zstd_static.lib"

@@ -16,6 +16,7 @@
 #include "Render/TexturePage.hpp"
 #include "Render/VertexBufferRenderer.hpp"
 
+#include <QCoreApplication>
 #include <QDesktopWidget>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -28,6 +29,7 @@
 #include <memory>
 #include <cstdlib>
 #include <stdexcept>
+#include <string>
 
 #ifdef OS_WINDOWS
 #define NOMINMAX
@@ -44,8 +46,114 @@ extern "C" __declspec(dllexport) DWORD AmdPowerXpressRequestHighPerformance = US
 #include <csignal>
 #endif
 
+#ifdef OS_WINDOWS
+namespace
+{
+	constexpr wchar_t GamingOverlayProtocolPath[] = L"Software\\Classes\\ms-gamingoverlay";
+	constexpr wchar_t GamingOverlayHandlerMarker[] = L"MineImatorNoOpHandler";
+
+	bool RegistryKeyExists(HKEY root, const wchar_t* path)
+	{
+		HKEY key = nullptr;
+		LONG result = RegOpenKeyExW(root, path, 0, KEY_READ, &key);
+		if (result == ERROR_SUCCESS)
+			RegCloseKey(key);
+		return result == ERROR_SUCCESS;
+	}
+
+	bool IsMineImatorGamingOverlayHandler()
+	{
+		HKEY key = nullptr;
+		if (RegOpenKeyExW(HKEY_CURRENT_USER, GamingOverlayProtocolPath, 0, KEY_READ, &key) != ERROR_SUCCESS)
+			return false;
+
+		DWORD marker = 0;
+		DWORD size = sizeof(marker);
+		DWORD type = 0;
+		LONG result = RegQueryValueExW(key, GamingOverlayHandlerMarker, nullptr, &type,
+			reinterpret_cast<BYTE*>(&marker), &size);
+		RegCloseKey(key);
+		return result == ERROR_SUCCESS && type == REG_DWORD && marker == 1;
+	}
+
+	void EnsureGamingOverlayProtocolHandler()
+	{
+		if (RegistryKeyExists(HKEY_LOCAL_MACHINE, GamingOverlayProtocolPath))
+		{
+			if (IsMineImatorGamingOverlayHandler())
+				RegDeleteTreeW(HKEY_CURRENT_USER, GamingOverlayProtocolPath);
+			return;
+		}
+
+		if (RegistryKeyExists(HKEY_CLASSES_ROOT, L"ms-gamingoverlay") && !IsMineImatorGamingOverlayHandler())
+			return;
+		if (IsMineImatorGamingOverlayHandler())
+			return;
+
+		HKEY protocolKey = nullptr;
+		DWORD disposition = 0;
+		if (RegCreateKeyExW(HKEY_CURRENT_USER, GamingOverlayProtocolPath, 0, nullptr, REG_OPTION_NON_VOLATILE,
+			KEY_WRITE, nullptr, &protocolKey, &disposition) != ERROR_SUCCESS)
+			return;
+		if (disposition != REG_CREATED_NEW_KEY)
+		{
+			RegCloseKey(protocolKey);
+			return;
+		}
+
+		const wchar_t protocolDescription[] = L"URL:ms-gamingoverlay Protocol";
+		const wchar_t emptyValue[] = L"";
+		LONG result = RegSetValueExW(protocolKey, nullptr, 0, REG_SZ,
+			reinterpret_cast<const BYTE*>(protocolDescription), sizeof(protocolDescription));
+		if (result == ERROR_SUCCESS)
+			result = RegSetValueExW(protocolKey, L"URL Protocol", 0, REG_SZ,
+				reinterpret_cast<const BYTE*>(emptyValue), sizeof(emptyValue));
+
+		HKEY commandKey = nullptr;
+		if (result == ERROR_SUCCESS)
+			result = RegCreateKeyExW(protocolKey, L"shell\\open\\command", 0, nullptr, REG_OPTION_NON_VOLATILE,
+				KEY_WRITE, nullptr, &commandKey, nullptr);
+		if (result == ERROR_SUCCESS)
+		{
+			std::wstring executable = QCoreApplication::applicationFilePath().toStdWString();
+			std::wstring command = L"\"" + executable + L"\" --ignore-gamingoverlay \"%1\"";
+			result = RegSetValueExW(commandKey, nullptr, 0, REG_SZ,
+				reinterpret_cast<const BYTE*>(command.c_str()), DWORD((command.size() + 1) * sizeof(wchar_t)));
+			RegCloseKey(commandKey);
+		}
+
+		if (result == ERROR_SUCCESS)
+		{
+			DWORD marker = 1;
+			result = RegSetValueExW(protocolKey, GamingOverlayHandlerMarker, 0, REG_DWORD,
+				reinterpret_cast<const BYTE*>(&marker), sizeof(marker));
+		}
+		RegCloseKey(protocolKey);
+		if (result != ERROR_SUCCESS)
+			RegDeleteTreeW(HKEY_CURRENT_USER, GamingOverlayProtocolPath);
+	}
+
+#if DEBUG_MODE
+	__declspec(noinline) void TriggerDiagnosticsStackOverflow(int depth)
+	{
+		if (depth == 0x7FFFFFFF)
+			return;
+		volatile char stackFrame[4096] = {};
+		stackFrame[0] = 1;
+		TriggerDiagnosticsStackOverflow(depth + 1);
+		if (stackFrame[0] == 0)
+			std::_Exit(0);
+	}
+#endif
+}
+#endif
+
 int main(int argc, char* argv[])
 {
+	for (int index = 1; index < argc; index++)
+		if (QString::fromLocal8Bit(argv[index]) == "--ignore-gamingoverlay")
+			return 0;
+
 	QString executablePath = argc > 0 ? QString::fromLocal8Bit(argv[0]) : QString();
 	CppProject::Diagnostics::Initialize(executablePath);
 	CppProject::Diagnostics::InstallCrashHandlers();
@@ -96,6 +204,10 @@ int main(int argc, char* argv[])
 #endif
 			return 1;
 		}
+#ifdef OS_WINDOWS
+		if (scenario == "stack-overflow")
+			TriggerDiagnosticsStackOverflow(0);
+#endif
 	}
 #endif
 
@@ -205,7 +317,6 @@ namespace CppProject
 
 				args.append(arg);
 			}
-
 			// Create graphics API handler
 			new GraphicsApiHandler;
 
@@ -215,6 +326,10 @@ namespace CppProject
 			// Create application
 			new QApplication(argc, argv);
 			Diagnostics::InstallCrashHandlers();
+#ifdef OS_WINDOWS
+			if (!headless)
+				EnsureGamingOverlayProtocolHandler();
+#endif
 			QCoreApplication::setApplicationName(PROJECT_NAME);
 			QString appVersion = version_get().QStr();
 			QCoreApplication::setApplicationVersion(appVersion);

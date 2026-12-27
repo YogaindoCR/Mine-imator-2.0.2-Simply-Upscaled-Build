@@ -12,6 +12,7 @@
 #include <QSysInfo>
 
 #include <atomic>
+#include <cstdint>
 #include <cstdio>
 #include <cstring>
 #include <exception>
@@ -25,6 +26,9 @@
 #define NOMINMAX
 #include <Windows.h>
 #include <DbgHelp.h>
+#include <crtdbg.h>
+#include <csignal>
+#include <cstdlib>
 #else
 #include <csignal>
 #include <fcntl.h>
@@ -57,6 +61,313 @@ namespace CppProject
 		char nativeAppVersion[256] = "unknown";
 		volatile LONG nativeCrashCounter = 0;
 		volatile LONG nativeCrashHandling = 0;
+		constexpr DWORD CppExceptionCode = 0xE06D7363;
+		constexpr USHORT MaximumCapturedFrames = 32;
+		struct CapturedStack
+		{
+			void* frames[MaximumCapturedFrames] = {};
+			USHORT count = 0;
+		};
+		thread_local CapturedStack lastThrowStack;
+		thread_local bool captureThrowStack = true;
+		SRWLOCK dbgHelpLock = SRWLOCK_INIT;
+		bool dbgHelpInitialized = false;
+		PVOID vectoredExceptionHandler = nullptr;
+		DWORD nativeCrashThreadId = 0;
+		HANDLE nativeCrashThreadHandle = nullptr;
+		thread_local const char* nativeFailureDescription = nullptr;
+		struct NativeCrashSnapshot
+		{
+			EXCEPTION_RECORD record = {};
+			CONTEXT context = {};
+			EXCEPTION_POINTERS pointers = {};
+		} nativeStackOverflowSnapshot;
+
+		bool AcquireDbgHelpLock()
+		{
+			ULONGLONG deadline = GetTickCount64() + 3000;
+			while (GetTickCount64() < deadline)
+			{
+				if (TryAcquireSRWLockExclusive(&dbgHelpLock))
+					return true;
+				Sleep(10);
+			}
+			return false;
+		}
+
+		bool InitializeDbgHelp()
+		{
+			if (dbgHelpInitialized)
+				return true;
+
+			SymSetOptions(SymGetOptions() | SYMOPT_LOAD_LINES | SYMOPT_UNDNAME | SYMOPT_DEFERRED_LOADS);
+			dbgHelpInitialized = SymInitialize(GetCurrentProcess(), nativeSymbolSearchPath, TRUE) != FALSE;
+			return dbgHelpInitialized;
+		}
+
+		LONG CALLBACK CaptureCppExceptionStack(PEXCEPTION_POINTERS exceptionPointers)
+		{
+			if (captureThrowStack && exceptionPointers && exceptionPointers->ExceptionRecord &&
+				exceptionPointers->ExceptionRecord->ExceptionCode == CppExceptionCode)
+			{
+				lastThrowStack.count = USHORT(CaptureStackBackTrace(2, MaximumCapturedFrames, lastThrowStack.frames, nullptr));
+			}
+			return EXCEPTION_CONTINUE_SEARCH;
+		}
+
+		void AppendRawStackFrames(char* report, size_t capacity, void* const* frames, USHORT count)
+		{
+			for (USHORT index = 0; index < count; index++)
+			{
+				char line[128] = {};
+				_snprintf_s(line, sizeof(line), _TRUNCATE, "  #%02u 0x%llX (symbols unavailable)\r\n", index,
+					static_cast<unsigned long long>(reinterpret_cast<uintptr_t>(frames[index])));
+				strncat_s(report, capacity, line, _TRUNCATE);
+			}
+		}
+
+		void AppendStackFrame(char* report, size_t capacity, USHORT index, DWORD64 address, bool& missingSymbols)
+		{
+			HANDLE process = GetCurrentProcess();
+			DWORD64 moduleBase = SymGetModuleBase64(process, address);
+			IMAGEHLP_MODULE64 moduleInfo = {};
+			moduleInfo.SizeOfStruct = sizeof(moduleInfo);
+			bool hasModule = moduleBase && SymGetModuleInfo64(process, address, &moduleInfo);
+			const char* moduleName = hasModule && moduleInfo.ModuleName[0] ? moduleInfo.ModuleName : "unknown-module";
+			if (!hasModule || !moduleInfo.LoadedPdbName[0])
+				missingSymbols = true;
+
+			DWORD inlineFrameCount = SymAddrIncludeInlineTrace(process, address);
+			for (DWORD inlineContext = 0; inlineContext < inlineFrameCount; inlineContext++)
+			{
+				char symbolBuffer[sizeof(SYMBOL_INFO) + MAX_SYM_NAME] = {};
+				SYMBOL_INFO* symbol = reinterpret_cast<SYMBOL_INFO*>(symbolBuffer);
+				symbol->SizeOfStruct = sizeof(SYMBOL_INFO);
+				symbol->MaxNameLen = MAX_SYM_NAME;
+				DWORD64 displacement = 0;
+				if (!SymFromInlineContext(process, address, inlineContext, &displacement, symbol))
+					continue;
+
+				char sourceFile[MAX_PATH] = {};
+				DWORD sourceLine = 0;
+				DWORD sourceDisplacement = 0;
+				IMAGEHLP_LINE64 source = {};
+				source.SizeOfStruct = sizeof(source);
+				if (SymGetLineFromInlineContext(process, address, inlineContext, moduleBase, &sourceDisplacement, &source))
+				{
+					strncpy_s(sourceFile, sizeof(sourceFile), source.FileName, _TRUNCATE);
+					sourceLine = source.LineNumber;
+				}
+				char line[2048] = {};
+				if (sourceLine)
+					_snprintf_s(line, sizeof(line), _TRUNCATE, "  #%02u [inline] 0x%llX %s+0x%llX!%s at %s:%lu\r\n", index,
+						static_cast<unsigned long long>(address), moduleName,
+						static_cast<unsigned long long>(moduleBase ? address - moduleBase : address), symbol->Name, sourceFile, sourceLine);
+				else
+					_snprintf_s(line, sizeof(line), _TRUNCATE, "  #%02u [inline] 0x%llX %s+0x%llX!%s\r\n", index,
+						static_cast<unsigned long long>(address), moduleName,
+						static_cast<unsigned long long>(moduleBase ? address - moduleBase : address), symbol->Name);
+				strncat_s(report, capacity, line, _TRUNCATE);
+			}
+
+			char symbolBuffer[sizeof(SYMBOL_INFO) + MAX_SYM_NAME] = {};
+			SYMBOL_INFO* symbol = reinterpret_cast<SYMBOL_INFO*>(symbolBuffer);
+			symbol->SizeOfStruct = sizeof(SYMBOL_INFO);
+			symbol->MaxNameLen = MAX_SYM_NAME;
+			DWORD64 displacement = 0;
+			bool hasSymbol = SymFromAddr(process, address, &displacement, symbol) != FALSE;
+			char sourceFile[MAX_PATH] = {};
+			DWORD sourceLine = 0;
+			DWORD sourceDisplacement = 0;
+			IMAGEHLP_LINE64 source = {};
+			source.SizeOfStruct = sizeof(source);
+			if (SymGetLineFromAddr64(process, address, &sourceDisplacement, &source))
+			{
+				strncpy_s(sourceFile, sizeof(sourceFile), source.FileName, _TRUNCATE);
+				sourceLine = source.LineNumber;
+			}
+			if (!hasSymbol)
+				missingSymbols = true;
+
+			char line[2048] = {};
+			if (hasSymbol && sourceLine)
+				_snprintf_s(line, sizeof(line), _TRUNCATE, "  #%02u 0x%llX %s+0x%llX!%s + 0x%llX at %s:%lu\r\n", index,
+					static_cast<unsigned long long>(address), moduleName,
+					static_cast<unsigned long long>(moduleBase ? address - moduleBase : address), symbol->Name,
+					static_cast<unsigned long long>(displacement), sourceFile, sourceLine);
+			else if (hasSymbol)
+				_snprintf_s(line, sizeof(line), _TRUNCATE, "  #%02u 0x%llX %s+0x%llX!%s + 0x%llX\r\n", index,
+					static_cast<unsigned long long>(address), moduleName,
+					static_cast<unsigned long long>(moduleBase ? address - moduleBase : address), symbol->Name,
+					static_cast<unsigned long long>(displacement));
+			else
+				_snprintf_s(line, sizeof(line), _TRUNCATE, "  #%02u 0x%llX %s+0x%llX\r\n", index,
+					static_cast<unsigned long long>(address), moduleName,
+					static_cast<unsigned long long>(moduleBase ? address - moduleBase : address));
+			strncat_s(report, capacity, line, _TRUNCATE);
+		}
+
+		void AppendStackFrames(char* report, size_t capacity, void* const* frames, USHORT count, bool& missingSymbols)
+		{
+			for (USHORT index = 0; index < count; index++)
+				AppendStackFrame(report, capacity, index, reinterpret_cast<DWORD64>(frames[index]), missingSymbols);
+		}
+
+		QString FormatThrowSiteStack()
+		{
+			if (!lastThrowStack.count)
+				return QString();
+
+			char report[16384] = "Throw-site stack trace:\r\n";
+			if (!AcquireDbgHelpLock())
+			{
+				AppendRawStackFrames(report, sizeof(report), lastThrowStack.frames, lastThrowStack.count);
+				strncat_s(report, sizeof(report), "  Symbol lookup timed out; only raw addresses are available.\r\n", _TRUNCATE);
+				return QString::fromLocal8Bit(report);
+			}
+
+			bool missingSymbols = false;
+			if (InitializeDbgHelp())
+				AppendStackFrames(report, sizeof(report), lastThrowStack.frames, lastThrowStack.count, missingSymbols);
+			else
+			{
+				AppendRawStackFrames(report, sizeof(report), lastThrowStack.frames, lastThrowStack.count);
+				missingSymbols = true;
+			}
+			if (missingSymbols)
+				strncat_s(report, sizeof(report), "  Note: matching PDB symbols were unavailable for one or more modules; those frames show module offsets only.\r\n", _TRUNCATE);
+			ReleaseSRWLockExclusive(&dbgHelpLock);
+			return QString::fromLocal8Bit(report);
+		}
+
+		void AppendNativeStackTrace(char* report, size_t capacity, EXCEPTION_POINTERS* pointers, HANDLE thread,
+			bool symbolsReady, bool dbgHelpAvailable)
+		{
+			strncat_s(report, capacity, "Stack trace:\r\n", _TRUNCATE);
+			if (!pointers || !pointers->ContextRecord)
+			{
+				void* frames[MaximumCapturedFrames] = {};
+				USHORT count = USHORT(CaptureStackBackTrace(2, MaximumCapturedFrames, frames, nullptr));
+				if (symbolsReady)
+				{
+					bool missingSymbols = false;
+					AppendStackFrames(report, capacity, frames, count, missingSymbols);
+					if (missingSymbols)
+						strncat_s(report, capacity, "  Note: matching PDB symbols were unavailable for one or more modules; those frames show module offsets only.\r\n", _TRUNCATE);
+				}
+				else
+				{
+					AppendRawStackFrames(report, capacity, frames, count);
+					strncat_s(report, capacity, "  PDB symbols were unavailable; only raw addresses are shown.\r\n", _TRUNCATE);
+				}
+				return;
+			}
+
+			if (!dbgHelpAvailable)
+			{
+				strncat_s(report, capacity, "  DbgHelp was busy; stack walking was skipped.\r\n", _TRUNCATE);
+				return;
+			}
+
+			CONTEXT context = *pointers->ContextRecord;
+			STACKFRAME64 frame = {};
+#if defined(_M_X64)
+			DWORD machineType = IMAGE_FILE_MACHINE_AMD64;
+			frame.AddrPC.Offset = context.Rip;
+			frame.AddrStack.Offset = context.Rsp;
+			frame.AddrFrame.Offset = context.Rbp;
+#elif defined(_M_IX86)
+			DWORD machineType = IMAGE_FILE_MACHINE_I386;
+			frame.AddrPC.Offset = context.Eip;
+			frame.AddrStack.Offset = context.Esp;
+			frame.AddrFrame.Offset = context.Ebp;
+#else
+			strncat_s(report, capacity, "  Stack walking is not supported on this architecture\r\n", _TRUNCATE);
+			return;
+#endif
+			frame.AddrPC.Mode = AddrModeFlat;
+			frame.AddrStack.Mode = AddrModeFlat;
+			frame.AddrFrame.Mode = AddrModeFlat;
+			void* frames[MaximumCapturedFrames] = {};
+			USHORT count = 0;
+			for (USHORT index = 0; index < MaximumCapturedFrames; index++)
+			{
+				if (!StackWalk64(machineType, GetCurrentProcess(), thread, &frame, &context, nullptr,
+					SymFunctionTableAccess64, SymGetModuleBase64, nullptr) || frame.AddrPC.Offset == 0)
+					break;
+				frames[count++] = reinterpret_cast<void*>(frame.AddrPC.Offset);
+			}
+			if (symbolsReady)
+			{
+				bool missingSymbols = false;
+				AppendStackFrames(report, capacity, frames, count, missingSymbols);
+				if (missingSymbols)
+					strncat_s(report, capacity, "  Note: matching PDB symbols were unavailable for one or more modules; those frames show module offsets only.\r\n", _TRUNCATE);
+			}
+			else
+			{
+				AppendRawStackFrames(report, capacity, frames, count);
+				strncat_s(report, capacity, "  PDB symbols were unavailable; only raw addresses are shown.\r\n", _TRUNCATE);
+			}
+		}
+
+		DWORD WINAPI WriteStackOverflowReportThread(LPVOID)
+		{
+			Diagnostics::WriteNativeCrashReport(&nativeStackOverflowSnapshot.pointers);
+			return 0;
+		}
+
+		LONG WINAPI NativeExceptionFilter(EXCEPTION_POINTERS* exceptionPointers)
+		{
+			if (exceptionPointers && exceptionPointers->ExceptionRecord &&
+				exceptionPointers->ExceptionRecord->ExceptionCode == EXCEPTION_STACK_OVERFLOW && exceptionPointers->ContextRecord)
+			{
+				nativeStackOverflowSnapshot.record = *exceptionPointers->ExceptionRecord;
+				nativeStackOverflowSnapshot.context = *exceptionPointers->ContextRecord;
+				nativeStackOverflowSnapshot.pointers.ExceptionRecord = &nativeStackOverflowSnapshot.record;
+				nativeStackOverflowSnapshot.pointers.ContextRecord = &nativeStackOverflowSnapshot.context;
+				nativeCrashThreadId = GetCurrentThreadId();
+				DuplicateHandle(GetCurrentProcess(), GetCurrentThread(), GetCurrentProcess(), &nativeCrashThreadHandle,
+					0, FALSE, DUPLICATE_SAME_ACCESS);
+				HANDLE reportThread = CreateThread(nullptr, 0, WriteStackOverflowReportThread, nullptr, 0, nullptr);
+				if (reportThread)
+				{
+					WaitForSingleObject(reportThread, INFINITE);
+					CloseHandle(reportThread);
+				}
+				else
+					Diagnostics::WriteNativeCrashReport(&nativeStackOverflowSnapshot.pointers);
+				if (nativeCrashThreadHandle)
+				{
+					CloseHandle(nativeCrashThreadHandle);
+					nativeCrashThreadHandle = nullptr;
+				}
+			}
+			else
+				Diagnostics::WriteNativeCrashReport(exceptionPointers);
+			return EXCEPTION_EXECUTE_HANDLER;
+		}
+
+		void __cdecl AbortSignalHandler(int signalNumber)
+		{
+			nativeFailureDescription = "C runtime abort (SIGABRT)";
+			Diagnostics::WriteNativeCrashReport(nullptr);
+			std::_Exit(128 + signalNumber);
+		}
+
+		void __cdecl PureCallHandler()
+		{
+			nativeFailureDescription = "Pure virtual function call";
+			Diagnostics::WriteNativeCrashReport(nullptr);
+			std::_Exit(1);
+		}
+
+		void __cdecl InvalidParameterHandler(const wchar_t*, const wchar_t*, const wchar_t*, unsigned int, uintptr_t)
+		{
+			nativeFailureDescription = "Invalid C runtime parameter";
+			Diagnostics::WriteNativeCrashReport(nullptr);
+			std::_Exit(1);
+		}
 		QString ResolveExecutablePath(const QString& providedPath)
 		{
 			wchar_t path[32768] = {};
@@ -165,64 +476,6 @@ namespace CppProject
 			CloseHandle(file);
 		}
 
-		void AppendNativeStackTrace(char* report, size_t capacity, EXCEPTION_POINTERS* pointers)
-		{
-			strncat_s(report, capacity, "Stack trace:\r\n", _TRUNCATE);
-			if (!pointers || !pointers->ContextRecord)
-			{
-				strncat_s(report, capacity, "  Stack context unavailable\r\n", _TRUNCATE);
-				return;
-			}
-
-			HANDLE process = GetCurrentProcess();
-			SymSetOptions(SymGetOptions() | SYMOPT_LOAD_LINES | SYMOPT_UNDNAME | SYMOPT_DEFERRED_LOADS);
-			SymInitialize(process, nativeSymbolSearchPath, TRUE);
-			CONTEXT context = *pointers->ContextRecord;
-			STACKFRAME64 frame = {};
-#if defined(_M_X64)
-			DWORD machineType = IMAGE_FILE_MACHINE_AMD64;
-			frame.AddrPC.Offset = context.Rip;
-			frame.AddrStack.Offset = context.Rsp;
-			frame.AddrFrame.Offset = context.Rbp;
-#elif defined(_M_IX86)
-			DWORD machineType = IMAGE_FILE_MACHINE_I386;
-			frame.AddrPC.Offset = context.Eip;
-			frame.AddrStack.Offset = context.Esp;
-			frame.AddrFrame.Offset = context.Ebp;
-#else
-			strncat_s(report, capacity, "  Stack walking is not supported on this architecture\r\n", _TRUNCATE);
-			return;
-#endif
-			frame.AddrPC.Mode = AddrModeFlat;
-			frame.AddrStack.Mode = AddrModeFlat;
-			frame.AddrFrame.Mode = AddrModeFlat;
-
-			for (int index = 0; index < 32; index++)
-			{
-				if (!StackWalk64(machineType, process, GetCurrentThread(), &frame, &context, nullptr,
-					SymFunctionTableAccess64, SymGetModuleBase64, nullptr) || frame.AddrPC.Offset == 0)
-					break;
-
-				char line[512] = {};
-				DWORD64 displacement = 0;
-				char symbolBuffer[sizeof(SYMBOL_INFO) + MAX_SYM_NAME] = {};
-				SYMBOL_INFO* symbol = reinterpret_cast<SYMBOL_INFO*>(symbolBuffer);
-				symbol->SizeOfStruct = sizeof(SYMBOL_INFO);
-				symbol->MaxNameLen = MAX_SYM_NAME;
-				if (SymFromAddr(process, frame.AddrPC.Offset, &displacement, symbol))
-					_snprintf_s(line, sizeof(line), _TRUNCATE, "  #%02d 0x%llX %s + 0x%llX\r\n", index,
-						frame.AddrPC.Offset, symbol->Name, displacement);
-				else
-					_snprintf_s(line, sizeof(line), _TRUNCATE, "  #%02d 0x%llX\r\n", index, frame.AddrPC.Offset);
-				strncat_s(report, capacity, line, _TRUNCATE);
-			}
-		}
-
-		LONG WINAPI NativeExceptionFilter(EXCEPTION_POINTERS* exceptionPointers)
-		{
-			Diagnostics::WriteNativeCrashReport(exceptionPointers);
-			return EXCEPTION_EXECUTE_HANDLER;
-		}
 #else
 		const char* SignalName(int signalNumber)
 		{
@@ -291,6 +544,11 @@ namespace CppProject
 		void TerminateHandler()
 		{
 			QString details = "The process terminated because a C++ exception was not handled.";
+#ifdef OS_WINDOWS
+			CapturedStack originalThrowStack = lastThrowStack;
+			bool wasCapturingThrowStack = captureThrowStack;
+			captureThrowStack = false;
+#endif
 			try
 			{
 				if (std::exception_ptr exception = std::current_exception())
@@ -309,6 +567,10 @@ namespace CppProject
 				details = "A non-standard C++ exception was not handled.";
 			}
 
+#ifdef OS_WINDOWS
+			lastThrowStack = originalThrowStack;
+			captureThrowStack = wasCapturingThrowStack;
+#endif
 			QString reportPath = Diagnostics::WriteCrashReport("Unhandled C++ exception", details);
 			if (!reportPath.isEmpty())
 				Diagnostics::LogError("Unhandled C++ exception. Crash report: " + reportPath);
@@ -390,7 +652,13 @@ namespace CppProject
 	{
 		std::set_terminate(TerminateHandler);
 #ifdef OS_WINDOWS
+		if (!vectoredExceptionHandler)
+			vectoredExceptionHandler = AddVectoredExceptionHandler(1, CaptureCppExceptionStack);
 		SetUnhandledExceptionFilter(NativeExceptionFilter);
+		_set_abort_behavior(0, _WRITE_ABORT_MSG | _CALL_REPORTFAULT);
+		signal(SIGABRT, AbortSignalHandler);
+		_set_purecall_handler(PureCallHandler);
+		_set_invalid_parameter_handler(InvalidParameterHandler);
 #else
 		struct sigaction action = {};
 		action.sa_handler = NativeSignalHandler;
@@ -527,6 +795,9 @@ namespace CppProject
 			.arg(title)
 			.arg(details);
 
+#ifdef OS_WINDOWS
+		report += "\n" + FormatThrowSiteStack();
+#endif
 		QByteArray reportBytes = report.toUtf8();
 		if (file.write(reportBytes) != reportBytes.size() || !file.flush())
 		{
@@ -562,7 +833,8 @@ namespace CppProject
 		EXCEPTION_POINTERS* pointers = static_cast<EXCEPTION_POINTERS*>(exceptionPointers);
 		DWORD code = pointers && pointers->ExceptionRecord ? pointers->ExceptionRecord->ExceptionCode : 0;
 		void* address = pointers && pointers->ExceptionRecord ? pointers->ExceptionRecord->ExceptionAddress : nullptr;
-		const char* description = "Unknown native exception";
+		const char* description = nativeFailureDescription ? nativeFailureDescription : "Unknown native exception";
+		nativeFailureDescription = nullptr;
 		char accessDetails[256] = "not applicable";
 		switch (code)
 		{
@@ -588,23 +860,33 @@ namespace CppProject
 			_snprintf_s(accessDetails, sizeof(accessDetails), _TRUNCATE, "%s at address 0x%llX", operation,
 				static_cast<unsigned long long>(pointers->ExceptionRecord->ExceptionInformation[1]));
 		}
-		HANDLE dump = CreateFileW(dumpPath, GENERIC_WRITE, FILE_SHARE_READ, nullptr, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, nullptr);
+		DWORD crashThreadId = nativeCrashThreadId ? nativeCrashThreadId : GetCurrentThreadId();
+		HANDLE crashThread = nativeCrashThreadHandle ? nativeCrashThreadHandle : GetCurrentThread();
+		bool dbgHelpAvailable = AcquireDbgHelpLock();
+		bool symbolsReady = dbgHelpAvailable && InitializeDbgHelp();
+		HANDLE dump = INVALID_HANDLE_VALUE;
 		bool dumpWritten = false;
 		DWORD dumpError = ERROR_SUCCESS;
-		if (dump != INVALID_HANDLE_VALUE)
+		if (dbgHelpAvailable)
 		{
-			MINIDUMP_EXCEPTION_INFORMATION exceptionInfo = { GetCurrentThreadId(), pointers, FALSE };
-			dumpWritten = MiniDumpWriteDump(GetCurrentProcess(), GetCurrentProcessId(), dump,
- 			MINIDUMP_TYPE(MiniDumpNormal | MiniDumpWithThreadInfo | MiniDumpWithUnloadedModules | MiniDumpWithIndirectlyReferencedMemory),
-				pointers ? &exceptionInfo : nullptr, nullptr, nullptr) != FALSE;
-			if (!dumpWritten)
+			dump = CreateFileW(dumpPath, GENERIC_WRITE, FILE_SHARE_READ, nullptr, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, nullptr);
+			if (dump != INVALID_HANDLE_VALUE)
+			{
+				MINIDUMP_EXCEPTION_INFORMATION exceptionInfo = { crashThreadId, pointers, FALSE };
+				dumpWritten = MiniDumpWriteDump(GetCurrentProcess(), GetCurrentProcessId(), dump,
+					MINIDUMP_TYPE(MiniDumpNormal | MiniDumpWithThreadInfo | MiniDumpWithUnloadedModules | MiniDumpWithIndirectlyReferencedMemory),
+					pointers ? &exceptionInfo : nullptr, nullptr, nullptr) != FALSE;
+				if (!dumpWritten)
+					dumpError = GetLastError();
+				CloseHandle(dump);
+				if (!dumpWritten)
+					DeleteFileW(dumpPath);
+			}
+			else
 				dumpError = GetLastError();
-			CloseHandle(dump);
-			if (!dumpWritten)
-				DeleteFileW(dumpPath);
 		}
 		else
-			dumpError = GetLastError();
+			dumpError = ERROR_TIMEOUT;
 
 		char dumpPathUtf8[4096] = {};
 		WideCharToMultiByte(CP_UTF8, 0, dumpPath, -1, dumpPathUtf8, int(sizeof(dumpPathUtf8)), nullptr, nullptr);
@@ -631,7 +913,9 @@ namespace CppProject
 			GetCurrentProcessId(), nativeAppVersion, nativeSystemInfo, description, code, address, accessDetails, dumpPathUtf8,
 			dumpStatus,
 			nativeLogFilePath);
-		AppendNativeStackTrace(report, sizeof(report), pointers);
+		AppendNativeStackTrace(report, sizeof(report), pointers, crashThread, symbolsReady, dbgHelpAvailable);
+		if (dbgHelpAvailable)
+			ReleaseSRWLockExclusive(&dbgHelpLock);
 		NativeWriteFile(reportPath, report);
 #else
 		Q_UNUSED(exceptionPointers);

@@ -46,6 +46,19 @@ function Assert-FileContains([string]$Path, [string]$Text) {
 	}
 }
 
+function Assert-SourceLine([string]$Path) {
+	if (!(Test-Path $Path)) {
+		throw "Expected file was not created: $Path"
+	}
+	$contents = Get-Content $Path -Raw
+	if (!$contents.Contains("Stack trace:") -and !$contents.Contains("Throw-site stack trace:")) {
+		throw "Expected a stack trace in $Path"
+	}
+	if ($contents -notmatch '(?i)\.cpp:\d+') {
+		throw "Expected a source file and line number in $Path"
+	}
+}
+
 try {
 	$logDirectory = Join-Path $testRoot "logs"
 	$crashDirectory = Join-Path $testRoot "crash reports"
@@ -84,12 +97,16 @@ try {
 	}
 	Assert-FileContains $startupReport.FullName "Operating system:"
 	Assert-FileContains $startupReport.FullName "Log file:"
+	Assert-FileContains $startupReport.FullName "Throw-site stack trace:"
+	Assert-SourceLine $startupReport.FullName
 
 	Invoke-DiagnosticsScenario @("--diagnostics-test", "uncaught-exception") -1
 	$exceptionReport = Get-ChildItem $crashDirectory -Filter "crash-*.txt" | Where-Object { (Get-Content $_.FullName -Raw).Contains("Mine-imator diagnostics test exception") } | Select-Object -First 1
 	if (!$exceptionReport) {
 		throw "Uncaught C++ exception did not produce an actionable report."
 	}
+	Assert-FileContains $exceptionReport.FullName "Throw-site stack trace:"
+	Assert-SourceLine $exceptionReport.FullName
 
 	Invoke-DiagnosticsScenario @("--diagnostics-test", "native-crash") -1
 	$nativeReport = Get-ChildItem $crashDirectory -Filter "crash-*.txt" | Where-Object { (Get-Content $_.FullName -Raw).Contains("Exception code: 0xE0424242") } | Select-Object -First 1
@@ -98,11 +115,20 @@ try {
 	}
 	Assert-FileContains $nativeReport.FullName "System:"
 	Assert-FileContains $nativeReport.FullName "Stack trace:"
+	Assert-SourceLine $nativeReport.FullName
 	$dumpPathLine = Get-Content $nativeReport.FullName | Where-Object { $_ -like "Minidump: *" } | Select-Object -First 1
 	$dumpPath = $dumpPathLine.Substring("Minidump: ".Length)
 	if (!(Test-Path $dumpPath) -or (Get-Item $dumpPath).Length -eq 0) {
 		throw "Native crash report did not include a non-empty minidump."
 	}
+
+	Invoke-DiagnosticsScenario @("--diagnostics-test", "stack-overflow") -1
+	$stackOverflowReport = Get-ChildItem $crashDirectory -Filter "crash-*.txt" | Where-Object { (Get-Content $_.FullName -Raw).Contains("Exception: Stack overflow") } | Select-Object -First 1
+	if (!$stackOverflowReport) {
+		throw "Stack overflow did not produce a native crash report."
+	}
+	Assert-FileContains $stackOverflowReport.FullName "Stack trace:"
+	Assert-SourceLine $stackOverflowReport.FullName
 
 	$holder = Start-Process -FilePath $testExecutable -ArgumentList @("--diagnostics-test", "lock-hold") -PassThru -NoNewWindow
 	try {
