@@ -70,7 +70,10 @@ function app_update_micro_animations()
 		// Delete after 3 seconds
 		if (ani.steps_hidden > 60 * 3)
 		{
-			ds_list_add(microani_delete_list, ani)
+			// Destroyed list items may already have queued their animation
+			if (ds_list_find_index(microani_delete_list, ani) < 0)
+				ds_list_add(microani_delete_list, ani)
+
 			continue
 		}
 		

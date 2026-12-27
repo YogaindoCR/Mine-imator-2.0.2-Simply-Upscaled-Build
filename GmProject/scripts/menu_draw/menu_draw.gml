@@ -289,15 +289,19 @@ function menu_draw()
 			m.menu_nav_index = mod_fix(m.menu_nav_index, m.menu_amount)
 		}
 		
-		if (keyboard_check_pressed(vk_enter) || keyboard_check_pressed(vk_escape))
+		if (keyboard_check_pressed(vk_escape))
 		{
-			if (m.menu_nav_use)
+			m.menu_ani_type = "hide"
+			m.menu_nav_use = false
+		}
+		else if (keyboard_check_pressed(vk_enter) && m.menu_nav_use)
+		{
+			var navitem = m.menu_list.item[|m.menu_nav_index];
+			if (!navitem.disabled)
 			{
 				navclose = true
-				mouseitem = m.menu_list.item[|m.menu_nav_index]
+				mouseitem = navitem
 			}
-			else
-				m.menu_ani_type = "hide"
 		}
 		
 		// Extend timeline dropdown 
