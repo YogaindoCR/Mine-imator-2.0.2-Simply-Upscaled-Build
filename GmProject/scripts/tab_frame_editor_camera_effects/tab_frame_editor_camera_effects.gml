@@ -66,7 +66,10 @@ function tab_frame_editor_camera_effect_tree()
 	for (var i = 0; i < ds_list_size(effects); i++)
 	{
 		var effect = effects[|i];
-		if (frame_editor_tree_row(effect, effect.frame_editor_tree_open))
+		var row = frame_editor_tree_row(effect, effect.frame_editor_tree_open);
+		if (row = 2)
+			break
+		if (row)
 			effect.frame_editor_tree_open = !effect.frame_editor_tree_open
 		if (effect.frame_editor_tree_open)
 		{

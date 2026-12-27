@@ -184,8 +184,9 @@ function frame_editor_child_section(name, caption, tip = "")
 function frame_editor_tree_row(target, active)
 {
 	tab_control(ui_small_height)
-	var mouseon = content_mouseon && app_mouse_box(dx, dy, dw, ui_small_height);
+	var mouseon = content_mouseon && app_mouse_box(dx, dy, max(0, dw - 20), ui_small_height);
 	var clicked = draw_button_icon("frame_tree/" + string(target.id), dx - 8, dy + ui_small_height / 2 - 10, 20, 20, active, null, null, false, "", spr_chevron_ani);
+	var remove = draw_button_icon("frame_tree/remove/" + string(target.id), dx + dw - 20, dy + ui_small_height / 2 - 10, 20, 20, false, icons.CLOSE_SMALL, null, false, "context_menu/tl/delete");
 	if (mouseon)
 	{
 		mouse_cursor = cr_handpoint
@@ -196,9 +197,14 @@ function frame_editor_tree_row(target, active)
 		}
 	}
 	draw_set_font(font_label)
-	draw_label(string_limit(target.display_name, max(0, dw - 16)), dx + 16, dy + ui_small_height / 2, fa_left, fa_middle, active ? c_accent : c_text_secondary, active ? a_accent : a_text_secondary)
+	draw_label(string_limit(target.display_name, max(0, dw - 36)), dx + 16, dy + ui_small_height / 2, fa_left, fa_middle, active ? c_accent : c_text_secondary, active ? a_accent : a_text_secondary)
 	tab_next()
-	return clicked
+	if (remove)
+	{
+		action_tl_remove_inline(target)
+		return 2
+	}
+	return clicked ? 1 : 0
 }
 
 function frame_editor_modifier_select_inline(modifier)
@@ -214,7 +220,10 @@ function tab_frame_editor_modifier_tree(firsttype, lasttype)
 		var child = owner.tree_list[|i];
 		if (child.type != e_tl_type.MODIFIER || child.parent != owner || child.modifier_type < firsttype || child.modifier_type > lasttype)
 			continue
-		if (frame_editor_tree_row(child, child.frame_editor_tree_open))
+		var row = frame_editor_tree_row(child, child.frame_editor_tree_open);
+		if (row = 2)
+			break
+		if (row)
 			child.frame_editor_tree_open = !child.frame_editor_tree_open
 		if (child.frame_editor_tree_open)
 		{
