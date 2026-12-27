@@ -54,6 +54,34 @@ function action_tl_modifier_add(modifiertype = e_modifier.PATH)
 			modifier.animated = target.animated
 			modifier.modifier_parent = null
 			modifier.name = ""
+			if (modifiertype = e_modifier.FOG_NOISE)
+			{
+				// Start with noise that is visible at the size of the volume
+				var noisescale = 0.25;
+				if (target.value[e_value.FOG_SCALE_MODE] = e_fog_scale_mode.BOUNDS)
+				{
+					// Inherited scale only includes the parents
+					var volumescale = 1;
+					for (var axis = X; axis <= Z; axis++)
+						volumescale = max(volumescale, abs(target.value[e_value.SCA_X + axis] * target.value_inherit[e_value.SCA_X + axis]))
+					noisescale = max(0.0001, noisescale / volumescale)
+				}
+
+				modifier.value_default[e_value.FOG_NOISE_STRENGTH] = 1
+				modifier.value[e_value.FOG_NOISE_STRENGTH] = 1
+				modifier.value_default[e_value.FOG_NOISE_SCALE] = noisescale
+				modifier.value[e_value.FOG_NOISE_SCALE] = noisescale
+			}
+			else if (modifiertype = e_modifier.FOG_COLOR_RAMP)
+			{
+				modifier.value_default[e_value.FOG_COLOR_RAMP_ENABLED] = true
+				modifier.value[e_value.FOG_COLOR_RAMP_ENABLED] = true
+			}
+			else if (modifiertype = e_modifier.FOG_WIND)
+			{
+				modifier.value_default[e_value.FOG_WIND_ENABLED] = true
+				modifier.value[e_value.FOG_WIND_ENABLED] = true
+			}
 			with (modifier)
 			{
 				tl_update()

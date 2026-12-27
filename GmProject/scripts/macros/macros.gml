@@ -10,7 +10,7 @@ function macros()
 	#macro minecraft_assets_version		"1.21.5" // 26.4 test
 	
 	// File formats
-	#macro project_format				e_project.FORMAT_SU_1100
+	#macro project_format				e_project.FORMAT_SU_1101
 	#macro settings_format				e_settings.FORMAT_200
 	#macro render_settings_format		e_render_settings.FORMAT_210
 	#macro minecraft_assets_format		e_minecraft_assets.FORMAT_210

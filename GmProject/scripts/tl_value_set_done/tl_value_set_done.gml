@@ -1,5 +1,10 @@
 function tl_value_set_done()
 {
+	// Apply edited modifiers to their targets
+	with (obj_timeline)
+		if (selected && type = e_tl_type.MODIFIER && parent != app)
+			tl_modifier_apply(parent)
+	
 	with (app)
 	{
 		tl_update_matrix()

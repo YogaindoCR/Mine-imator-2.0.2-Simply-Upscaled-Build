@@ -5370,6 +5370,8 @@
 		"modifier_list_constraints": "Added constraints",
 		"modifier_add_effects": "Add modifier",
 		"modifier_list_effects": "Added modifiers",
+		"modifier_add_fog": "Add fog modifier",
+		"modifier_list_fog": "Added fog modifiers",
 		"modifier_add/": {
 			"path": "Follow path",
 			"ik": "Inverse kinematics",
@@ -5384,7 +5386,14 @@
 			"limit_bend": "Limit bend",
 			"limit_scale": "Limit scale",
 			"frameskip": "Frame skip",
-			"shake": "Shake"
+			"shake": "Shake",
+			"fog_noise": "Noise",
+			"fog_color_ramp": "Color ramp",
+			"fog_emissive": "Emissive",
+			"fog_wind": "Wind",
+			"fog_density_path": "Density path",
+			"fog_voxel": "Voxels",
+			"fog_top_cutoff": "Top cutoff"
 		},
 		"follow_path": "Follow path",
 		"path": "Path timeline",
@@ -5561,7 +5570,6 @@
 		"fog_wind": "Volume wind",
 		"fog_phase_model": "Phase model",
 		"fog_color_ramp": "Color ramp",
-		"fog_extras": "Extras",
 		"fog_scale_mode/": {
 			"bounds": "Bounds",
 			"texture": "Texture"

@@ -16,6 +16,13 @@ function tl_modifier_value_range(modifiertype)
 		case e_modifier.LIMIT_SCALE: return [ e_value.LIMIT_SCALE_MIN_ENABLED_X, e_value.LIMIT_SCALE_MAX_Z ]
 		case e_modifier.FRAMESKIP: return [ e_value.MODIFIER_FRAMESKIP, e_value.MODIFIER_FRAMESKIP_VALUE ]
 		case e_modifier.SHAKE: return [ e_value.MODIFIER_SHAKE, e_value.MODIFIER_SHAKE_KEYFRAME_INFLUENCE ]
+		case e_modifier.FOG_NOISE: return [ e_value.FOG_NOISE_STRENGTH, e_value.FOG_NOISE_POWER ]
+		case e_modifier.FOG_COLOR_RAMP: return [ e_value.FOG_COLOR_RAMP_ENABLED, e_value.FOG_COLOR_RAMP_DIRECTION_Z ]
+		case e_modifier.FOG_EMISSIVE: return [ e_value.FOG_EMISSIVE_COLOR, e_value.FOG_EMISSIVE_SOFTNESS ]
+		case e_modifier.FOG_WIND: return [ e_value.FOG_WIND_ENABLED, e_value.FOG_WIND_TURBULENCE_SCALE ]
+		case e_modifier.FOG_DENSITY_PATH: return [ e_value.FOG_DENSITY_PATH, e_value.FOG_DENSITY_PATH ]
+		case e_modifier.FOG_VOXEL: return [ e_value.FOG_VOXEL_SIZE, e_value.FOG_VOXEL_RANDOMNESS ]
+		case e_modifier.FOG_TOP_CUTOFF: return [ e_value.FOG_TOP_CUTOFF, e_value.FOG_TOP_CUTOFF_SOFTNESS ]
 	}
 
 	return [ 0, -1 ]
@@ -56,6 +63,14 @@ function tl_modifier_supported(target, modifiertype)
 		case e_modifier.FRAMESKIP:
 		case e_modifier.SHAKE:
 			return target.value_type[e_value_type.TRANSFORM]
+		case e_modifier.FOG_NOISE:
+		case e_modifier.FOG_COLOR_RAMP:
+		case e_modifier.FOG_EMISSIVE:
+		case e_modifier.FOG_WIND:
+		case e_modifier.FOG_DENSITY_PATH:
+		case e_modifier.FOG_VOXEL:
+		case e_modifier.FOG_TOP_CUTOFF:
+			return target.value_type[e_value_type.APPEARANCE]
 	}
 
 	return false

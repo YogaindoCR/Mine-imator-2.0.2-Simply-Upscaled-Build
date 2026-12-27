@@ -77,7 +77,7 @@ function tl_update_values_batch(transitions = false)
 
 	// Volumetric fog
 	if (value_type[e_value_type.APPEARANCE])
-		for (var vid = e_value.FOG_NOISE_STRENGTH; vid <= e_value.FOG_NOISE_POWER; vid++)
+		for (var vid = e_value.FOG_VOLUME_ENABLED; vid <= e_value.FOG_PHASE_MODEL; vid++)
 			tl_update_values_ease(vid, true)
 
 	// Particles

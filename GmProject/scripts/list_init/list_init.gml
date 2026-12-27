@@ -47,14 +47,16 @@ function list_init(name)
 	{
 		case "frame_editor/modifier_add_constraints":
 		case "frame_editor/modifier_add_effects":
+		case "frame_editor/modifier_add_fog":
 		{
 			var target = tl_edit;
 			if (target.type = e_tl_type.MODIFIER)
 				target = target.parent
 
 			var isconstraint = (name = "frame_editor/modifier_add_constraints");
-			var firsttype = (isconstraint ? e_modifier.PATH : e_modifier.FRAMESKIP);
-			var lasttype = (isconstraint ? e_modifier.LIMIT_SCALE : e_modifier.SHAKE);
+			var isfog = (name = "frame_editor/modifier_add_fog");
+			var firsttype = (isconstraint ? e_modifier.PATH : (isfog ? e_modifier.FOG_NOISE : e_modifier.FRAMESKIP));
+			var lasttype = (isconstraint ? e_modifier.LIMIT_SCALE : (isfog ? e_modifier.FOG_TOP_CUTOFF : e_modifier.SHAKE));
 			for (var modifiertype = firsttype; modifiertype <= lasttype; modifiertype++)
 			{
 				if (!tl_modifier_supported(target, modifiertype))
@@ -70,6 +72,7 @@ function list_init(name)
 
 		case "frame_editor/modifier_list_constraints":
 		case "frame_editor/modifier_list_effects":
+		case "frame_editor/modifier_list_fog":
 		{
 			var target = tl_edit;
 			if (target.type = e_tl_type.MODIFIER)
@@ -81,7 +84,13 @@ function list_init(name)
 				if (child.type != e_tl_type.MODIFIER)
 					continue
 
-				if ((name = "frame_editor/modifier_list_constraints") != (child.modifier_type < e_modifier.FRAMESKIP))
+				var isconstraint = (name = "frame_editor/modifier_list_constraints");
+				var isfog = (name = "frame_editor/modifier_list_fog");
+				if (isconstraint && child.modifier_type >= e_modifier.FRAMESKIP)
+					continue
+				if (isfog && child.modifier_type < e_modifier.FOG_NOISE)
+					continue
+				if (!isconstraint && !isfog && (child.modifier_type < e_modifier.FRAMESKIP || child.modifier_type >= e_modifier.FOG_NOISE))
 					continue
 
 				menu_add_item(child, child.display_name, null, timeline_icon_list[|child.type])

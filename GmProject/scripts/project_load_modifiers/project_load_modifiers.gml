@@ -1,4 +1,4 @@
-function project_load_modifiers()
+function project_load_modifiers(firsttype = e_modifier.PATH)
 {
 	var timelineamount = ds_list_size(app.project_timeline_list);
 	for (var t = 0; t < timelineamount; t++)
@@ -7,7 +7,7 @@ function project_load_modifiers()
 		if (!instance_exists(target) || !target.loaded || target.type = e_tl_type.MODIFIER)
 			continue
 
-		for (var modifiertype = 0; modifiertype < e_modifier.amount; modifiertype++)
+		for (var modifiertype = firsttype; modifiertype < e_modifier.amount; modifiertype++)
 		{
 			var range, hasdata;
 			range = tl_modifier_value_range(modifiertype)

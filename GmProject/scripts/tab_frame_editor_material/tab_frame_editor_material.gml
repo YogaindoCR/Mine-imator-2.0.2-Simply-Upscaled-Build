@@ -24,6 +24,67 @@ function tab_frame_editor_material()
 	var volumetricFogEnabled = (tl_edit.volumetric_fog_override != null ? tl_edit.volumetric_fog_override : tl_edit.value[e_value.FOG_VOLUME_ENABLED]);
 	if (volumetricFogEnabled)
 	{
+		var fogScaleModeDisplayName = "bounds";
+		if (tl_edit.value[e_value.FOG_SCALE_MODE] = e_fog_scale_mode.TEXTURE)
+			fogScaleModeDisplayName = "texture";
+		tab_control_menu()
+		draw_button_menu("frame_editor/fog_scale_mode", e_menu.LIST, dx, dy, dw, ui_small_height, tl_edit.value[e_value.FOG_SCALE_MODE], text_get("frame_editor/fog_scale_mode/" + fogScaleModeDisplayName), action_tl_frame_fog_scale_mode)
+		tab_next()
+		var phaseModelDisplayName = "power_lobe";
+		if (tl_edit.value[e_value.FOG_PHASE_MODEL] = e_fog_phase_model.DUAL_HG)
+			phaseModelDisplayName = "dual_hg";
+		tab_control_menu()
+		draw_button_menu("frame_editor/fog_phase_model", e_menu.LIST, dx, dy, dw, ui_small_height, tl_edit.value[e_value.FOG_PHASE_MODEL], text_get("frame_editor/fog_phase_model/" + phaseModelDisplayName), action_tl_frame_fog_phase_model)
+		tab_next()
+
+		tab_control_switch()
+		draw_button_collapse("frame_editor/fog_volume", collapse_map[?"frame_editor/fog_volume"], null, true, "frame_editor/fog_volume")
+		tab_next()
+		if (collapse_map[?"frame_editor/fog_volume"])
+		{
+			tab_collapse_start()
+
+			tab_control_color()
+			draw_button_color("frame_editor/fog_volume/color", dx, dy, dw, tl_edit.value[e_value.FOG_VOLUME_COLOR], c_white, false, action_tl_frame_fog_volume_color)
+			tab_next()
+
+			tab_control_color()
+			draw_button_color("frame_editor/fog_volume/extinction_color", dx, dy, dw, tl_edit.value[e_value.FOG_VOLUME_EXTINCTION_COLOR], c_white, false, action_tl_frame_fog_volume_extinction_color)
+			tab_next()
+
+			tab_control_dragger()
+			draw_dragger("frame_editor/fog_volume/scattering", dx, dy, dragger_width, round(tl_edit.value[e_value.FOG_VOLUME_SCATTERING] * 100), .1, 0, 1000, 100, 1, tab.material.tbx_fog_volume_scattering, action_tl_frame_fog_volume_scattering)
+			tab_next()
+
+			tab_control_dragger()
+			draw_dragger("frame_editor/fog_volume/absorption", dx, dy, dragger_width, round(tl_edit.value[e_value.FOG_VOLUME_ABSORPTION] * 100), .1, 0, 1000, 0, 1, tab.material.tbx_fog_volume_absorption, action_tl_frame_fog_volume_absorption)
+			tab_next()
+
+			tab_control_dragger()
+			draw_dragger("frame_editor/fog_volume/anisotropy", dx, dy, dragger_width, round(tl_edit.value[e_value.FOG_VOLUME_ANISOTROPY] * 100), .1, -95, 95, 0, 1, tab.material.tbx_fog_volume_anisotropy, action_tl_frame_fog_volume_anisotropy)
+			tab_next()
+
+			tab_control_dragger()
+			draw_dragger("frame_editor/fog_volume/density", dx, dy, dragger_width, round(tl_edit.value[e_value.FOG_VOLUME_DENSITY] * 100), .1, 0, 1000, 10, 1, tab.material.tbx_volumetric_fog_density, action_tl_frame_fog_volume_density)
+			tab_next()
+
+			tab_control_dragger()
+			draw_dragger("frame_editor/fog_volume/edge", dx, dy, dragger_width, round(tl_edit.value[e_value.FOG_VOLUME_EDGE] * 100), .1, 0, 500, 0, 1, tab.material.tbx_volumetric_fog_edge, action_tl_frame_fog_volume_edge)
+			tab_next()
+
+			tab_collapse_end()
+		}
+
+		tab_control_menu()
+		draw_button_menu("frame_editor/modifier_add_fog", e_menu.LIST, dx, dy, dw, ui_small_height, null, "+", action_tl_modifier_add)
+		tab_next()
+		tab_control_menu()
+		draw_button_menu("frame_editor/modifier_list_fog", e_menu.LIST, dx, dy, dw, ui_small_height, null, text_get("frame_editor/modifier_list_fog"), action_tl_select_single)
+		tab_next()
+	}
+
+	if (false)
+	{
 		var fogScaleModeName = "bounds";
 		if (tl_edit.value[e_value.FOG_SCALE_MODE] = e_fog_scale_mode.TEXTURE)
 			fogScaleModeName = "texture";
