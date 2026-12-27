@@ -14,6 +14,10 @@ function tl_value_clamp_constraint(vid, val, target = null)
 {
 	if (target = null)
 		target = id
+	if (target.object_index = obj_keyframe)
+		target = target.timeline
+	if (target.type = e_tl_type.MODIFIER)
+		target = target.parent
 
 	var axis;
 	if (vid >= e_value.POS_X && vid <= e_value.POS_Z)

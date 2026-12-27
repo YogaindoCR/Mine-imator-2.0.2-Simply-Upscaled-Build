@@ -2,7 +2,7 @@
 
 function tl_update_values_batch(transitions = false)
 {
-	if (keyframe_value_cache_reuse)
+	if (keyframe_value_cache_reuse && type != e_tl_type.MODIFIER)
 	{
 		if (!transitions)
 		{
@@ -37,26 +37,18 @@ function tl_update_values_batch(transitions = false)
 		return 0
 	}
 
-	// Constraints must be sampled before local transform values are clamped
-	for (var vid = e_value.BEND_IK_TARGET; vid <= e_value.COPY_SCALE_Z; vid++)
-		tl_update_values_ease(vid, true)
-
-	for (var vid = e_value.MODIFIER_SHAKE; vid <= e_value.MODIFIER_FRAMESKIP_VALUE; vid++)
-		tl_update_values_ease(vid, true)
-
-	for (var vid = e_value.LIMIT_POS_MIN_ENABLED_X; vid <= e_value.COPY_BEND_OFFSET_Z; vid++)
-		tl_update_values_ease(vid, true)
+	if (type = e_tl_type.MODIFIER)
+	{
+		var range = tl_modifier_value_range(modifier_type);
+		for (var vid = range[0]; vid <= range[1]; vid++)
+			tl_update_values_ease(vid, true)
+		return 0
+	}
 
 	// Position
 	if (value_type[e_value_type.TRANSFORM_POS])
-	{
 		for (var vid = e_value.POS_X; vid <= e_value.POS_Z; vid++)
 			tl_update_values_ease(vid, true)
-
-		if (type != e_tl_type.PATH && type != e_tl_type.PATH_POINT)
-			for (var vid = e_value.PATH_OBJ; vid <= e_value.PATH_OFFSET; vid++)
-				tl_update_values_ease(vid, true)
-	}
 
 	// Rotation
 	if (value_type[e_value_type.TRANSFORM_ROT])
@@ -70,13 +62,8 @@ function tl_update_values_batch(transitions = false)
 
 	// Bend
 	if (value_type[e_value_type.TRANSFORM_BEND])
-	{
 		for (var vid = e_value.BEND_ANGLE_X; vid <= e_value.BEND_ANGLE_Z; vid++)
 			tl_update_values_ease(vid, true)
-
-		for (var vid = e_value.IK_TARGET; vid <= e_value.IK_ANGLE_OFFSET; vid++)
-			tl_update_values_ease(vid, true)
-	}
 
 	// Path point
 	if (value_type[e_value_type.TRANSFORM_PATH_POINT])

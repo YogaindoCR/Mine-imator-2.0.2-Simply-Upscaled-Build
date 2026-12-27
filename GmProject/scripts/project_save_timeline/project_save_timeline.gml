@@ -10,6 +10,8 @@ function project_save_timeline()
 		json_save_var("id", save_id)
 		json_save_var("type", tl_type_name_list[|type])
 		json_save_var("name", json_string_encode(name))
+		if (type = e_tl_type.MODIFIER)
+			json_save_var("modifier_type", modifier_type)
 		
 		json_save_var_save_id("temp", temp)
 		json_save_var_bool("has_temp", has_temp)

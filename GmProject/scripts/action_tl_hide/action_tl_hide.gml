@@ -30,6 +30,11 @@ function action_tl_hide(tl)
 		else // Only apply to clicked timeline
 			action_tl_hide_tree(tl, nval, hobj)
 	}
-	
+
+	if (history_undo || history_redo)
+		with (obj_timeline)
+			if (type = e_tl_type.MODIFIER)
+				tl_modifier_apply(parent)
+
 	render_world_changed()
 }

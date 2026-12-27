@@ -11,4 +11,7 @@ function action_tl_hide_tree(tl, nval, hobj)
 	
 	for (var i = 0; i < ds_list_size(tl.tree_list); i++)
 		action_tl_hide_tree(tl.tree_list[|i], nval, hobj)
+
+	if (tl.type = e_tl_type.MODIFIER)
+		tl_modifier_apply(tl.parent)
 }

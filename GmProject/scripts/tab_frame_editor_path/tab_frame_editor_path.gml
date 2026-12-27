@@ -1,6 +1,6 @@
 function tab_frame_editor_path()
 {
-	if (!tl_edit.value_type[e_value_type.TRANSFORM_POS] || tl_edit.type = e_tl_type.PATH || tl_edit.type = e_tl_type.PATH_POINT)
+	if (tl_edit.type != e_tl_type.MODIFIER || tl_edit.modifier_type != e_modifier.PATH)
 		return 0
 	
 	// Follow path

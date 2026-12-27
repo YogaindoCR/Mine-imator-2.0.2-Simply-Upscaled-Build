@@ -9,11 +9,12 @@ function tab_frame_editor_copy_constraints()
 	var rotoffsetactions = [action_tl_frame_copy_rot_offset_x, action_tl_frame_copy_rot_offset_y, action_tl_frame_copy_rot_offset_z];
 	var scaleaxisactions = [action_tl_frame_copy_scale_x, action_tl_frame_copy_scale_y, action_tl_frame_copy_scale_z];
 	
-	if (tl_edit.type = e_tl_type.PATH_POINT)
+	if (tl_edit.type != e_tl_type.MODIFIER || tl_edit.modifier_type < e_modifier.COPY_POS || tl_edit.modifier_type > e_modifier.COPY_BEND)
 		return 0
 	
 	var target_text;
-	
+	if (tl_edit.modifier_type = e_modifier.COPY_POS)
+	{
 	tab_control_switch()
 	draw_button_collapse("frame_editor/copy_position", collapse_map[?"frame_editor/copy_position"], null, true, "frame_editor/copy_position")
 	tab_next()
@@ -41,7 +42,7 @@ function tab_frame_editor_copy_constraints()
 		tab_next()
 		
 		var mul, def, snapval;
-		mul = max(1, point3D_distance(tl_edit.world_pos, cam_from)) / 100
+		mul = max(1, point3D_distance(tl_edit.parent.world_pos, cam_from)) / 100
 		def = point3D(0, 0, 0)
 		snapval = (dragger_snap ? setting_snap_size_position : snap_min)
 		
@@ -64,7 +65,9 @@ function tab_frame_editor_copy_constraints()
 		
 		tab_collapse_end()
 	}
-	
+	}
+	if (tl_edit.modifier_type = e_modifier.COPY_ROT)
+	{
 	tab_control_switch()
 	draw_button_collapse("frame_editor/copy_rotation", collapse_map[?"frame_editor/copy_rotation"], null, true, "frame_editor/copy_rotation")
 	tab_next()
@@ -126,7 +129,9 @@ function tab_frame_editor_copy_constraints()
 		
 		tab_collapse_end()
 	}
-	
+	}
+	if (tl_edit.modifier_type = e_modifier.COPY_SCALE)
+	{
 	tab_control_switch()
 	draw_button_collapse("frame_editor/copy_scale", collapse_map[?"frame_editor/copy_scale"], null, true, "frame_editor/copy_scale")
 	tab_next()
@@ -155,7 +160,8 @@ function tab_frame_editor_copy_constraints()
 		tab_collapse_end()
 	}
 
-	if (tl_edit.type = e_tl_type.MODEL_PART && tl_edit.model_part != null && tl_edit.model_part.bend_part != null)
+	}
+	if (tl_edit.modifier_type = e_modifier.COPY_BEND && tl_edit.parent.type = e_tl_type.MODEL_PART && tl_edit.parent.model_part != null && tl_edit.parent.model_part.bend_part != null)
 	{
 		tab_control_switch()
 		draw_button_collapse("frame_editor/copy_bend", collapse_map[?"frame_editor/copy_bend"], null, true, "frame_editor/copy_bend")

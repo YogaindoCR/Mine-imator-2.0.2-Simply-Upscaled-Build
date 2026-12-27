@@ -12,7 +12,7 @@ function tab_timeline_editor_hierarchy()
 		content_text = string_remove_newline(par.display_name)
 		
 	tab_control_menu()
-	draw_button_menu("timeline_editor/parent", e_menu.TIMELINE, dx, dy, dw, 24, par, content_text, action_tl_parent, tl_edit.part_of != null)
+	draw_button_menu("timeline_editor/parent", e_menu.TIMELINE, dx, dy, dw, 24, par, content_text, action_tl_parent, tl_edit.part_of != null || tl_edit.type = e_tl_type.MODIFIER)
 	tab_next()
 		
 	if (!tl_edit.value_type[e_value_type.HIERARCHY])

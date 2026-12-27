@@ -60,6 +60,11 @@ function project_load_update()
 	}
 
 	tl_update_list()
+	if (load_format < e_project.FORMAT_SU_1100)
+	{
+		project_load_modifiers()
+		tl_update_list()
+	}
 	
 	with (obj_timeline)
 	{

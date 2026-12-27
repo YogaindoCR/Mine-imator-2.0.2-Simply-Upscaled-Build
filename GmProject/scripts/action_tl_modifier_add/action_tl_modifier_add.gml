@@ -1,0 +1,81 @@
+function action_tl_modifier_add(modifiertype = e_modifier.PATH)
+{
+	var target, modifier, historyobject;
+
+	if (history_undo)
+	{
+		historyobject = history_data
+		target = save_id_find(historyobject.modifier_target_save_id)
+		modifier = save_id_find(historyobject.modifier_save_id)
+		if (modifier != null)
+		{
+			with (modifier)
+				tl_remove_clean()
+			with (modifier)
+				instance_destroy()
+		}
+		tl_modifier_apply(target)
+		with (historyobject)
+			history_restore_tl_select()
+	}
+	else
+	{
+		if (history_redo)
+		{
+			historyobject = history_data
+			target = save_id_find(historyobject.modifier_target_save_id)
+			modifier = history_restore_tl(historyobject.modifier_save_obj)
+		}
+		else
+		{
+			target = tl_edit
+			if (target != null && target.type = e_tl_type.MODIFIER)
+				target = target.parent
+			if (!tl_modifier_supported(target, modifiertype))
+				return false
+
+			modifier = tl_modifier_find(target, modifiertype)
+			if (modifier != null)
+			{
+				with (modifier)
+					tl_select_single()
+				app_update_tl_edit()
+				return false
+			}
+
+			historyobject = history_set(action_tl_modifier_add)
+			with (historyobject)
+				history_save_tl_select()
+			historyobject.modifier_target_save_id = save_id_get(target)
+			historyobject.modifier_type = modifiertype
+
+			modifier = new_tl(e_tl_type.MODIFIER)
+			modifier.modifier_type = modifiertype
+			modifier.animated = target.animated
+			modifier.modifier_parent = null
+			modifier.name = ""
+			with (modifier)
+			{
+				tl_update()
+				tl_set_parent(target)
+			}
+			historyobject.modifier_save_obj = history_save_tl(modifier)
+			historyobject.modifier_save_id = save_id_get(modifier)
+		}
+
+		tl_modifier_apply(target)
+		tl_deselect_all()
+		with (modifier)
+		{
+			tl_update_recursive_select()
+			tl_select()
+		}
+	}
+
+	tl_update_list()
+	tl_update_length()
+	tl_update_matrix()
+	app_update_tl_edit()
+	project_update_counts()
+	return true
+}

@@ -15,7 +15,10 @@ function tl_remove_clean()
 	render_world_changed()
 		
 	// Remove from parent
+	var modifier_target = (type = e_tl_type.MODIFIER ? parent : null);
 	ds_list_delete_value(parent.tree_list, id)
+	if (modifier_target != null)
+		tl_modifier_apply(modifier_target)
 	if (part_of != null)
 		ds_list_delete_value(part_of.part_list, id)
 		

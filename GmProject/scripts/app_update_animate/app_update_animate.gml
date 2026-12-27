@@ -25,6 +25,10 @@ function app_update_animate(temppose = false, restoreenv = null)
 	spawnerarr = []
 	starttime = get_timer()
 	
+	// Sample frame-skip modifiers before their siblings use the target's stepped frame
+	if (updatevalues)
+		tl_modifier_update_values(temppose)
+
 	env_light_amount = 1
 	env_light_data[0] = 0
 	env_sun_direction = vec3(0)
@@ -47,6 +51,9 @@ function app_update_animate(temppose = false, restoreenv = null)
 	
 	with (obj_timeline)
 	{
+		if (type = e_tl_type.MODIFIER)
+			continue
+
 		// Update values
 		if (updatevalues)
 			tl_update_values(temppose)

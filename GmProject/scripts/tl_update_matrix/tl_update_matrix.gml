@@ -111,6 +111,13 @@ function tl_update_matrix(usepaths = false, updateik = true, updatepose = false)
 	for (var i = 0; i < array_length(matrix_order); i++)
 	{
 		var curtl = matrix_order[i];
+		if (curtl.type = e_tl_type.MODIFIER)
+		{
+			curtl.update_matrix = false
+			curtl.update_value_flags = 0
+			continue
+		}
+
 		// Re-evaluate bend IK while its target may have moved
 		if (curtl.value[e_value.BEND_IK_TARGET] != null || curtl.value[e_value.LOOK_AT_TARGET] != null || curtl.value[e_value.POS_TARGET] != null || curtl.value[e_value.ROT_TARGET] != null || curtl.value[e_value.SCALE_TARGET] != null || curtl.value[e_value.COPY_BEND_TARGET] != null)
 			curtl.update_matrix = true

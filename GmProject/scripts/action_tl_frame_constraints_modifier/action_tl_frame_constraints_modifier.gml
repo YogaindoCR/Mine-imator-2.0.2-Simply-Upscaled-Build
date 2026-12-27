@@ -28,7 +28,7 @@ function action_tl_frame_copy_scale_y(value) { tl_value_set_start(action_tl_fram
 function action_tl_frame_copy_scale_z(value) { tl_value_set_start(action_tl_frame_copy_scale_z, false); tl_value_set(e_value.COPY_SCALE_Z, value, false); tl_value_set_done() }
 function action_tl_frame_copy_bend_target(target)
 {
-	if (target != null && (!instance_exists(target) || target = tl_edit || target.type != e_tl_type.MODEL_PART || target.model_part = null || target.model_part.bend_part = null))
+	if (target != null && (!instance_exists(target) || target = tl_edit || target = tl_edit.parent || target.type != e_tl_type.MODEL_PART || target.model_part = null || target.model_part.bend_part = null))
 		return 0
 
 	render_low_drawing = -1
@@ -37,7 +37,7 @@ function action_tl_frame_copy_bend_target(target)
 
 	if (target != null)
 		for (var axis = X; axis <= Z; axis++)
-			tl_value_set(e_value.COPY_BEND_OFFSET_X + axis, tl_edit.value_inherit[e_value.BEND_ANGLE_X + axis] - target.value[e_value.BEND_ANGLE_X + axis], false)
+			tl_value_set(e_value.COPY_BEND_OFFSET_X + axis, tl_edit.parent.value_inherit[e_value.BEND_ANGLE_X + axis] - target.value[e_value.BEND_ANGLE_X + axis], false)
 
 	tl_value_set_done()
 }
@@ -46,7 +46,7 @@ function action_tl_frame_copy_bend_blend(value, add) { tl_value_set_start(action
 function action_tl_frame_copy_bend_offset(value, add) { tl_value_set_start(action_tl_frame_copy_bend_offset, true); tl_value_set(e_value.COPY_BEND_OFFSET_X + axis_edit, value, add); tl_value_set_done() }
 function action_tl_frame_limit_clamp_transform(vid)
 {
-	if (self.id = noone)
+	if (self.id = noone || tl_edit.type = e_tl_type.MODIFIER)
 		return 0
 
 	var targets = ds_map_create()

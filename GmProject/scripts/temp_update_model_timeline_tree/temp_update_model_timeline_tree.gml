@@ -77,6 +77,12 @@ function temp_update_model_timeline_tree(hobj = null)
 				if (ds_list_size(keyframe_list) = 0)
 				{
 					var unused = true;
+					for (var t = 0; t < ds_list_size(tree_list); t++)
+						if (tree_list[|t].type = e_tl_type.MODIFIER)
+						{
+							unused = false
+							break
+						}
 					
 					// Check if not hidden and exists in the new model
 					if (temp.model_file != null && ds_list_find_index(temp.model_hide_list, model_part_name) = -1)

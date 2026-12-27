@@ -41,13 +41,13 @@ function tl_keyframe_add(pos, kf = null)
 			kf.value[v] = value[v]
 
 		for (var vid = e_value.POS_X; vid <= e_value.POS_Z; vid++)
-			kf.value[vid] = tl_value_clamp_constraint(vid, tl_value_clamp(vid, kf.value[vid]), kf)
+			kf.value[vid] = tl_value_clamp_constraint(vid, tl_value_clamp(vid, kf.value[vid]))
 		for (var vid = e_value.ROT_X; vid <= e_value.ROT_Z; vid++)
-			kf.value[vid] = tl_value_clamp_constraint(vid, tl_value_clamp(vid, kf.value[vid]), kf)
+			kf.value[vid] = tl_value_clamp_constraint(vid, tl_value_clamp(vid, kf.value[vid]))
 		for (var vid = e_value.SCA_X; vid <= e_value.SCA_Z; vid++)
-			kf.value[vid] = tl_value_clamp_constraint(vid, tl_value_clamp(vid, kf.value[vid]), kf)
+			kf.value[vid] = tl_value_clamp_constraint(vid, tl_value_clamp(vid, kf.value[vid]))
 		for (var vid = e_value.BEND_ANGLE_X; vid <= e_value.BEND_ANGLE_Z; vid++)
-			kf.value[vid] = tl_value_clamp_constraint(vid, tl_value_clamp(vid, kf.value[vid]), kf)
+			kf.value[vid] = tl_value_clamp_constraint(vid, tl_value_clamp(vid, kf.value[vid]))
 		
 	}
 	

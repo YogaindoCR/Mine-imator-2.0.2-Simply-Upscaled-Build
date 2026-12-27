@@ -25,8 +25,13 @@ function menu_timeline_has_bendable_target(tl)
 
 function menu_add_timeline(tl, root, level, menu)
 {
+	if (tl != null && tl.type = e_tl_type.MODIFIER)
+		return 0
+
 	var bendtargetmenu = (menu.menu_name = "frame_editor/copy_bend/target");
-	if (tl = tl_edit && !menu.menu_include_tl_edit && !bendtargetmenu)
+	if (tl_edit != null && tl_edit.type = e_tl_type.MODIFIER && tl = tl_edit.parent)
+		return 0
+	if (tl_edit != null && (tl = tl_edit || (tl_edit.type = e_tl_type.MODIFIER && tl = tl_edit.parent)) && !menu.menu_include_tl_edit)
 		return 0
 
 	var bendabletarget = (bendtargetmenu && menu_timeline_is_bendable_target(tl))

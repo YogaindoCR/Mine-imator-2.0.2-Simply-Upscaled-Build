@@ -41,6 +41,8 @@ function tl_update_display_name()
 		}
 		else if (type = e_tl_type.CAMERA_EFFECT)
 			display_name = text_get("type/effect", text_get("frame_editor/camera_effect/" + camera_effect_name_list[|camera_effect_type]))
+		else if (type = e_tl_type.MODIFIER)
+			display_name = text_get("frame_editor/modifier_add/" + modifier_name_list[|modifier_type])
 		
 		else if (has_temp && temp != null)
 			display_name = temp.display_name

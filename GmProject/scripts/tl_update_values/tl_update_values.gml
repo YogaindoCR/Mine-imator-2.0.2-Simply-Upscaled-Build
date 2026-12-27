@@ -10,6 +10,10 @@ function tl_update_values(temppose = false)
 		keyframe_next = null
 		keyframe_animate = false
 		keyframe_value_cache_valid = false
+		if (type = e_tl_type.MODIFIER && parent != app)
+			tl_modifier_apply(parent)
+		else if (type != e_tl_type.MODIFIER)
+			tl_modifier_apply(id)
 		
 		return 0
 	}
@@ -20,9 +24,16 @@ function tl_update_values(temppose = false)
 	
 	var keyframes, left, right, sample_marker;
 	sample_marker = app.timeline_marker
-	
-	if (value[e_value.MODIFIER_FRAMESKIP] && value[e_value.MODIFIER_FRAMESKIP_VALUE] > 1)
-		sample_marker = floor(sample_marker / value[e_value.MODIFIER_FRAMESKIP_VALUE]) * value[e_value.MODIFIER_FRAMESKIP_VALUE]
+	var frameskip, frameskipvalue;
+	frameskip = value[e_value.MODIFIER_FRAMESKIP]
+	frameskipvalue = value[e_value.MODIFIER_FRAMESKIP_VALUE]
+	if (type = e_tl_type.MODIFIER && modifier_type != e_modifier.FRAMESKIP && parent != app)
+	{
+		frameskip = parent.value[e_value.MODIFIER_FRAMESKIP]
+		frameskipvalue = parent.value[e_value.MODIFIER_FRAMESKIP_VALUE]
+	}
+	if (frameskip && frameskipvalue > 1)
+		sample_marker = floor(sample_marker / frameskipvalue) * frameskipvalue
 
 	// Search fresh each time so edits, reverse playback and seeks need no cursor invalidation
 	var kfcount, nextindex;
@@ -63,6 +74,8 @@ function tl_update_values(temppose = false)
 	keyframe_value_cache_next = keyframe_next
 	keyframe_value_cache_animate = keyframe_animate
 	keyframe_value_cache_start = app.timeline_playing_start_time
+	if (type = e_tl_type.MODIFIER && parent != app)
+		tl_modifier_apply(parent)
 	
 	// Play sounds
 	if (!temppose && type = e_tl_type.AUDIO_TRACK && !hide && app.timeline_marker > app.timeline_marker_previous && app.timeline_playing && app.window_busy != "timeline/marker")

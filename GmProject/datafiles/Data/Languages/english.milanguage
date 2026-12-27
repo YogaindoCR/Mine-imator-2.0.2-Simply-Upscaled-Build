@@ -615,6 +615,7 @@
 		"point_light": "Point light",
 		"spot_light": "Spot light",
 		"area_light": "Area light",
+		"modifier": "Modifier",
 		"camera": "Camera",
 		"camera_effect": "Camera effect",
 		"effect": "%1 effect",
@@ -5364,6 +5365,27 @@
 			"scale": "Scale"
 		},
 		"constraints": "CONSTRAINTS",
+		"modifier_list": "Added modifiers",
+		"modifier_add_constraints": "Add constraint",
+		"modifier_list_constraints": "Added constraints",
+		"modifier_add_effects": "Add modifier",
+		"modifier_list_effects": "Added modifiers",
+		"modifier_add/": {
+			"path": "Follow path",
+			"ik": "Inverse kinematics",
+			"bend_ik": "Bend inverse kinematics",
+			"look_at": "Look at",
+			"copy_pos": "Copy position",
+			"copy_rot": "Copy rotation",
+			"copy_scale": "Copy scale",
+			"copy_bend": "Copy bend",
+			"limit_pos": "Limit position",
+			"limit_rot": "Limit rotation",
+			"limit_bend": "Limit bend",
+			"limit_scale": "Limit scale",
+			"frameskip": "Frame skip",
+			"shake": "Shake"
+		},
 		"follow_path": "Follow path",
 		"path": "Path timeline",
 		"path/": {
@@ -5467,6 +5489,8 @@
 		
 		"modifier" : "MODIFIERS",
 		"modifier/": {
+			"add": "Add modifier",
+			"list": "Added modifiers",
 			"shake": "Shake",
 			"shaketip": "Add a randomized noise value",
 			"shakeposition": "Position",

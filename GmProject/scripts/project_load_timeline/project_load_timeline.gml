@@ -14,6 +14,8 @@ function project_load_timeline(map)
 			typename = legacy_type_name_map[?typename]
 		
 		type = ds_list_find_index(tl_type_name_list, typename)
+		if (type = e_tl_type.MODIFIER)
+			modifier_type = clamp(value_get_real(map[?"modifier_type"], e_modifier.PATH), 0, e_modifier.amount - 1)
 		name = value_get_string(map[?"name"], name)
 		
 		temp = value_get_save_id(map[?"temp"], temp)
@@ -403,6 +405,8 @@ function project_load_timeline(map)
 		}
 		
 		parent = value_get_save_id(map[?"parent"], parent)
+		if (type = e_tl_type.MODIFIER)
+			modifier_parent = parent
 		parent_tree_index = value_get_real(map[?"parent_tree_index"], null)
 		
 		lock_bend = value_get_real(map[?"lock_bend"], lock_bend)

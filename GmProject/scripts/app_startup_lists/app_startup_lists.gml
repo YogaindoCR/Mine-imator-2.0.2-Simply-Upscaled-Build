@@ -2,7 +2,7 @@ function app_startup_lists()
 {
 	globalvar value_name_list, transition_list, transition_list_order;
 	globalvar camera_effect_name_list, camera_effect_value_range_list, camera_effect_legacy_name_list;
-	globalvar temp_type_name_list, tl_type_name_list, res_type_name_list, legacy_type_name_map;
+	globalvar temp_type_name_list, tl_type_name_list, modifier_name_list, res_type_name_list, legacy_type_name_map;
 	globalvar videotemplate_list;
 	globalvar language_english_map, language_map;
 	globalvar camera_values_list, camera_values_copy, camera_use_default_list;
@@ -525,7 +525,26 @@ function app_startup_lists()
 		"environment",
 		"structure",
 		"folder",
-		"area_light"
+		"area_light",
+		"modifier"
+	)
+
+	modifier_name_list = ds_list_create()
+	ds_list_add(modifier_name_list,
+		"path",
+		"ik",
+		"bend_ik",
+		"look_at",
+		"copy_pos",
+		"copy_rot",
+		"copy_scale",
+		"copy_bend",
+		"limit_pos",
+		"limit_rot",
+		"limit_bend",
+		"limit_scale",
+		"frameskip",
+		"shake"
 	)
 	
 	// Resource types
@@ -786,7 +805,8 @@ function app_startup_lists()
 		icons.CLOUD,
 		icons.SCENERY,
 		icons.FOLDER,
-		icons.PLANE
+		icons.PLANE,
+		icons.SETTINGS_SMALL
 	)
 	
 	timeline_icon_list_dark = ds_list_create()
@@ -816,7 +836,8 @@ function app_startup_lists()
 		icons.CLOUD,
 		icons.SCENERY,
 		icons.FOLDER,
-		icons.PLANE
+		icons.PLANE,
+		icons.SETTINGS_SMALL
 	)
 	
 	// Transform spaces

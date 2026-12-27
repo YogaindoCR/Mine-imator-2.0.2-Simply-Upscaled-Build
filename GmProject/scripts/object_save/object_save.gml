@@ -21,13 +21,25 @@ function object_save()
 	if (list_item_value != null && !list_item_value.selected)
 	{
 		with (list_item_value)
-			tl_save()
+		{
+			if (type = e_tl_type.MODIFIER)
+				with (parent)
+					tl_save()
+			else
+				tl_save()
+		}
 	}
 	else // Save selected timelines
 	{
 		with (obj_timeline)
 			if (selected)
-				tl_save()
+			{
+				if (type = e_tl_type.MODIFIER)
+					with (parent)
+						tl_save()
+				else
+					tl_save()
+			}
 	}
 	
 	project_save_objects()

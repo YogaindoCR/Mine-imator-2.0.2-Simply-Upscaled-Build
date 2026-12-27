@@ -1,0 +1,136 @@
+function tl_modifier_value_range(modifiertype)
+{
+	switch (modifiertype)
+	{
+		case e_modifier.PATH: return [ e_value.PATH_OBJ, e_value.PATH_OFFSET ]
+		case e_modifier.IK: return [ e_value.IK_TARGET, e_value.IK_ANGLE_OFFSET ]
+		case e_modifier.BEND_IK: return [ e_value.BEND_IK_TARGET, e_value.BEND_IK_INFLUENCE ]
+		case e_modifier.LOOK_AT: return [ e_value.LOOK_AT_TARGET, e_value.LOOK_AT_BLEND ]
+		case e_modifier.COPY_POS: return [ e_value.POS_TARGET, e_value.COPY_POS_OFFSET_Z ]
+		case e_modifier.COPY_ROT: return [ e_value.ROT_TARGET, e_value.COPY_ROT_OFFSET_Z ]
+		case e_modifier.COPY_SCALE: return [ e_value.SCALE_TARGET, e_value.COPY_SCALE_Z ]
+		case e_modifier.COPY_BEND: return [ e_value.COPY_BEND_TARGET, e_value.COPY_BEND_OFFSET_Z ]
+		case e_modifier.LIMIT_POS: return [ e_value.LIMIT_POS_MIN_ENABLED_X, e_value.LIMIT_POS_MAX_Z ]
+		case e_modifier.LIMIT_ROT: return [ e_value.LIMIT_ROT_MIN_ENABLED_X, e_value.LIMIT_ROT_MAX_Z ]
+		case e_modifier.LIMIT_BEND: return [ e_value.LIMIT_BEND_MIN_ENABLED_X, e_value.LIMIT_BEND_MAX_Z ]
+		case e_modifier.LIMIT_SCALE: return [ e_value.LIMIT_SCALE_MIN_ENABLED_X, e_value.LIMIT_SCALE_MAX_Z ]
+		case e_modifier.FRAMESKIP: return [ e_value.MODIFIER_FRAMESKIP, e_value.MODIFIER_FRAMESKIP_VALUE ]
+		case e_modifier.SHAKE: return [ e_value.MODIFIER_SHAKE, e_value.MODIFIER_SHAKE_KEYFRAME_INFLUENCE ]
+	}
+
+	return [ 0, -1 ]
+}
+
+function tl_modifier_value_supported(modifiertype, vid)
+{
+	var range = tl_modifier_value_range(modifiertype);
+	return (vid >= range[0] && vid <= range[1])
+}
+
+function tl_modifier_supported(target, modifiertype)
+{
+	if (target = null || !instance_exists(target) || target.type = e_tl_type.MODIFIER || target.type = e_tl_type.PATH || target.type = e_tl_type.PATH_POINT || target.type = e_tl_type.FOLDER)
+		return false
+
+	switch (modifiertype)
+	{
+		case e_modifier.PATH:
+			return target.value_type[e_value_type.TRANSFORM_POS]
+		case e_modifier.IK:
+			return (target.type = e_tl_type.MODEL_PART && target.model_part != null && target.model_part.ik_supported)
+		case e_modifier.BEND_IK:
+		case e_modifier.COPY_BEND:
+		case e_modifier.LIMIT_BEND:
+			return (target.type = e_tl_type.MODEL_PART && target.model_part != null && target.model_part.bend_part != null)
+		case e_modifier.LIMIT_POS:
+			return target.value_type[e_value_type.TRANSFORM_POS]
+		case e_modifier.LIMIT_ROT:
+			return target.value_type[e_value_type.TRANSFORM_ROT]
+		case e_modifier.LIMIT_SCALE:
+		case e_modifier.COPY_SCALE:
+			return target.value_type[e_value_type.TRANSFORM_SCA]
+		case e_modifier.COPY_ROT:
+			return target.value_type[e_value_type.TRANSFORM_ROT]
+		case e_modifier.COPY_POS:
+		case e_modifier.LOOK_AT:
+		case e_modifier.FRAMESKIP:
+		case e_modifier.SHAKE:
+			return target.value_type[e_value_type.TRANSFORM]
+	}
+
+	return false
+}
+
+function tl_modifier_find(target, modifiertype)
+{
+	if (target = null || !instance_exists(target))
+		return null
+
+	for (var i = 0; i < ds_list_size(target.tree_list); i++)
+	{
+		var child = target.tree_list[|i];
+		if (child.type = e_tl_type.MODIFIER && child.modifier_type = modifiertype)
+			return child
+	}
+
+	return null
+}
+
+/// @desc Copies the values of the modifier children into the target, channels without a modifier are set to default.
+function tl_modifier_apply(target, modifiertype = -1)
+{
+	if (target = null || !instance_exists(target) || target.type = e_tl_type.MODIFIER)
+		return 0
+
+	// Find the active modifier of each type
+	var sources = array_create(e_modifier.amount, null);
+	for (var i = 0; i < ds_list_size(target.tree_list); i++)
+	{
+		var child = target.tree_list[|i];
+		if (child.type = e_tl_type.MODIFIER && child.parent = target && !child.hide)
+			sources[child.modifier_type] = child
+	}
+
+	// Only invalidate the target if a value differs
+	var changed = false;
+	for (var i = 0; i < e_modifier.amount; i++)
+	{
+		if (modifiertype >= 0 && i != modifiertype)
+			continue
+
+		var range, source;
+		range = tl_modifier_value_range(i)
+		source = sources[i]
+		for (var vid = range[0]; vid <= range[1]; vid++)
+		{
+			var val = (source != null ? source.value[vid] : target.value_default[vid]);
+			if (target.value[vid] != val)
+			{
+				target.value[vid] = val
+				changed = true
+			}
+		}
+	}
+
+	if (changed)
+		target.update_matrix = true
+}
+
+function tl_modifier_update_values(temppose = false)
+{
+	with (obj_timeline)
+		if (type = e_tl_type.MODIFIER && modifier_type = e_modifier.FRAMESKIP)
+			tl_update_values(temppose)
+
+	with (obj_timeline)
+		if (type != e_tl_type.MODIFIER)
+			tl_modifier_apply(id, e_modifier.FRAMESKIP)
+
+	with (obj_timeline)
+		if (type = e_tl_type.MODIFIER && modifier_type != e_modifier.FRAMESKIP)
+			tl_update_values(temppose)
+
+	with (obj_timeline)
+		if (type != e_tl_type.MODIFIER)
+			tl_modifier_apply(id)
+}

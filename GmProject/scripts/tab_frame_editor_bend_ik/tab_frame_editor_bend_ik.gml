@@ -1,7 +1,7 @@
 /// tab_frame_editor_bend_ik()
 function tab_frame_editor_bend_ik()
 {
-	if (tl_edit.type != e_tl_type.MODEL_PART || !tl_edit.value_type[e_value_type.TRANSFORM_BEND] || tl_edit.model_part = null)
+	if (tl_edit.type != e_tl_type.MODIFIER || tl_edit.modifier_type != e_modifier.BEND_IK || tl_edit.parent.model_part = null || tl_edit.parent.model_part.bend_part = null)
 		return 0
 
 	tab_control_switch()

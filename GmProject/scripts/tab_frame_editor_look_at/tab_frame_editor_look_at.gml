@@ -5,7 +5,7 @@ function tab_frame_editor_look_at()
 	var axismap = [X, (setting_z_is_up ? Y : Z), (setting_z_is_up ? Z : Y)];
 	var offsetactions = [action_tl_frame_look_at_offset_x, action_tl_frame_look_at_offset_y, action_tl_frame_look_at_offset_z];
 	
-	if (tl_edit.type = e_tl_type.PATH_POINT)
+	if (tl_edit.type != e_tl_type.MODIFIER || tl_edit.modifier_type != e_modifier.LOOK_AT)
 		return 0
 		
 	tab_control_switch()

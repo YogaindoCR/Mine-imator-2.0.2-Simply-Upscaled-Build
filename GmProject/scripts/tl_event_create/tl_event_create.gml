@@ -28,6 +28,7 @@ function tl_event_create()
 	loaded = false
 	
 	type = null
+	modifier_type = e_modifier.PATH
 	type_name = ""
 	name = ""
 	display_name = ""
@@ -163,6 +164,7 @@ function tl_event_create()
 	level = 0
 	level_display = []
 	parent = null
+	modifier_parent = null
 	parent_filter = null
 	parent_is_selected = false
 	child_is_animated = false

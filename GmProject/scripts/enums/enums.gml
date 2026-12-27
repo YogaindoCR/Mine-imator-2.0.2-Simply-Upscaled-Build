@@ -43,7 +43,8 @@ function enums()
 		FORMAT_200_PRE_1	= 33,
 		FORMAT_200_PRE_5	= 34,
 		FORMAT_CTB_106		= 35,
-		FORMAT_210			= 36
+		FORMAT_210			= 36,
+		FORMAT_SU_1100		= 37 // Simply Upscaled formats, SU_<build version>
 	}
 	
 	// Mine-imator settings format
@@ -675,8 +676,28 @@ function enums()
 		STRUCTURE,
 		FOLDER,
 		AREA_LIGHT,
+		MODIFIER,
 		amount
 	} // Update app_startup_lists() when adding types
+
+	enum e_modifier
+	{
+		PATH,
+		IK,
+		BEND_IK,
+		LOOK_AT,
+		COPY_POS,
+		COPY_ROT,
+		COPY_SCALE,
+		COPY_BEND,
+		LIMIT_POS,
+		LIMIT_ROT,
+		LIMIT_BEND,
+		LIMIT_SCALE,
+		FRAMESKIP,
+		SHAKE,
+		amount
+	}
 	
 	// Resource types
 	enum e_res_type

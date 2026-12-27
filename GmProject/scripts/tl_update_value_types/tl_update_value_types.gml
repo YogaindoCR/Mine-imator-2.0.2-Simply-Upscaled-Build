@@ -23,6 +23,8 @@ function tl_update_value_types()
 	
 	// Keyframe settings
 	value_type[e_value_type.KEYFRAME] = true
+	if (type = e_tl_type.MODIFIER)
+		return 0
 	
 	// Environment
 	if (type = e_tl_type.ENVIRONMENT)

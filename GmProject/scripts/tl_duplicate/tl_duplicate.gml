@@ -83,6 +83,8 @@ function tl_duplicate()
 				ds_list_add(other.tree_list, tl_duplicate())
 			
 			tree_list[|t].parent = id
+			if (tree_list[|t].type = e_tl_type.MODIFIER)
+				tree_list[|t].modifier_parent = id
 		}
 		
 		// Copy body part references

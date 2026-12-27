@@ -5,6 +5,7 @@ function tl_copy(to)
 	to.keyframe_value_cache_valid = false
 
 	to.type = type
+	to.modifier_type = modifier_type
 	to.name = name
 	to.temp = temp
 	to.has_temp = has_temp
@@ -19,6 +20,7 @@ function tl_copy(to)
 	to.lock_bend = lock_bend
 	to.part_mixing_shapes = part_mixing_shapes
 	to.parent = parent
+	to.modifier_parent = modifier_parent
 	to.tree_extend = tree_extend
 	
 	if (object_index = obj_timeline)

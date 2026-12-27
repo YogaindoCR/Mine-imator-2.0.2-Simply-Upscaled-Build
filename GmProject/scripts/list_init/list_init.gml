@@ -45,6 +45,51 @@ function list_init(name)
 	
 	switch (name)
 	{
+		case "frame_editor/modifier_add_constraints":
+		case "frame_editor/modifier_add_effects":
+		{
+			var target = tl_edit;
+			if (target.type = e_tl_type.MODIFIER)
+				target = target.parent
+
+			var isconstraint = (name = "frame_editor/modifier_add_constraints");
+			var firsttype = (isconstraint ? e_modifier.PATH : e_modifier.FRAMESKIP);
+			var lasttype = (isconstraint ? e_modifier.LIMIT_SCALE : e_modifier.SHAKE);
+			for (var modifiertype = firsttype; modifiertype <= lasttype; modifiertype++)
+			{
+				if (!tl_modifier_supported(target, modifiertype))
+					continue
+
+				menu_add_item(modifiertype, text_get("frame_editor/modifier_add/" + modifier_name_list[|modifiertype]))
+				if (tl_modifier_find(target, modifiertype) != null)
+					list_item_last.disabled = true
+			}
+
+			return list_init_end()
+		}
+
+		case "frame_editor/modifier_list_constraints":
+		case "frame_editor/modifier_list_effects":
+		{
+			var target = tl_edit;
+			if (target.type = e_tl_type.MODIFIER)
+				target = target.parent
+
+			for (var i = 0; i < ds_list_size(target.tree_list); i++)
+			{
+				var child = target.tree_list[|i];
+				if (child.type != e_tl_type.MODIFIER)
+					continue
+
+				if ((name = "frame_editor/modifier_list_constraints") != (child.modifier_type < e_modifier.FRAMESKIP))
+					continue
+
+				menu_add_item(child, child.display_name, null, timeline_icon_list[|child.type])
+			}
+
+			return list_init_end()
+		}
+
 		// Build structure
 		case "build_tool/structure":
 		{

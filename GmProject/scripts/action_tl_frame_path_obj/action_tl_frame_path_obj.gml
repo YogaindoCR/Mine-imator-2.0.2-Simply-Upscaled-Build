@@ -38,11 +38,15 @@ function action_tl_frame_path_obj(path)
 	{
 		with (obj_timeline)
 		{
-			if (selected && ds_list_size(keyframe_list) = 0)
+			var path_timeline = (type = e_tl_type.MODIFIER ? parent : id);
+			if (selected && (type != e_tl_type.MODIFIER || modifier_type = e_modifier.PATH) && ds_list_size(path_timeline.keyframe_list) = 0)
 			{
-				array_add(targets, id)
-				array_add(oldpos, tl_value_get_vec3(e_value.POS_X), false)
-				array_add(olddefault, tl_value_get_vec3(e_value.POS_X, true), false)
+				array_add(targets, path_timeline)
+				with (path_timeline)
+				{
+					array_add(oldpos, tl_value_get_vec3(e_value.POS_X), false)
+					array_add(olddefault, tl_value_get_vec3(e_value.POS_X, true), false)
+				}
 			}
 		}
 	}

@@ -8,7 +8,7 @@ function action_tl_parent_tree(hobj, newparent, newindex)
 	{
 		with (tree_list[|t])
 		{
-			if (selected && part_of = null && id != newparent && !tl_has_child(newparent) && !moved)
+			if (selected && type != e_tl_type.MODIFIER && part_of = null && id != newparent && !tl_has_child(newparent) && !moved)
 			{
 				if (hobj != null)
 				{

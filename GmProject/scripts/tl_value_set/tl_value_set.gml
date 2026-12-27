@@ -172,8 +172,11 @@ function tl_value_set(vid = undefined, val = undefined, add = false, mul = false
 	{
 		cam_goalzoom = null
 		keyframe_value_cache_valid = false
-		tl_update_values()
 	}
+	tl_modifier_update_values()
+	with (obj_timeline)
+		if (type != e_tl_type.MODIFIER)
+			tl_update_values()
 		
 	with (app)
 	{

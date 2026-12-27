@@ -1,6 +1,25 @@
 /// tab_frame_editor_modifier()
 function tab_frame_editor_modifier()
 {
+	if (tl_edit.type != e_tl_type.MODIFIER)
+	{
+		if (!tl_edit.value_type[e_value_type.TRANSFORM])
+			return 0
+
+		tab_control_menu()
+		draw_button_menu("frame_editor/modifier_add_effects", e_menu.LIST, dx, dy, dw, 24, null, "+", action_tl_modifier_add)
+		tab_next()
+		tab_control_menu()
+		draw_button_menu("frame_editor/modifier_list_effects", e_menu.LIST, dx, dy, dw, 24, null, text_get("frame_editor/modifier_list"), action_tl_select_single)
+		tab_next()
+		return 0
+	}
+
+	if (tl_edit.modifier_type != e_modifier.FRAMESKIP && tl_edit.modifier_type != e_modifier.SHAKE)
+		return 0
+
+	if (tl_edit.modifier_type = e_modifier.FRAMESKIP)
+	{
 	tab_control_switch()
 	draw_switch("frame_editor/modifier/frame_skip", dx, dy, tl_edit.value[e_value.MODIFIER_FRAMESKIP], action_tl_frame_modifier_frameskip)
 	tab_next()
@@ -11,6 +30,9 @@ function tab_frame_editor_modifier()
 		tab_next()
 	}
 
+	}
+	if (tl_edit.modifier_type = e_modifier.SHAKE)
+	{
 	tab_control_switch()
 	draw_button_collapse("frame_editor/modifier/shake", collapse_map[?"frame_editor/modifier/shake"], action_tl_frame_modifier_shake, tl_edit.value[e_value.MODIFIER_SHAKE], "frame_editor/modifier/shake")
 	tab_next()
@@ -69,5 +91,6 @@ function tab_frame_editor_modifier()
 		tab_next()
 		
 		tab_collapse_end()
+	}
 	}
 }

@@ -3,6 +3,8 @@
 function tl_update_type_name()
 {
 	type_name = text_get("type/" + tl_type_name_list[|type])
+	if (type = e_tl_type.MODIFIER)
+		type_name = text_get("frame_editor/modifier_add/" + modifier_name_list[|modifier_type])
 	
 	if (part_of != null)
 	{
