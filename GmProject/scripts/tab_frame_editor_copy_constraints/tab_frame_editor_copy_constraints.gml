@@ -15,11 +15,7 @@ function tab_frame_editor_copy_constraints()
 	var target_text;
 	if (tl_edit.modifier_type = e_modifier.COPY_POS)
 	{
-	tab_control_switch()
-	draw_button_collapse("frame_editor/copy_position", collapse_map[?"frame_editor/copy_position"], null, true, "frame_editor/copy_position")
-	tab_next()
-	
-	if (collapse_map[?"frame_editor/copy_position"])
+	if (frame_editor_child_section("frame_editor/copy_position", "frame_editor/copy_position"))
 	{
 		tab_collapse_start()
 		target_text = (tl_edit.value[e_value.POS_TARGET] != null ? tl_edit.value[e_value.POS_TARGET].display_name : text_get("list/none"))
@@ -68,10 +64,7 @@ function tab_frame_editor_copy_constraints()
 	}
 	if (tl_edit.modifier_type = e_modifier.COPY_ROT)
 	{
-	tab_control_switch()
-	draw_button_collapse("frame_editor/copy_rotation", collapse_map[?"frame_editor/copy_rotation"], null, true, "frame_editor/copy_rotation")
-	tab_next()
-	if (collapse_map[?"frame_editor/copy_rotation"])
+	if (frame_editor_child_section("frame_editor/copy_rotation", "frame_editor/copy_rotation"))
 	{
 		tab_collapse_start()
 		
@@ -132,11 +125,7 @@ function tab_frame_editor_copy_constraints()
 	}
 	if (tl_edit.modifier_type = e_modifier.COPY_SCALE)
 	{
-	tab_control_switch()
-	draw_button_collapse("frame_editor/copy_scale", collapse_map[?"frame_editor/copy_scale"], null, true, "frame_editor/copy_scale")
-	tab_next()
-	
-	if (collapse_map[?"frame_editor/copy_scale"])
+	if (frame_editor_child_section("frame_editor/copy_scale", "frame_editor/copy_scale"))
 	{
 		tab_collapse_start()
 		target_text = (tl_edit.value[e_value.SCALE_TARGET] != null ? tl_edit.value[e_value.SCALE_TARGET].display_name : text_get("list/none"))
@@ -163,11 +152,7 @@ function tab_frame_editor_copy_constraints()
 	}
 	if (tl_edit.modifier_type = e_modifier.COPY_BEND && tl_edit.parent.type = e_tl_type.MODEL_PART && tl_edit.parent.model_part != null && tl_edit.parent.model_part.bend_part != null)
 	{
-		tab_control_switch()
-		draw_button_collapse("frame_editor/copy_bend", collapse_map[?"frame_editor/copy_bend"], null, true, "frame_editor/copy_bend")
-		tab_next()
-
-		if (collapse_map[?"frame_editor/copy_bend"])
+		if (frame_editor_child_section("frame_editor/copy_bend", "frame_editor/copy_bend"))
 		{
 			tab_collapse_start()
 			target_text = (tl_edit.value[e_value.COPY_BEND_TARGET] != null ? tl_edit.value[e_value.COPY_BEND_TARGET].display_name : text_get("list/none"))

@@ -96,6 +96,7 @@ function draw_textfield_group(name, xx, yy, wid, mul, minval, maxval, snapval, s
 	for (var i = 0; i < amount; i++)
 	{
 		field = textfield_group[i]
+		var controlname = frame_editor_control_id(field[e_textfield_group.NAME]);
 		axis_edit = field[e_textfield_group.AXIS]
 		boxhei = hei
 		boxwid = fieldwid
@@ -196,7 +197,7 @@ function draw_textfield_group(name, xx, yy, wid, mul, minval, maxval, snapval, s
 		}
 		
 		active = (active || window_focus = string(field[e_textfield_group.TEXTBOX]))
-		microani_update(mouseon, mouseon && mouse_left, window_focus = string(field[e_textfield_group.TEXTBOX]) || (window_busy = field[e_textfield_group.NAME] + "/drag") || (window_busy = field[e_textfield_group.NAME] + "/press"), false, active)
+		microani_update(mouseon, mouseon && mouse_left, window_focus = string(field[e_textfield_group.TEXTBOX]) || (window_busy = controlname + "/drag") || (window_busy = controlname + "/press"), false, active)
 		
 		// Textbox
 		draw_set_font(font_digits)
@@ -219,11 +220,11 @@ function draw_textfield_group(name, xx, yy, wid, mul, minval, maxval, snapval, s
 			mouse_cursor = cr_size_we
 	
 			if (mouse_left_pressed)
-				window_busy = field[e_textfield_group.NAME] + "/press"
+				window_busy = controlname + "/press"
 		}
 		
 		// Mouse pressed
-		if (window_busy = field[e_textfield_group.NAME] + "/press")
+		if (window_busy = controlname + "/press")
 		{
 			mouse_cursor = cr_size_we
 			
@@ -236,12 +237,12 @@ function draw_textfield_group(name, xx, yy, wid, mul, minval, maxval, snapval, s
 			else if (mouse_dx != 0)
 			{
 				dragger_drag_value = field[e_textfield_group.VALUE]
-				window_busy = field[e_textfield_group.NAME] + "/drag" // Start dragging
+				window_busy = controlname + "/drag" // Start dragging
 			}
 		}
 		
 		// Is dragging
-		if (window_busy = field[e_textfield_group.NAME] + "/drag")
+		if (window_busy = controlname + "/drag")
 		{ 
 			mouse_cursor = cr_none
 			dragger_drag_value += (mouse_x - mouse_click_x) * (field[e_textfield_group.MUL] = null ? mul : field[e_textfield_group.MUL]) * dragger_multiplier
@@ -283,7 +284,7 @@ function draw_textfield_group(name, xx, yy, wid, mul, minval, maxval, snapval, s
 		}
 		
 		// Idle update
-		if (window_busy != field[e_textfield_group.NAME] + "/press" && window_focus != string(field[e_textfield_group.TEXTBOX]) && is_undefined(fieldupdate))
+		if (window_busy != controlname + "/press" && window_focus != string(field[e_textfield_group.TEXTBOX]) && is_undefined(fieldupdate))
 			field[e_textfield_group.TEXTBOX].text = string_decimals(field[e_textfield_group.VALUE])
 		
 		if (vertical)

@@ -4,11 +4,7 @@ function tab_frame_editor_path()
 		return 0
 	
 	// Follow path
-	tab_control_switch()
-	draw_button_collapse("frame_editor/follow_path", collapse_map[?"frame_editor/follow_path"], null, true, "frame_editor/follow_path")
-	tab_next()
-	
-	if (collapse_map[?"frame_editor/follow_path"])
+	if (frame_editor_child_section("frame_editor/follow_path", "frame_editor/follow_path"))
 	{
 		tab_collapse_start()
 		

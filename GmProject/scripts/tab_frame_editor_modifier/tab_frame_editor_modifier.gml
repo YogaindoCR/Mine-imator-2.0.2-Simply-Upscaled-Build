@@ -9,6 +9,7 @@ function tab_frame_editor_modifier()
 		tab_control_menu()
 		draw_button_menu("frame_editor/modifier_add_effects", e_menu.LIST, dx, dy, dw, 24, null, "+", action_tl_modifier_add)
 		tab_next()
+		tab_frame_editor_modifier_tree(e_modifier.FRAMESKIP, e_modifier.SHAKE)
 		return 0
 	}
 
@@ -24,7 +25,7 @@ function tab_frame_editor_modifier()
 	if (tl_edit.modifier_type = e_modifier.FRAMESKIP)
 	{
 	tab_control_switch()
-	draw_switch("frame_editor/modifier/frame_skip", dx, dy, tl_edit.value[e_value.MODIFIER_FRAMESKIP], action_tl_frame_modifier_frameskip)
+	draw_switch(frame_inline_target != null ? "frame_editor/enabled" : "frame_editor/modifier/frame_skip", dx, dy, tl_edit.value[e_value.MODIFIER_FRAMESKIP], action_tl_frame_modifier_frameskip)
 	tab_next()
 	if (tl_edit.value[e_value.MODIFIER_FRAMESKIP])
 	{
@@ -37,11 +38,15 @@ function tab_frame_editor_modifier()
 	if (tl_edit.modifier_type = e_modifier.SHAKE)
 	{
 	tab_control_switch()
-	draw_button_collapse("frame_editor/modifier/shake", collapse_map[?"frame_editor/modifier/shake"], action_tl_frame_modifier_shake, tl_edit.value[e_value.MODIFIER_SHAKE], "frame_editor/modifier/shake")
+	if (frame_inline_target != null)
+		draw_switch("frame_editor/enabled", dx, dy, tl_edit.value[e_value.MODIFIER_SHAKE], action_tl_frame_modifier_shake)
+	else
+		draw_button_collapse("frame_editor/modifier/shake", collapse_map[?"frame_editor/modifier/shake"], action_tl_frame_modifier_shake, tl_edit.value[e_value.MODIFIER_SHAKE], "frame_editor/modifier/shake")
 	tab_next()
-	if (collapse_map[?"frame_editor/modifier/shake"] && tl_edit.value[e_value.MODIFIER_SHAKE])
+	if ((frame_inline_target != null || collapse_map[?"frame_editor/modifier/shake"]) && tl_edit.value[e_value.MODIFIER_SHAKE])
 	{
-		tab_collapse_start()
+		if (frame_inline_target = null)
+			tab_collapse_start()
 		
 		tab_control_switch()
 		draw_switch("frame_editor/modifier/shakeposition", dx, dy, tl_edit.value[e_value.MODIFIER_SHAKE_POSITION], action_tl_frame_modifier_shake_position)
@@ -93,8 +98,141 @@ function tab_frame_editor_modifier()
 		draw_dragger("frame_editor/modifier/shakekeyframeinfluence", dx, dy, dragger_width, tl_edit.value[e_value.MODIFIER_SHAKE_KEYFRAME_INFLUENCE] * 100, 1, -100, 100, 0, 0.1, tab.modifier.tbx_modifier_shake_keyframe_influence, action_tl_frame_modifier_shake_keyframe_influence, null, true, false, "frame_editor/modifier/shakekeyframeinfluencetip")
 		tab_next()
 		
-		tab_collapse_end()
+		if (frame_inline_target = null)
+			tab_collapse_end()
 	}
+	}
+}
+
+function frame_editor_inline_valid(owner, target)
+{
+	if (owner = null || target = null || !instance_exists(owner) || !instance_exists(target) || tl_edit != owner || !owner.selected)
+		return false
+	if (target.type = e_tl_type.MODIFIER)
+		return target.parent = owner
+	if (target.type != e_tl_type.CAMERA_EFFECT || owner.type != e_tl_type.CAMERA)
+		return false
+
+	var parent = target.parent;
+	while (parent != null && parent != app && instance_exists(parent))
+	{
+		if (parent.type = e_tl_type.CAMERA)
+			return parent = owner
+		parent = parent.parent
+	}
+	return false
+}
+
+function frame_editor_inline_begin(owner, target)
+{
+	frame_inline_owner = owner
+	frame_inline_target = target
+	tl_edit = target
+}
+
+function frame_editor_inline_end()
+{
+	tl_edit = frame_inline_owner
+	frame_inline_owner = null
+	frame_inline_target = null
+}
+
+function frame_editor_control_id(name)
+{
+	if (frame_inline_target != null && frame_inline_target.type = e_tl_type.CAMERA_EFFECT)
+		return name + "/inline/" + string(frame_inline_target.id)
+	return name
+}
+
+function frame_editor_textbox(textbox)
+{
+	if (frame_inline_target = null || frame_inline_target.type != e_tl_type.CAMERA_EFFECT || textbox.frame_editor_textbox_owner = frame_inline_target)
+		return textbox
+
+	if (frame_inline_target.frame_editor_textboxes = null)
+		frame_inline_target.frame_editor_textboxes = ds_map_create()
+
+	var boxes = frame_inline_target.frame_editor_textboxes;
+	var key = string(textbox);
+	var copy = boxes[?key];
+	if (is_undefined(copy))
+	{
+		copy = new_textbox(textbox.single_line, textbox.max_chars, textbox.filter_chars)
+		copy.read_only = textbox.read_only
+		copy.replace_char = textbox.replace_char
+		copy.select_on_focus = textbox.select_on_focus
+		copy.color_selected = textbox.color_selected
+		copy.color_selection = textbox.color_selection
+		copy.suffix = textbox.suffix
+		copy.frame_editor_textbox_owner = frame_inline_target
+		boxes[?key] = copy
+	}
+	return copy
+}
+
+function frame_editor_child_section(name, caption, tip = "")
+{
+	if (frame_inline_target != null)
+		return true
+
+	tab_control_switch()
+	draw_button_collapse(name, collapse_map[?name], null, true, caption, tip)
+	tab_next()
+	return collapse_map[?name]
+}
+
+function frame_editor_tree_row(target, active)
+{
+	tab_control(ui_small_height)
+	var mouseon = content_mouseon && app_mouse_box(dx, dy, dw, ui_small_height);
+	var clicked = draw_button_icon("frame_tree/" + string(target.id), dx - 8, dy + ui_small_height / 2 - 10, 20, 20, active, null, null, false, "", spr_chevron_ani);
+	if (mouseon)
+	{
+		mouse_cursor = cr_handpoint
+		if (mouse_left_released)
+		{
+			clicked = true
+			app_mouse_clear()
+		}
+	}
+	draw_set_font(font_label)
+	draw_label(string_limit(target.display_name, max(0, dw - 16)), dx + 16, dy + ui_small_height / 2, fa_left, fa_middle, active ? c_accent : c_text_secondary, active ? a_accent : a_text_secondary)
+	tab_next()
+	return clicked
+}
+
+function frame_editor_modifier_select_inline(modifier)
+{
+	modifier.frame_editor_tree_open = true
+}
+
+function tab_frame_editor_modifier_tree(firsttype, lasttype)
+{
+	var owner = tl_edit;
+	for (var i = 0; i < ds_list_size(owner.tree_list); i++)
+	{
+		var child = owner.tree_list[|i];
+		if (child.type != e_tl_type.MODIFIER || child.parent != owner || child.modifier_type < firsttype || child.modifier_type > lasttype)
+			continue
+		if (frame_editor_tree_row(child, child.frame_editor_tree_open))
+			child.frame_editor_tree_open = !child.frame_editor_tree_open
+		if (child.frame_editor_tree_open)
+		{
+			frame_editor_inline_begin(owner, child)
+			collapse_ani = 1
+			if (firsttype = e_modifier.PATH)
+				tab_frame_editor_constraints()
+			else
+			{
+				tab_collapse_start()
+				if (firsttype = e_modifier.FRAMESKIP)
+					tab_frame_editor_modifier()
+				else
+					tab_frame_editor_modifier_fog(child.modifier_type)
+				tab_collapse_end()
+			}
+			frame_editor_inline_end()
+		}
 	}
 }
 

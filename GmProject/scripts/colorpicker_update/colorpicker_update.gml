@@ -45,9 +45,20 @@ function colorpicker_update(control, color, gethsb)
 	if (control != colorpicker.tbx_hexadecimal)
 		colorpicker.tbx_hexadecimal.text = color_to_hex(colorpicker.color)
 	
+	if (colorpicker.inline_target != null)
+	{
+		if (!frame_editor_inline_valid(colorpicker.inline_owner, colorpicker.inline_target) || save_id_get(colorpicker.inline_target) != colorpicker.inline_save_id)
+		{
+			log("Inline edit cancelled", "The selected item is no longer available")
+			return 0
+		}
+		frame_editor_inline_begin(colorpicker.inline_owner, colorpicker.inline_target)
+	}
 	camera_effect_type_edit = colorpicker.camera_effect_edit_type
 	biome_color_edit = colorpicker.value_biome_color_edit
 	script_execute(colorpicker.value_script, colorpicker.color)
 	biome_color_edit = null
 	camera_effect_type_edit = null
+	if (colorpicker.inline_target != null)
+		frame_editor_inline_end()
 }

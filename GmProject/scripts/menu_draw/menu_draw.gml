@@ -312,7 +312,19 @@ function menu_draw()
 			
 			list_destroy(m.menu_list)
 			
-			m.menu_list = menu_timeline_init(m)
+			var inlinevalid = (m.menu_inline_target = null || (frame_editor_inline_valid(m.menu_inline_owner, m.menu_inline_target) && save_id_get(m.menu_inline_target) = m.menu_inline_save_id));
+			if (inlinevalid && m.menu_inline_target != null)
+				frame_editor_inline_begin(m.menu_inline_owner, m.menu_inline_target)
+			if (inlinevalid)
+				m.menu_list = menu_timeline_init(m)
+			else
+			{
+				log("Inline edit cancelled", "The selected item is no longer available")
+				m.menu_ani_type = "hide"
+				m.menu_list = menu_timeline_init(m)
+			}
+			if (inlinevalid && m.menu_inline_target != null)
+				frame_editor_inline_end()
 			m.menu_amount = ds_list_size(m.menu_list.item)
 			m.menu_item_extend = null
 			m.menu_list.show_ticks = false
@@ -359,6 +371,9 @@ function menu_draw()
 					list_item_temp_edit = m.menu_temp_edit
 					
 					list_item_camera_effect_edit_type = m.menu_camera_effect_edit_type
+					list_item_inline_owner = m.menu_inline_owner
+					list_item_inline_target = m.menu_inline_target
+					list_item_inline_save_id = m.menu_inline_save_id
 					
 					for (var j = 0; j < m.menu_amount; j++)
 					{

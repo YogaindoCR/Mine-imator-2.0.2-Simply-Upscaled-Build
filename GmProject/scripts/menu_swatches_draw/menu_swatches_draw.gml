@@ -24,6 +24,9 @@ function menu_swatches_draw()
 					list_item_script = action_value_mix_color
 				
 				list_item_script_value = swatch.colors[c]
+				list_item_inline_owner = context_menu_inline_owner
+				list_item_inline_target = context_menu_inline_target
+				list_item_inline_save_id = context_menu_inline_save_id
 				
 				context_menu_close()
 				app_mouse_clear()

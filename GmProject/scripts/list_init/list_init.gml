@@ -1656,6 +1656,7 @@ function list_init(name)
 		}
 		
 		// Camera effect
+		case "frame_editor/camera_effect/add":
 		case "timeline_editor/effect":
 		{
 			for (var i = 0; i < e_cam_fx.amount; i++)

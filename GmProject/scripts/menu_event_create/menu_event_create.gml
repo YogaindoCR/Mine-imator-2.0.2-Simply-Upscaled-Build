@@ -35,6 +35,9 @@ function menu_event_create()
 	menu_temp_edit = null
 	menu_include_tl_edit = true
 	menu_camera_effect_edit_type = null
+	menu_inline_owner = null
+	menu_inline_target = null
+	menu_inline_save_id = ""
 	
 	menu_item_extend = null
 	menu_count = 0

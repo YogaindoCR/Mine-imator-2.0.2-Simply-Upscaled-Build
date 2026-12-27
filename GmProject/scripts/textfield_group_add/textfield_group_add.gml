@@ -12,6 +12,7 @@
 
 function textfield_group_add(name, value, def, script, axis, textbox, icon = null, mul = null, minval = null, maxval = null, caption = null)
 {
+	textbox = frame_editor_textbox(textbox)
 	array_add(textfield_group, [ name, value, def, script, axis, textbox, icon, mul, minval, maxval, caption ], false)
 
 	if (textbox_jump)

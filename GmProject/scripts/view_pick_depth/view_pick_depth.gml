@@ -32,9 +32,18 @@ function view_pick_depth(view, cam)
 			viewdepth = clamp(round(view_pick_raycast_result[e_raycast.DEPTH]), 0, project_render_distance)
 	}
 
-	camera_effect_type_edit = e_cam_fx.DOF
-	action_tl_frame_cam_fx_dof_pick_depth(viewdepth)
-	camera_effect_type_edit = null
+	if (frame_depth_target = null || (frame_editor_inline_valid(frame_depth_owner, frame_depth_target) && save_id_get(frame_depth_target) = frame_depth_save_id))
+	{
+		if (frame_depth_target != null)
+			frame_editor_inline_begin(frame_depth_owner, frame_depth_target)
+		camera_effect_type_edit = e_cam_fx.DOF
+		action_tl_frame_cam_fx_dof_pick_depth(viewdepth)
+		camera_effect_type_edit = null
+		if (frame_depth_target != null)
+			frame_editor_inline_end()
+	}
+	else
+		log("Inline edit cancelled", "The selected item is no longer available")
 
 	render_samples = -1
 }

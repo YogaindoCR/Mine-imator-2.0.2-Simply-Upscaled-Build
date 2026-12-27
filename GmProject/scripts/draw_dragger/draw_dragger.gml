@@ -17,6 +17,8 @@
 
 function draw_dragger(name, xx, yy, wid, value, mul, minval, maxval, def, snapval, tbx, script, capwidth = null, showcaption = true, disabled = false, tip = "")
 {
+	var controlname = frame_editor_control_id(name);
+	tbx = frame_editor_textbox(tbx)
 	var hei, caption, fieldx, dragmouseon;
 	
 	hei = ui_small_height
@@ -50,10 +52,10 @@ function draw_dragger(name, xx, yy, wid, value, mul, minval, maxval, def, snapva
 	
 	// Drag
 	if (dragmouseon && mouse_left_pressed)
-		window_focus = name + "press"
+		window_focus = controlname + "press"
 	
 	// Mouse pressed
-	if (window_focus = name + "press")
+	if (window_focus = controlname + "press")
 	{
 		mouse_cursor = cr_size_we
 		
@@ -73,13 +75,13 @@ function draw_dragger(name, xx, yy, wid, value, mul, minval, maxval, def, snapva
 		else if (mouse_dx != 0)
 		{
 			dragger_drag_value = value
-			window_busy = name + "/drag" // Start dragging
+			window_busy = controlname + "/drag" // Start dragging
 			window_focus = ""
 		}
 	}
 	
 	// Is dragging
-	if (window_busy = name + "/drag")
+	if (window_busy = controlname + "/drag")
 	{
 		mouse_cursor = cr_none
 		dragger_drag_value += (mouse_x - mouse_click_x) * mul * dragger_multiplier
@@ -120,7 +122,7 @@ function draw_dragger(name, xx, yy, wid, value, mul, minval, maxval, def, snapva
 		draw_box(fieldx, yy, wid * perc, hei, false, c_accent_hover, a_accent_overlay)
 	}
 	
-	if (window_busy = name + "/drag")
+	if (window_busy = controlname + "/drag")
 		current_microani.active.value = true
 	
 	// Set cursor
@@ -146,6 +148,6 @@ function draw_dragger(name, xx, yy, wid, value, mul, minval, maxval, def, snapva
 	}
 	
 	// Idle
-	if (window_busy != name + "/drag" && window_busy != name + "/press" && window_focus != string(tbx))
+	if (window_busy != controlname + "/drag" && window_busy != controlname + "/press" && window_focus != string(tbx))
 		tbx.text = string_decimals(value)
 }

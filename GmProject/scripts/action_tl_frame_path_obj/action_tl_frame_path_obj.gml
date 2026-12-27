@@ -39,7 +39,7 @@ function action_tl_frame_path_obj(path)
 		with (obj_timeline)
 		{
 			var path_timeline = (type = e_tl_type.MODIFIER ? parent : id);
-			if (selected && (type != e_tl_type.MODIFIER || modifier_type = e_modifier.PATH) && ds_list_size(path_timeline.keyframe_list) = 0)
+			if ((frame_inline_target != null ? id = frame_inline_target : selected) && (type != e_tl_type.MODIFIER || modifier_type = e_modifier.PATH) && ds_list_size(path_timeline.keyframe_list) = 0)
 			{
 				array_add(targets, path_timeline)
 				with (path_timeline)

@@ -9,18 +9,18 @@ function tl_value_set_start(script, combine, refreshscene = true)
 	// Used only in here
 	with (obj_keyframe)
 	{
-		edit = selected
+		edit = selected && frame_inline_target = null
 		created = false
 	}
 	
 	// Add new keyframes
 	with (obj_timeline)
 	{
-		if (!selected || keyframe_select != null || !animated)
+		if ((frame_inline_target != null ? id != frame_inline_target : !selected) || (frame_inline_target = null && keyframe_select != null) || !animated)
 			continue
 		
 		// If marker is on a keyframe, edit that, if not, add new keyframe
-		if (keyframe_current && keyframe_current.position = app.timeline_marker && !keyframe_current.selected)
+		if (keyframe_current && keyframe_current.position = app.timeline_marker && (frame_inline_target != null || !keyframe_current.selected))
 			keyframe_current.edit = true
 		else
 		{
@@ -38,6 +38,7 @@ function tl_value_set_start(script, combine, refreshscene = true)
 		history[0].par_script = script &&
 		history[0].save_axis_edit = axis_edit &&
 		history[0].save_camera_effect_type_edit = camera_effect_type_edit &&
+		history[0].save_inline_target = save_id_get(frame_inline_target) &&
 		(script != action_env_biome_color || history[0].save_biome_color_edit = biome_color_edit))
 	{
 		history_data = history[0]
@@ -56,7 +57,7 @@ function tl_value_set_start(script, combine, refreshscene = true)
 
 		with (obj_timeline)
 		{
-			if (!selected)
+			if (frame_inline_target != null ? id != frame_inline_target : !selected)
 				continue
 
 			history_data.tl_set_save_id[history_data.tl_set_amount] = save_id

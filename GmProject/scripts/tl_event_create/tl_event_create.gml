@@ -32,6 +32,8 @@ function tl_event_create()
 	type_name = ""
 	name = ""
 	display_name = ""
+	frame_editor_tree_open = false
+	frame_editor_textboxes = null
 	temp = null
 	has_temp = false
 	has_block_tex = false

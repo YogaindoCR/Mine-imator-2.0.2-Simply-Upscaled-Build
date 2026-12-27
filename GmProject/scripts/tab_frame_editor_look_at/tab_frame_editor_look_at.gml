@@ -8,11 +8,7 @@ function tab_frame_editor_look_at()
 	if (tl_edit.type != e_tl_type.MODIFIER || tl_edit.modifier_type != e_modifier.LOOK_AT)
 		return 0
 		
-	tab_control_switch()
-	draw_button_collapse("frame_editor/look_at", collapse_map[?"frame_editor/look_at"], null, true, "frame_editor/look_at")
-	tab_next()
-	
-	if (!collapse_map[?"frame_editor/look_at"])
+	if (!frame_editor_child_section("frame_editor/look_at", "frame_editor/look_at"))
 		return 0
 		
 	tab_collapse_start()

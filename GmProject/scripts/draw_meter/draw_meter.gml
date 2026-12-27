@@ -13,6 +13,9 @@
 
 function draw_meter(name, xx, yy, wid, value, minval, maxval, def, snapval, tbx, script, tip = "")
 {
+	var controlname = frame_editor_control_id(name);
+	var inputname = frame_editor_control_id(name + "/input");
+	tbx = frame_editor_textbox(tbx)
 	var hei, thumbhei, linex, linewid, trackx, trackwid, dragval, dragx, dragy, mouseon, slidermouseon, locked, dragmul, inputfocus, compact;
 	thumbhei = 20
 	compact = (app.panel_compact || window_compact)
@@ -35,18 +38,18 @@ function draw_meter(name, xx, yy, wid, value, minval, maxval, def, snapval, tbx,
 	slidermouseon = !compact && app_mouse_box(xx, yy + 24, wid, thumbhei + 8) && content_mouseon
 	
 	// Textbox
-	microani_set(name, script, false, false, false)
+	microani_set(controlname, script, false, false, false)
 	draw_dragger(name + "/input", xx + wid - dragger_width, yy, dragger_width, value, dragmul, minval, maxval, def, snapval, tbx, script, null, false)
 	
 	inputfocus = microani_arr[e_microani.ACTIVE]
 	
 	// Idle
-	if (window_busy = name || (window_busy != name + "/input/press" && window_focus != string(tbx)))
+	if (window_busy = controlname || (window_busy != inputname + "/press" && window_focus != string(tbx)))
 		tbx.text = string_decimals(value)
 	
 	// Label
-	microani_set(name, script, (window_busy = name) || slidermouseon, slidermouseon && mouse_left, false, false, 1, false)
-	microani_update(slidermouseon, slidermouseon && mouse_left, window_busy = name, locked, mouseon || (window_busy = name + "/input/press" || window_focus = string(tbx)))
+	microani_set(controlname, script, (window_busy = controlname) || slidermouseon, slidermouseon && mouse_left, false, false, 1, false)
+	microani_update(slidermouseon, slidermouseon && mouse_left, window_busy = controlname, locked, mouseon || (window_busy = inputname + "/press" || window_focus = string(tbx)))
 	
 	var labelcolor, labelalpha;
 	labelcolor = merge_color(c_text_secondary, c_text_main, microani_arr[e_microani.HOVER])
@@ -81,14 +84,14 @@ function draw_meter(name, xx, yy, wid, value, minval, maxval, def, snapval, tbx,
 		mouse_cursor = cr_handpoint
 		if (mouse_left_pressed) // Start dragging
 		{
-			window_busy = name
-			window_focus = name
+			window_busy = controlname
+			window_focus = controlname
 			meter_drag_value = value
 		}
 	}
 	
 	// Dragging
-	if (window_busy = name)
+	if (window_busy = controlname)
 	{
 		mouse_cursor = cr_handpoint
 		
@@ -108,7 +111,7 @@ function draw_meter(name, xx, yy, wid, value, minval, maxval, def, snapval, tbx,
 		}
 	}
 	
-	dragval = (window_busy = name ? meter_drag_value : value)
+	dragval = (window_busy = controlname ? meter_drag_value : value)
 	
 	if (locked)
 		dragx = .5 * linewid

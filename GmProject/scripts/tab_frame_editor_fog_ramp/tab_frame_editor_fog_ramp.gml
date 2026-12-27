@@ -72,7 +72,7 @@ function tab_frame_editor_fog_ramp(rampName, valueId, labelName, helpName, rampV
 			app_mouse_clear()
 			break
 		}
-		var active = settings_menu_name = "colorpicker" && colorpicker.value_name = markerName && colorpicker.camera_effect_edit_type = camera_effect_type_edit;
+		var active = settings_menu_name = "colorpicker" && colorpicker.value_name = markerName && colorpicker.camera_effect_edit_type = camera_effect_type_edit && colorpicker.inline_target = frame_inline_target;
 		var markerColor = merge_color(c_border, c_text_tertiary, stopMouse[i] ? 1 : 0)
 		markerColor = merge_color(markerColor, c_accent, active ? 1 : 0)
 		draw_box(markerX, markerY, markerSize, markerSize, false, c_level_top, 1)

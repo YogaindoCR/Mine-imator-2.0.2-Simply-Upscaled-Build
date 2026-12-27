@@ -10,11 +10,7 @@ function tab_frame_editor_camera_effect_type(fxtype)
 		// Fade in/out
 		case e_cam_fx.FADE:
 		{
-			tab_control_switch()
-			draw_button_collapse("frame_editor/fade", collapse_map[?"frame_editor/fade"], null, true, nameprefix + "fade", nameprefix + "fade_tip")
-			tab_next()
-			
-			if (collapse_map[?"frame_editor/fade"])
+			if (frame_editor_child_section("frame_editor/fade", nameprefix + "fade", nameprefix + "fade_tip"))
 			{
 				tab_collapse_start()
 				
@@ -34,11 +30,7 @@ function tab_frame_editor_camera_effect_type(fxtype)
 		
 		case e_cam_fx.MOTION_BLUR:
 		{
-			tab_control_switch()
-			draw_button_collapse("frame_editor/motion_blur", collapse_map[?"frame_editor/motion_blur"], null, true, nameprefix + "motion_blur", nameprefix + "motion_blur/tip")
-			tab_next()
-
-			if (collapse_map[?"frame_editor/motion_blur"])
+			if (frame_editor_child_section("frame_editor/motion_blur", nameprefix + "motion_blur", nameprefix + "motion_blur/tip"))
 			{
 				tab_collapse_start()
 				tab_control_meter()
@@ -55,11 +47,7 @@ function tab_frame_editor_camera_effect_type(fxtype)
 		// Camera shake
 		case e_cam_fx.SHAKE:
 		{
-			tab_control_switch()
-			draw_button_collapse("frame_editor/shake", collapse_map[?"frame_editor/shake"], null, true, nameprefix + "shake", nameprefix + "shake/tip")
-			tab_next()
-
-			if (collapse_map[?"frame_editor/shake"])
+			if (frame_editor_child_section("frame_editor/shake", nameprefix + "shake", nameprefix + "shake/tip"))
 			{
 				tab_collapse_start()
 
@@ -122,11 +110,7 @@ function tab_frame_editor_camera_effect_type(fxtype)
 		// Depth of field
 		case e_cam_fx.DOF:
 		{
-			tab_control_switch()
-			draw_button_collapse("frame_editor/dof", collapse_map[?"frame_editor/dof"], null, true, nameprefix + "dof", nameprefix + "dof/tip")
-			tab_next()
-
-			if (collapse_map[?"frame_editor/dof"])
+			if (frame_editor_child_section("frame_editor/dof", nameprefix + "dof", nameprefix + "dof/tip"))
 			{
 				tab_collapse_start()
 
@@ -260,11 +244,7 @@ function tab_frame_editor_camera_effect_type(fxtype)
 		// Bloom
 		case e_cam_fx.BLOOM:
 		{
-			tab_control_switch()
-			draw_button_collapse("frame_editor/bloom", collapse_map[?"frame_editor/bloom"], null, true, nameprefix + "bloom", nameprefix + "bloom/tip")
-			tab_next()
-
-			if (collapse_map[?"frame_editor/bloom"])
+			if (frame_editor_child_section("frame_editor/bloom", nameprefix + "bloom", nameprefix + "bloom/tip"))
 			{
 				tab_collapse_start()
 
@@ -319,11 +299,7 @@ function tab_frame_editor_camera_effect_type(fxtype)
 		// Lens dirt
 		case e_cam_fx.LENS_DIRT:
 		{
-			tab_control_switch()
-			draw_button_collapse("frame_editor/lens_dirt", collapse_map[?"frame_editor/lens_dirt"], null, true, nameprefix + "lens_dirt", nameprefix + "lens_dirt/tip")
-			tab_next()
-
-			if (collapse_map[?"frame_editor/lens_dirt"])
+			if (frame_editor_child_section("frame_editor/lens_dirt", nameprefix + "lens_dirt", nameprefix + "lens_dirt/tip"))
 			{
 				tab_collapse_start()
 
@@ -381,11 +357,7 @@ function tab_frame_editor_camera_effect_type(fxtype)
 		// Film grain
 		case e_cam_fx.GRAIN:
 		{
-			tab_control_switch()
-			draw_button_collapse("frame_editor/grain", collapse_map[?"frame_editor/grain"], null, true, nameprefix + "grain", nameprefix + "grain/tip")
-			tab_next()
-
-			if (collapse_map[?"frame_editor/grain"])
+			if (frame_editor_child_section("frame_editor/grain", nameprefix + "grain", nameprefix + "grain/tip"))
 			{
 				tab_collapse_start()
 
@@ -410,11 +382,7 @@ function tab_frame_editor_camera_effect_type(fxtype)
 		// Vignette
 		case e_cam_fx.VIGNETTE:
 		{
-			tab_control_switch()
-			draw_button_collapse("frame_editor/vignette", collapse_map[?"frame_editor/vignette"], null, true, nameprefix + "vignette", nameprefix + "vignette/tip")
-			tab_next()
-
-			if (collapse_map[?"frame_editor/vignette"])
+			if (frame_editor_child_section("frame_editor/vignette", nameprefix + "vignette", nameprefix + "vignette/tip"))
 			{
 				tab_collapse_start()
 
@@ -443,11 +411,7 @@ function tab_frame_editor_camera_effect_type(fxtype)
 		// Chromatic aberration
 		case e_cam_fx.CA:
 		{
-			tab_control_switch()
-			draw_button_collapse("frame_editor/ca", collapse_map[?"frame_editor/ca"], null, true, nameprefix + "ca", nameprefix + "ca/tip")
-			tab_next()
-
-			if (collapse_map[?"frame_editor/ca"])
+			if (frame_editor_child_section("frame_editor/ca", nameprefix + "ca", nameprefix + "ca/tip"))
 			{
 				tab_collapse_start()
 
@@ -476,11 +440,7 @@ function tab_frame_editor_camera_effect_type(fxtype)
 		// Distort
 		case e_cam_fx.DISTORT:
 		{
-			tab_control_switch()
-			draw_button_collapse("frame_editor/distort", collapse_map[?"frame_editor/distort"], null, true, nameprefix + "distort", nameprefix + "distort/tip")
-			tab_next()
-
-			if (collapse_map[?"frame_editor/distort"])
+			if (frame_editor_child_section("frame_editor/distort", nameprefix + "distort", nameprefix + "distort/tip"))
 			{
 				tab_collapse_start()
 
@@ -504,11 +464,7 @@ function tab_frame_editor_camera_effect_type(fxtype)
 		
 		case e_cam_fx.LIGHT_MANAGEMENT:
 		{
-			tab_control_switch()
-			draw_button_collapse("frame_editor/light_management", collapse_map[?"frame_editor/light_management"], null, true, nameprefix + "light_management", nameprefix + "light_management/tip")
-			tab_next()
-			
-			if (collapse_map[?"frame_editor/light_management"])
+			if (frame_editor_child_section("frame_editor/light_management", nameprefix + "light_management", nameprefix + "light_management/tip"))
 			{
 				tab_collapse_start()
 				
@@ -539,11 +495,7 @@ function tab_frame_editor_camera_effect_type(fxtype)
 		// Color correction+properties
 		case e_cam_fx.COLOR_CORRECTION:
 		{
-			tab_control_switch()
-			draw_button_collapse("frame_editor/color_correction", collapse_map[?"frame_editor/color_correction"], null, true, nameprefix + "color_correction", nameprefix + "color_correction/tip")
-			tab_next()
-			
-			if (collapse_map[?"frame_editor/color_correction"])
+			if (frame_editor_child_section("frame_editor/color_correction", nameprefix + "color_correction", nameprefix + "color_correction/tip"))
 			{
 				tab_collapse_start()
 				
@@ -578,11 +530,7 @@ function tab_frame_editor_camera_effect_type(fxtype)
 		// VHS
 		case e_cam_fx.VHS:
 		{
-			tab_control_switch()
-			draw_button_collapse("frame_editor/vhs", collapse_map[?"frame_editor/vhs"], null, true, nameprefix + "vhs", nameprefix + "vhs/tip")
-			tab_next()
-
-			if (collapse_map[?"frame_editor/vhs"])
+			if (frame_editor_child_section("frame_editor/vhs", nameprefix + "vhs", nameprefix + "vhs/tip"))
 			{
 				tab_collapse_start()
 
@@ -611,11 +559,7 @@ function tab_frame_editor_camera_effect_type(fxtype)
 		// Pixelate
 		case e_cam_fx.PIXELATE:
 		{
-			tab_control_switch()
-			draw_button_collapse("frame_editor/pixelate", collapse_map[?"frame_editor/pixelate"], null, true, nameprefix + "pixelate", nameprefix + "pixelate/tip")
-			tab_next()
-			
-			if (collapse_map[?"frame_editor/pixelate"])
+			if (frame_editor_child_section("frame_editor/pixelate", nameprefix + "pixelate", nameprefix + "pixelate/tip"))
 			{
 				tab_collapse_start()
 				

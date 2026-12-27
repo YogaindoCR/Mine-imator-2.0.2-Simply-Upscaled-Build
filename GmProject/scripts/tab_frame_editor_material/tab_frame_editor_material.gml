@@ -79,6 +79,7 @@ function tab_frame_editor_material()
 		draw_button_menu("frame_editor/modifier_add_fog", e_menu.LIST, dx, dy, dw, ui_small_height, null, "+", action_tl_modifier_add)
 		tab_next()
 	}
+	tab_frame_editor_modifier_tree(e_modifier.FOG_NOISE, e_modifier.FOG_TOP_CUTOFF)
 
 	if (false)
 	{

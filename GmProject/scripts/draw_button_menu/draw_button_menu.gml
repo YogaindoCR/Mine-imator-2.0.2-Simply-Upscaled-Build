@@ -322,6 +322,9 @@ function draw_button_menu(name, type, xx, yy, wid, hei, value, text, script, dis
 		list_item_temp_edit = temp_edit
 		
 		list_item_camera_effect_edit_type = camera_effect_type_edit
+		list_item_inline_owner = frame_inline_owner
+		list_item_inline_target = frame_inline_target
+		list_item_inline_save_id = save_id_get(frame_inline_target)
 		
 		animation.holding.init(1)
 		animation.goal_ease = (sign(mouse_wheel_step) + 1) * .5
@@ -394,6 +397,9 @@ function draw_button_menu(name, type, xx, yy, wid, hei, value, text, script, dis
 								  m.menu_name != "frame_editor/copy_bend/target")
 		m.menu_model_armor_variant = menu_model_armor_variant
 		m.menu_camera_effect_edit_type = camera_effect_type_edit
+		m.menu_inline_owner = frame_inline_owner
+		m.menu_inline_target = frame_inline_target
+		m.menu_inline_save_id = save_id_get(frame_inline_target)
 		m.menu_margin = 0//8
 		m.menu_transition = null
 		m.menu_steps = 0

@@ -5105,6 +5105,7 @@
 		},
 		"camera_effect": "CAMERA EFFECT",
 		"camera_effect/": {
+			"add": "Add camera effect",
 			"fade": "Fade",
 			"fade_tip": "A simple fade in or out to black or a custom color.",
 			"fade/": {

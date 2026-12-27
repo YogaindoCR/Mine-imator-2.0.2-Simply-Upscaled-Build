@@ -29,6 +29,9 @@ function context_menu_area(xx, yy, wid, hei, name, value = null, valuetype = nul
 			if (popup_current = popup_armor_editor)
 			{
 				list_item_script = action_value_reset
+				list_item_inline_owner = frame_inline_owner
+				list_item_inline_target = frame_inline_target
+				list_item_inline_save_id = save_id_get(frame_inline_target)
 				return true
 			}
 			
@@ -50,6 +53,9 @@ function context_menu_area(xx, yy, wid, hei, name, value = null, valuetype = nul
 		context_menu_copy_axis_edit = axis_edit
 		context_menu_biome_color_edit = biome_color_edit
 		context_menu_camera_effect_type_edit = camera_effect_type_edit
+		context_menu_inline_owner = frame_inline_owner
+		context_menu_inline_target = frame_inline_target
+		context_menu_inline_save_id = save_id_get(frame_inline_target)
 		
 		context_menu_busy_prev = window_busy
 		window_busy = "context_menu"

@@ -14,6 +14,8 @@
 
 function draw_wheel(name, xx, yy, color, value, minval, maxval, def, snapval, tbx, script, rad = 24, spr = null)
 {
+	var controlname = frame_editor_control_id(name);
+	tbx = frame_editor_textbox(tbx)
 	if (xx + rad < content_x || xx - rad > content_x + content_width || yy + rad < content_y || yy - rad > content_y + content_height)
 		return 0
 	
@@ -45,7 +47,7 @@ function draw_wheel(name, xx, yy, color, value, minval, maxval, def, snapval, tb
 	draw_image(spr_dial_dash, 0, xx, yy, .5, .5, color, 1, value + 45)
 	
 	// Dragging
-	if (window_busy = name)
+	if (window_busy = controlname)
 	{
 		mouse_cursor = cr_handpoint
 		
@@ -77,8 +79,8 @@ function draw_wheel(name, xx, yy, color, value, minval, maxval, def, snapval, tb
 		{
 			var newval = clamp(snap(value + angle_difference_fix(point_direction(xx, yy, mouse_x, mouse_y), value), snapval), minval, maxval);
 			script_execute(script, newval - value, true)
-			window_focus = name
-			window_busy = name
+			window_focus = controlname
+			window_busy = controlname
 			wheel_drag_value = newval
 		}
 	}

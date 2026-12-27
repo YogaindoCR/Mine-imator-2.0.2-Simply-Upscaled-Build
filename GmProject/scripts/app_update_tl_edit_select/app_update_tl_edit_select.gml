@@ -109,6 +109,11 @@ function app_update_tl_edit_select()
 		
 		if (value_type[e_value_type.CAMERA_EFFECT])
 			app.frame_editor.camera_effects.enabled = true
+		if (type = e_tl_type.CAMERA)
+		{
+			app.frame_editor.camera_effects.enabled = true
+			app.frame_editor.camera_effects.show = true
+		}
 		
 		if (value_type[e_value_type.SOUND])
 			app.frame_editor.sound.enabled = true

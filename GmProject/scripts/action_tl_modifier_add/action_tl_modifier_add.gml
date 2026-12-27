@@ -37,8 +37,11 @@ function action_tl_modifier_add(modifiertype = e_modifier.PATH)
 			modifier = tl_modifier_find(target, modifiertype)
 			if (modifier != null)
 			{
-				with (modifier)
-					tl_select_single()
+				if (target = tl_edit)
+					frame_editor_modifier_select_inline(modifier)
+				else
+					with (modifier)
+						tl_select_single()
 				app_update_tl_edit()
 				return false
 			}
@@ -48,6 +51,7 @@ function action_tl_modifier_add(modifiertype = e_modifier.PATH)
 				history_save_tl_select()
 			historyobject.modifier_target_save_id = save_id_get(target)
 			historyobject.modifier_type = modifiertype
+			historyobject.modifier_keep_selection = (target = tl_edit)
 
 			modifier = new_tl(e_tl_type.MODIFIER)
 			modifier.modifier_type = modifiertype
@@ -92,11 +96,16 @@ function action_tl_modifier_add(modifiertype = e_modifier.PATH)
 		}
 
 		tl_modifier_apply(target)
-		tl_deselect_all()
-		with (modifier)
+		if (historyobject.modifier_keep_selection)
+			frame_editor_modifier_select_inline(modifier)
+		else
 		{
-			tl_update_recursive_select()
-			tl_select()
+			tl_deselect_all()
+			with (modifier)
+			{
+				tl_update_recursive_select()
+				tl_select()
+			}
 		}
 	}
 

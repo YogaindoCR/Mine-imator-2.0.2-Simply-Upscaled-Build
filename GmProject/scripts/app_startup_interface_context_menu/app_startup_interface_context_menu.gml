@@ -13,6 +13,9 @@ function app_startup_interface_context_menu()
 	context_menu_copy_axis_edit = X
 	context_menu_biome_color_edit = null
 	context_menu_camera_effect_type_edit = null
+	context_menu_inline_owner = null
+	context_menu_inline_target = null
+	context_menu_inline_save_id = ""
 	
 	context_menu_value_script = null
 	context_menu_value_default = 0

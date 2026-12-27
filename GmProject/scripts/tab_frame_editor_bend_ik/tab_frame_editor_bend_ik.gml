@@ -4,10 +4,7 @@ function tab_frame_editor_bend_ik()
 	if (tl_edit.type != e_tl_type.MODIFIER || tl_edit.modifier_type != e_modifier.BEND_IK || tl_edit.parent.model_part = null || tl_edit.parent.model_part.bend_part = null)
 		return 0
 
-	tab_control_switch()
-	draw_button_collapse("frame_editor/bend_ik", collapse_map[?"frame_editor/bend_ik"], null, true, "frame_editor/bend_ik", "frame_editor/bend_ik/tip")
-	tab_next()
-	if (collapse_map[?"frame_editor/bend_ik"])
+	if (frame_editor_child_section("frame_editor/bend_ik", "frame_editor/bend_ik", "frame_editor/bend_ik/tip"))
 	{
 		tab_collapse_start()
 		var content_text;

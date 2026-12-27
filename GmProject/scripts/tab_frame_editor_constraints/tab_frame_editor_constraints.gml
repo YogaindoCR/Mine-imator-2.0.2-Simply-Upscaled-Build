@@ -8,6 +8,7 @@ function tab_frame_editor_constraints()
 		tab_control_menu()
 		draw_button_menu("frame_editor/modifier_add_constraints", e_menu.LIST, dx, dy, dw, 24, null, "+", action_tl_modifier_add)
 		tab_next()
+		tab_frame_editor_modifier_tree(e_modifier.PATH, e_modifier.LIMIT_SCALE)
 		return 0
 	}
 
@@ -53,11 +54,7 @@ function tab_frame_editor_limit_constraints()
 
 function tab_frame_editor_limit_section(name, minenabled, minvalue, maxenabled, maxvalue, actionminenabled, actionmin, actionmaxenabled, actionmax, tbxmin, tbxmax, axisnames, axismap)
 {
-	tab_control_switch()
-	draw_button_collapse(name, collapse_map[?name], null, true, name)
-	tab_next()
-
-	if (!collapse_map[?name])
+	if (!frame_editor_child_section(name, name))
 		return 0
 
 	tab_collapse_start()

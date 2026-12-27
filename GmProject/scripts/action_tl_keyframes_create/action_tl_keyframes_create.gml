@@ -44,7 +44,7 @@ function action_tl_keyframes_create()
 		
 		with (obj_timeline)
 		{
-			if (!selected || (keyframe_current && keyframe_current.position = app.timeline_marker))
+			if ((frame_inline_target != null ? id != frame_inline_target : !selected) || (keyframe_current && keyframe_current.position = app.timeline_marker))
 				continue
 			
 			var prevanimated, kf;
@@ -67,6 +67,10 @@ function action_tl_keyframes_create()
 	if (setting_timeline_hide_nonanimated)
 		tl_update_list()
 	
+	var edit = tl_edit;
+	if (frame_inline_target != null)
+		tl_edit = frame_inline_owner
 	app_update_tl_edit()
+	tl_edit = edit
 	project_update_counts()
 }
