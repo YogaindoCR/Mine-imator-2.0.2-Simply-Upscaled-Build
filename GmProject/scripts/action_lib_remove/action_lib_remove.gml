@@ -14,7 +14,7 @@ function action_lib_remove()
 				// Restore children
 				for (var c = 0; c < child_amount; c++)
 					with (save_id_find(child_save_id[c]))
-						tl_set_parent(save_id_find(other.child_parent_save_id[c]), other.child_parent_tree_index[c])
+						tl_set_parent(save_id_find(other.child_parent_save_id[c]), other.child_parent_tree_index[c], false, null, false)
 			}
 		}
 		else
@@ -35,22 +35,24 @@ function action_lib_remove()
 
 				var index = ds_list_find_index(parent.tree_list, id);
 
+				var moved = 0;
 				for (var t = 0; t < ds_list_size(tree_list); t++) // Children of own tree
 				{
 					with (tree_list[|t])
 					{
-						if (part_of != null)
+						if (part_of != null || type = e_tl_type.MODIFIER)
 							continue
 
 						if (hobj)
 						{
 							hobj.child_save_id[hobj.child_amount] = save_id
 							hobj.child_parent_save_id[hobj.child_amount] = parent.save_id
-							hobj.child_parent_tree_index[hobj.child_amount] = t
+							hobj.child_parent_tree_index[hobj.child_amount] = t + moved
 							hobj.child_amount++
 						}
 
-						tl_set_parent(other.parent, index)
+						tl_set_parent(other.parent, index, false, null, false)
+						moved++
 						t--
 					}
 				}
@@ -58,23 +60,25 @@ function action_lib_remove()
 				for (var p = 0; p < ds_list_size(part_list); p++) // Children of body parts
 				{
 					var part = part_list[|p];
+					var moved = 0;
 
 					for (var t = 0; t < ds_list_size(part.tree_list); t++)
 					{
 						with (part.tree_list[|t])
 						{
-							if (part_of != null)
+							if (part_of != null || type = e_tl_type.MODIFIER)
 								continue
 
 							if (hobj)
 							{
 								hobj.child_save_id[hobj.child_amount] = save_id
 								hobj.child_parent_save_id[hobj.child_amount] = parent.save_id
-								hobj.child_parent_tree_index[hobj.child_amount] = t
+								hobj.child_parent_tree_index[hobj.child_amount] = t + moved
 								hobj.child_amount++
 							}
 
-							tl_set_parent(other.parent, index)
+							tl_set_parent(other.parent, index, false, null, false)
+							moved++
 							t--
 						}
 					}
