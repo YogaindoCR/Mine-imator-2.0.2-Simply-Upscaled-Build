@@ -109,7 +109,7 @@ function tl_update_matrix_dependency_reaches(startindex, targetindex, dependenci
 
 function tl_update_matrix_order(tlamount)
 {
-	var hasmatrixtarget, matrix_order, matrix_order_index, matrix_ordered, matrix_dependencies, matrixordercount;
+	var hasmatrixtarget, matrix_order, matrix_order_index, matrix_ordered, matrix_dependencies, matrixordercount, orderkey, matrixtargets;
 	hasmatrixtarget = false
 	for (var i = 0; i < tlamount; i++)
 		if (tl_constraint_has_matrix_target(app.project_timeline_list[|i]))
@@ -120,6 +120,24 @@ function tl_update_matrix_order(tlamount)
 
 	if (!hasmatrixtarget)
 		return null
+
+	// Reuse the order only while the timeline hierarchy and active dependencies are unchanged
+	orderkey = []
+	matrixtargets = []
+	for (var i = 0; i < tlamount; i++)
+	{
+		var curtl = app.project_timeline_list[|i];
+		var targets = tl_constraint_matrix_targets(curtl);
+		array_push(orderkey, curtl)
+		array_push(orderkey, curtl.parent)
+		array_push(orderkey, array_length(targets))
+		for (var j = 0; j < array_length(targets); j++)
+			array_push(orderkey, targets[j])
+		array_push(matrixtargets, targets)
+	}
+
+	if (app.project_matrix_order_key != null && array_equals(app.project_matrix_order_key, orderkey))
+		return app.project_matrix_order_cache
 
 	matrix_order = []
 	matrix_order_index = ds_map_create()
@@ -135,7 +153,7 @@ function tl_update_matrix_order(tlamount)
 		dependencies = []
 		if (curtl.parent != app && instance_exists(curtl.parent) && ds_map_exists(matrix_order_index, curtl.parent))
 			array_push(dependencies, curtl.parent)
-		targets = tl_constraint_matrix_targets(curtl)
+		targets = matrixtargets[i]
 		for (var j = 0; j < array_length(targets); j++)
 			if (ds_map_exists(matrix_order_index, targets[j]))
 				array_push(dependencies, targets[j])
@@ -226,6 +244,8 @@ function tl_update_matrix_order(tlamount)
 	}
 	ds_map_destroy(matrix_order_index)
 
+	app.project_matrix_order_key = orderkey
+	app.project_matrix_order_cache = matrix_order
 	return matrix_order
 }
 

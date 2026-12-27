@@ -34,5 +34,7 @@ function project_startup()
 	project_bend_style = "blocky"
 
 	project_matrix_update_id = 0
+	project_matrix_order_key = null
+	project_matrix_order_cache = null
 	project_path_update_id = null
 }
