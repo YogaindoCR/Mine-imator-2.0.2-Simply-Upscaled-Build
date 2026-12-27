@@ -46,6 +46,15 @@ function tl_event_create()
 	hide = false
 	ghost = false
 	delete_ready = false
+	audio_spatial = false
+	audio_radius = 256
+	audio_falloff = 1
+	video_start = 0
+	video_volume = 1
+	video_loop = false
+	video_spatial = true
+	video_texture = null
+	video_sound_play_index = null
 	
 	model_part = null
 	model_part_name = ""

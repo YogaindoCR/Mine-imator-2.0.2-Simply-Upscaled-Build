@@ -206,6 +206,32 @@ function app_update_animate(temppose = false, restoreenv = null)
 			break
 	}
 	
+	if (!temppose)
+	{
+		with (obj_timeline)
+		{
+			if (type = e_tl_type.AUDIO_TRACK)
+			{
+				for (var k = 0; k < ds_list_size(keyframe_list); k++)
+				{
+					var kf = keyframe_list[|k];
+					if (audio_exists(kf.sound_play_index))
+						tl_audio_spatial_update(kf.sound_play_index, hide ? 0 : kf.value[e_value.SOUND_VOLUME])
+				}
+			}
+		}
+	}
+
+	with (obj_timeline)
+	{
+		if (type != e_tl_type.SURFACE || temp = null)
+			continue
+		var mediares;
+		with (temp)
+			mediares = temp_get_shape_texobj(other.value_inherit[e_value.TEXTURE_OBJ])
+		plane_video_update(mediares, temppose)
+	}
+
 	// Invalidate camera effects
 	tl_camera_effects_reset()
 	

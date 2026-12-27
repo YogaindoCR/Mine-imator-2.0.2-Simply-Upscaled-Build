@@ -131,6 +131,8 @@ function render_world_tl_fast()
 			{
 				with (temp)
 					tex = temp_get_shape_tex(temp_get_shape_texobj(other.value_inherit[e_value.TEXTURE_OBJ]))
+				if (type = e_tl_type.SURFACE && video_texture != null)
+					tex = video_texture
 				
 				render_world_shape(temp.type, temp.shape_vbuffer, temp.shape_face_camera, [ tex, null, null ])
 				

@@ -79,7 +79,7 @@ namespace CppProject
 		{
 			instance->gain = volume;
 			if (instance->alSource)
-				alSourcef(instance->alSource, AL_GAIN, volume);
+				alSourcef(instance->alSource, AL_GAIN, volume * instance->spatialGain);
 		}
 	}
 

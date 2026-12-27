@@ -116,6 +116,8 @@ To change the third-party source code location, set the `DEV_DIR` environment va
     * Run `./Setup.sh Release`
 
 ## Building libraries (Windows 64-bit) (optional)
+Plane video textures require FFmpeg libraries built with the video decoders in the current setup scripts (H.264, HEVC, VP8/VP9, MPEG video, MJPEG and raw video). Older audio-only libraries must be refreshed with the FFmpeg setup step below; refresh the corresponding libraries on other platforms as well.
+
 1. Get MSYS2 from https://www.msys2.org/
     1. Install into `C:\Dev\msys64`
     2. Open MSYS2 MSYS prompt (via Start menu)

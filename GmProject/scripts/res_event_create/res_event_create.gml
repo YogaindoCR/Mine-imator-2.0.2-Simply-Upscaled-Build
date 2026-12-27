@@ -159,6 +159,9 @@ function res_event_create()
 	scenery_randomize = true
 	
 	texture = null
+	is_video = false
+	video_duration = 0
+	video_has_audio = false
 	
 	font = null
 	font_preview = null

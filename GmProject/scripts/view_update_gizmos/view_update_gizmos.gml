@@ -67,7 +67,13 @@ function view_update_gizmos(view, cam)
 						else
 							draw_set_color((tl.selected || tl.parent_is_selected) ? c_white : c_controls)
 					
-						if (tl.type = e_tl_type.SPOT_LIGHT)
+						if ((tl.type = e_tl_type.AUDIO_TRACK && tl.audio_spatial) ||
+							(tl.type = e_tl_type.SURFACE && tl.video_texture != null && tl.video_spatial))
+						{
+							view_shape_circle(tl.world_pos, 2)
+							view_shape_circle(tl.world_pos, tl.audio_radius)
+						}
+						else if (tl.type = e_tl_type.SPOT_LIGHT)
 							view_shape_spotlight(tl)
 						else if (tl.type = e_tl_type.POINT_LIGHT)
 							view_shape_pointlight(tl)

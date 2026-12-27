@@ -29,6 +29,13 @@ function project_load_timeline(map)
 		hide = value_get_real(map[?"hide"], hide)
 		lock = value_get_real(map[?"lock"], lock)
 		ghost = value_get_real(map[?"ghost"], ghost)
+		audio_spatial = value_get_real(map[?"audio_spatial"], audio_spatial)
+		audio_radius = max(0.01, value_get_real(map[?"audio_radius"], audio_radius))
+		audio_falloff = max(0.01, value_get_real(map[?"audio_falloff"], audio_falloff))
+		video_start = max(0, value_get_real(map[?"video_start"], video_start))
+		video_volume = clamp(value_get_real(map[?"video_volume"], video_volume), 0, 1)
+		video_loop = value_get_real(map[?"video_loop"], video_loop)
+		video_spatial = value_get_real(map[?"video_spatial"], video_spatial)
 		
 		if (load_format >= e_project.FORMAT_210)
 		{

@@ -2,6 +2,7 @@
 
 function tl_event_destroy()
 {
+	plane_video_free()
 	if (frame_editor_textboxes != null)
 	{
 		for (var key = ds_map_find_first(frame_editor_textboxes); !is_undefined(key); key = ds_map_find_next(frame_editor_textboxes, key))

@@ -567,6 +567,8 @@ namespace CppProject
 				{
 					res->sound_index = null_;
 					res->sound_samples = 0;
+					if (res->is_video)
+						res->ready = true;
 					error("errorloadaudio");
 				}
 
@@ -619,6 +621,23 @@ namespace CppProject
 
 		if (alBuffer)
 			alDeleteBuffers(1, &alBuffer);
+		if (alMonoBuffer)
+			alDeleteBuffers(1, &alMonoBuffer);
+	}
+
+	void Sound::UploadMono()
+	{
+		if (alMonoBuffer || pcm.isEmpty() || !App->audio.supported)
+			return;
+		QByteArray mono;
+		mono.resize(pcm.size() / 2);
+		const int16_t* input = reinterpret_cast<const int16_t*>(pcm.constData());
+		int16_t* output = reinterpret_cast<int16_t*>(mono.data());
+		for (IntType i = 0; i < samples; i++)
+			output[i] = ((int)input[i * 2] + input[i * 2 + 1]) / 2;
+		alGenBuffers(1, &alMonoBuffer);
+		if (alMonoBuffer)
+			alBufferData(alMonoBuffer, AL_FORMAT_MONO16, mono.constData(), mono.size(), sample_rate_);
 	}
 
 	QVector<SoundInstance*> SoundInstance::sounds;
@@ -658,13 +677,27 @@ namespace CppProject
 			return;
 
 		alSourcef(alSource, AL_PITCH, pitch);
-		alSourcef(alSource, AL_GAIN, gain);
+		alSourcef(alSource, AL_GAIN, gain * spatialGain);
 		alSource3f(alSource, AL_POSITION, 0, 0, 0);
 		alSource3f(alSource, AL_VELOCITY, 0, 0, 0);
 		alSourcei(alSource, AL_LOOPING, loop);
-		alSourcei(alSource, AL_BUFFER, sound->alBuffer);
+		if (spatial)
+			sound->UploadMono();
+		alSourcei(alSource, AL_BUFFER, spatial ? sound->alMonoBuffer : sound->alBuffer);
+		alSourcei(alSource, AL_SOURCE_RELATIVE, AL_TRUE);
+		alSourcef(alSource, AL_ROLLOFF_FACTOR, 0);
+		ApplySpatial();
 		alSourcef(alSource, AL_SEC_OFFSET, position);
 		alSourcePlay(alSource);
+	}
+
+	void SoundInstance::ApplySpatial()
+	{
+		if (!alSource)
+			return;
+		alSourcef(alSource, AL_GAIN, gain * spatialGain);
+		alSource3f(alSource, AL_POSITION, spatial ? spatialPan : 0, 0,
+			spatial ? -std::sqrt(std::max(0.0, 1 - spatialPan * spatialPan)) : 0);
 	}
 
 	void SoundInstance::StartPending(Sound* sound)

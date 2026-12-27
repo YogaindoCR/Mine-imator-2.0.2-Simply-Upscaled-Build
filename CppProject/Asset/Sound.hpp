@@ -1,6 +1,7 @@
 #pragma once
 #include "Asset.hpp"
 #include "Type/ArrType.hpp"
+#include "Type/VecType.hpp"
 
 #include <AL/alext.h>
 #include <atomic>
@@ -53,6 +54,7 @@ namespace CppProject
 
 		// Upload decoded audio when an output device is available.
 		void Upload();
+		void UploadMono();
 
 		// Publish completed audio loads on the main thread.
 		static void UpdateLoads();
@@ -61,6 +63,7 @@ namespace CppProject
 		ArrType waveform_max;
 		ArrType waveform_min;
 		ALuint alBuffer = 0;
+		ALuint alMonoBuffer = 0;
 		IntType samples = 0;
 		IntType resourceId = -1;
 		std::atomic<BoolType> ready = false;
@@ -81,9 +84,13 @@ namespace CppProject
 		RealType gain = 1;
 		RealType pitch = 1;
 		RealType position = 0;
+		BoolType spatial = false;
+		RealType spatialPan = 0;
+		RealType spatialGain = 1;
 
 		// Start playback once the sound and output device are ready.
 		void Start();
+		void ApplySpatial();
 
 		// Start unpaused instances waiting for this sound to decode.
 		static void StartPending(Sound* sound);
@@ -93,4 +100,7 @@ namespace CppProject
 
 		static QVector<SoundInstance*> sounds;
 	};
+
+	struct obj_timeline;
+	VecType SpatialAudioGains(obj_timeline* timeline);
 }

@@ -445,6 +445,8 @@ function render_world_tl()
 						render_set_uniform_int(e_uniform.MATERIAL_FORMAT, e_material.FORMAT_NONE)
 				}
 				
+				if (type = e_tl_type.SURFACE && video_texture != null)
+					tex = video_texture
 				render_world_shape(temp.type, temp.shape_vbuffer, temp.shape_face_camera, [ tex, texmat, normtex ])
 				
 				break

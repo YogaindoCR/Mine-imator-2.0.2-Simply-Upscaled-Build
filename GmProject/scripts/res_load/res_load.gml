@@ -191,6 +191,12 @@ function res_load(reload = false)
 				texture_free(texture)
 			
 			texture = null
+			is_video = media_is_video(fn)
+			if (is_video)
+			{
+				res_load_video()
+				break
+			}
 			
 			if (filename_ext(fn) = ".dat")
 			{

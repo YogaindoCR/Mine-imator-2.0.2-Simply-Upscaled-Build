@@ -56,6 +56,10 @@ function app_startup_interface_tabs()
 			tbx_shape_tex_voffset = new_textbox_ndecimals()
 			tbx_shape_tex_hrepeat = new_textbox_decimals()
 			tbx_shape_tex_vrepeat = new_textbox_decimals()
+			tbx_audio_radius = new_textbox_decimals()
+			tbx_audio_falloff = new_textbox_decimals()
+			tbx_video_start = new_textbox_decimals()
+			tbx_video_volume = new_textbox_decimals()
 		}
 		
 		// Background

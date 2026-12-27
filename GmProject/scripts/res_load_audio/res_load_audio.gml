@@ -25,7 +25,7 @@ function res_load_audio()
 				load_stage = ""
 				return 0
 			}
-			
+
 			file_delete_lib(temp_file)
 			var ret = movie_audio_file_decode(fn, temp_file);
 			if (ret < 0)
@@ -87,4 +87,37 @@ function res_load_audio()
 			break
 		}
 	}
+}
+
+function media_is_video(fn)
+{
+	var ext = string_lower(filename_ext(fn));
+	return ext = ".mp4" || ext = ".mov" || ext = ".mkv" || ext = ".webm" || ext = ".avi"
+}
+
+/// CppSeparate void res_load_video(Scope<obj_resource>)
+function res_load_video()
+{
+	error("error/video_cpp")
+}
+
+/// CppSeparate void plane_video_update(Scope<obj_timeline>, IntType, BoolType)
+function plane_video_update(res, temppose)
+{
+}
+
+/// CppSeparate void plane_video_free(Scope<obj_timeline>)
+function plane_video_free()
+{
+}
+
+/// CppSeparate void tl_audio_spatial_update(Scope<obj_timeline>, IntType, RealType)
+function tl_audio_spatial_update(index, volume)
+{
+	audio_sound_gain(index, volume, 0)
+}
+
+/// CppSeparate void movie_audio_plane_add(IntType, IntType, RealType, RealType)
+function movie_audio_plane_add(timeline, sound, firstframe, duration)
+{
 }

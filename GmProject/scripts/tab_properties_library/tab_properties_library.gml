@@ -1,5 +1,8 @@
 function tab_properties_library()
 {
+	if (tl_edit != null && (tl_edit.type = e_tl_type.AUDIO_TRACK || tl_edit.type = e_tl_type.SURFACE))
+		tab_library_media(tl_edit)
+
 	// Preview selected template
 	tab_control(160)
 	preview_draw(tab.library.preview, dx, dy, dw, 160)

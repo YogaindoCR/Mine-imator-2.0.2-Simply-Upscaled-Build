@@ -16,6 +16,13 @@ function tl_copy(to)
 	to.lock = lock
 	to.hide = hide
 	to.ghost = ghost
+	to.audio_spatial = audio_spatial
+	to.audio_radius = audio_radius
+	to.audio_falloff = audio_falloff
+	to.video_start = video_start
+	to.video_volume = video_volume
+	to.video_loop = video_loop
+	to.video_spatial = video_spatial
 	
 	to.lock_bend = lock_bend
 	to.part_mixing_shapes = part_mixing_shapes

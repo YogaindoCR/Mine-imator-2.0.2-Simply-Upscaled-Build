@@ -11,7 +11,10 @@ function action_lib_shape_tex(res)
 		var fn = "";
 		if (res = e_option.BROWSE)
 		{
-			fn = file_dialog_open_image()
+			if (temp_edit.type = e_temp_type.SURFACE)
+				fn = file_dialog_open(text_get("library/media/files") + " (*.png; *.jpg; *.dat; *.mp4; *.mov; *.mkv; *.webm; *.avi)|*.png;*.jpg;*.jpeg;*.dat;*.mp4;*.mov;*.mkv;*.webm;*.avi;", "", "", text_get("library/media/open"))
+			else
+				fn = file_dialog_open_image()
 			if (!file_exists_lib(fn))
 				return 0
 			

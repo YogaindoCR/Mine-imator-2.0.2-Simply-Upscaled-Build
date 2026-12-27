@@ -19,6 +19,7 @@ function action_toolbar_exportmovie_save()
 	exportmovie_framespersecond = popup_exportmovie.framespersecond
 	exportmovie_renderer = popup_exportmovie.renderer
 	exportmovie_current_sound = null
+	exportmovie_current_timeline = null
 	
 	if (timeline_region_start != null)
 	{
@@ -66,7 +67,7 @@ function action_toolbar_exportmovie_save()
 		{
 			with (obj_resource)
 			{
-				if (type = e_res_type.SOUND && ready)
+				if ((type = e_res_type.SOUND || is_video) && ready && sound_index != null)
 				{
 					if (!is_cpp())
 					{
@@ -96,6 +97,16 @@ function action_toolbar_exportmovie_save()
 				// Reset step for advanced user for it's VFX editing & making it consistent
 				modifier_shake_step = 0
 					
+				app.exportmovie_current_timeline = id
+				if (type = e_tl_type.SURFACE && temp != null)
+				{
+					var mediares, firstframe;
+					with (temp)
+						mediares = temp_get_shape_texobj(other.value_inherit[e_value.TEXTURE_OBJ])
+					firstframe = ds_list_size(keyframe_list) > 0 ? keyframe_list[|0].position : 0
+					if (mediares != null && mediares.object_index = obj_resource && mediares.is_video && mediares.ready && mediares.sound_index != null)
+						movie_audio_plane_add(id, mediares.sound_index, firstframe, mediares.video_duration)
+				}
 				if (type != e_tl_type.AUDIO_TRACK)
 					continue
 					

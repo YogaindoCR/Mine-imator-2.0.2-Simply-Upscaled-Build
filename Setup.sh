@@ -340,9 +340,9 @@ build_ffmpeg() {
         --disable-sndio \
         --disable-gnutls \
         --enable-protocol=file \
-        "--enable-parser=vorbis,opus,flac,mpegaudio,aac*,h264" \
-        "--enable-decoder=mp3,vorbis,opus,flac,wma*,pcm*,mpeg4,aac*" \
-        "--enable-demuxer=mp3,wav,ogg,flac,xwma,asf,aac,m*" \
+        "--enable-parser=vorbis,opus,flac,mpegaudio,aac*,h264,hevc,vp8,vp9,mpegvideo,mpeg4video,mjpeg" \
+        "--enable-decoder=mp3,vorbis,opus,flac,wma*,pcm*,mpeg4,aac*,h264,hevc,vp8,vp9,mpeg1video,mpeg2video,mjpeg,rawvideo" \
+        "--enable-demuxer=mp3,wav,ogg,flac,xwma,asf,aac,m*,avi" \
         "--enable-encoder=libx264,wma*,aac*,msmpeg4v*" \
         "--enable-muxer=mp4,mov,asf,h264" \
         --enable-libx264 \

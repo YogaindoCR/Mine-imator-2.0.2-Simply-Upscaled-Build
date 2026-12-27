@@ -20,6 +20,19 @@ function project_save_timeline()
 		json_save_var_bool("hide", hide)
 		json_save_var_bool("lock", lock)
 		json_save_var_bool("ghost", ghost)
+		if (type = e_tl_type.AUDIO_TRACK || type = e_tl_type.SURFACE)
+		{
+			json_save_var_bool("audio_spatial", audio_spatial)
+			json_save_var("audio_radius", audio_radius)
+			json_save_var("audio_falloff", audio_falloff)
+		}
+		if (type = e_tl_type.SURFACE)
+		{
+			json_save_var("video_start", video_start)
+			json_save_var("video_volume", video_volume)
+			json_save_var_bool("video_loop", video_loop)
+			json_save_var_bool("video_spatial", video_spatial)
+		}
 		json_save_var("render_depth", render_depth)
 		json_save_var_bool("render_depth_custom", render_depth_custom)
 		

@@ -8,7 +8,7 @@ function app_update_tl_edit_tabs()
 	{
 		showtl = true
 		if (tl_edit.type = e_tl_type.AUDIO_TRACK)
-			showkf = (tl_edit.keyframe_select != null)
+			showkf = (tl_edit.audio_spatial || tl_edit.keyframe_select != null)
 		else
 			showkf = true
 	}

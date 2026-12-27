@@ -69,6 +69,8 @@ function tl_audio_scrub(markerpos)
 				audio_sound_pitch(playindex, pitch)
 				audio_sound_set_track_position(playindex, clamp(offset, 0, max(0, soundduration - 0.001)))
 				audio_sound_gain(playindex, 0, 0)
+				with (other)
+					tl_audio_spatial_update(playindex, 0)
 				audio_resume_sound(playindex)
 
 				// Store the sound instance and its maximum volume for the fade update.

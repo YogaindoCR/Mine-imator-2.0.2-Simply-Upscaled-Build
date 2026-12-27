@@ -86,10 +86,13 @@ function tl_update_values(temppose = false)
 			if (value[e_value.SOUND_OBJ] && value[e_value.SOUND_OBJ].ready && keyframe_prev != keyframe_current && keyframe_current.sound_play_index = null)
 			{
 				keyframe_current.sound_play_index = audio_play_sound(value[e_value.SOUND_OBJ].sound_index, 0, (value[e_value.SOUND_END] > 0 ? true : false))
+				audio_pause_sound(keyframe_current.sound_play_index)
 				
 				audio_sound_pitch(keyframe_current.sound_play_index, value[e_value.SOUND_PITCH])
 				audio_sound_set_track_position(keyframe_current.sound_play_index, (value[e_value.SOUND_START] mod (value[e_value.SOUND_OBJ].sound_samples / sample_rate)) * value[e_value.SOUND_PITCH])
 				audio_sound_gain(keyframe_current.sound_play_index, value[e_value.SOUND_VOLUME], 0)
+				tl_audio_spatial_update(keyframe_current.sound_play_index, value[e_value.SOUND_VOLUME])
+				audio_resume_sound(keyframe_current.sound_play_index)
 			}
 			
 			// Check if passed sounds should be stopped

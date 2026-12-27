@@ -394,6 +394,8 @@
 		"close": "Close"
 	},
 	"error/": {
+		"load_video": "Could not load or decode the video file. Check that it contains a supported video stream.",
+		"video_cpp": "Video textures require the C++ build of Mine-imator.",
 		"load_assets": "The Minecraft assets could not be loaded. Try re-installing Mine-imator. See the log for details.",
 		"load_assets_caption": "Load assets error",
 		"new_project_access": "The project could not be saved in this location. Try another folder by clicking \"Change\".",
@@ -4200,6 +4202,17 @@
 	},
 	"library": "LIBRARY",
 	"library/": {
+		"media/": {
+			"settings": "Audio and video settings",
+			"spatial": "Spatial audio",
+			"radius": "Influence radius",
+			"falloff": "Distance falloff",
+			"start": "Video start offset (seconds)",
+			"volume": "Video audio volume",
+			"loop": "Loop video",
+			"files": "Images and videos",
+			"open": "Load plane image or video"
+		},
 		"name": "Name",
 		"change_block": "Change block",
 		"block_model": "Block model",
