@@ -88,7 +88,6 @@ function macros()
 	#macro link_upgrade					"https://www.mineimator.com/upgrade"
 	#macro link_assets					"https://www.mineimator.com/assets/"
 	#macro link_assets_versions			link_assets + "versions.midata"
-	#macro link_news					"https://www.mineimator.com/news.php"
 	#macro link_skins					"https://www.mineimator.com/skin?username="
 	#macro link_forums					"https://www.mineimatorforums.com"
 	#macro link_forums_bugs				"https://www.mineimatorforums.com/index.php?/forum/51-issues-and-bugs/&do=add"

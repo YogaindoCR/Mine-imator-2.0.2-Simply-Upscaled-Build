@@ -93,65 +93,6 @@ function app_event_http()
 		}
 	}
 	
-	// Check news
-	else if (async_load[?"id"] = http_alert_news && async_load[?"status"] < 1)
-	{
-		http_alert_news = null
-		if (async_load[?"status"] = 0 && async_load[?"http_status"] = http_ok)
-		{
-			var decodedmap = json_decode(async_load[?"result"]);
-			if (ds_map_valid(decodedmap))
-			{
-				var newslist = decodedmap[?"default"];
-				for (var n = 0; n < ds_list_size(newslist); n++)
-				{
-					var newsmap, title, text, icon, button, buttonurl, iid;
-					newsmap = newslist[|n]
-					
-					if (ds_map_valid(newsmap))
-					{
-						title = newsmap[?"title"]
-						text = newsmap[?"text"]
-						icon = newsmap[?"icon"]
-						
-						switch (icon)
-						{
-							case "website":		icon = icons.WORLD;				break
-							case "forums":		icon = icons.COMMENT;			break
-							case "save":		icon = icons.SAVE;				break
-							case "download":	icon = icons.DOWNLOAD;			break
-							case "cake":		icon = icons.BIRTHDAY;			break
-							case "upgrade":		icon = icons.KEY;				break
-							case "render":		icon = (setting_theme.dark ? icons.SPHERE_MATERIAL_DARK : icons.SPHERE_MATERIAL);	break
-							default:			icon = null;					break
-						}
-						
-						button = newsmap[?"button"]
-						buttonurl = newsmap[?"buttonurl"]
-						if (!is_undefined(newsmap[?"saveclose"]))
-							iid = newsmap[?"id"]
-						else
-							iid = null
-						
-						if (!iid || ds_list_find_index(closed_toast_list, iid) < 0)
-						{
-							button = string_replace(button, "button", "")
-							
-							toast_new(e_toast.INFO, text)
-							toast_add_action(button, open_url, buttonurl)
-							toast_add_action("alert/close", toast_set_close, toast_last)
-							toast_last.dismiss_time = no_limit
-							toast_last.iid = iid
-						}
-					}
-				}
-				ds_map_destroy(decodedmap)
-			}
-			else
-				log("Failed to decode")
-		}
-	}
-	
 	// Download skin
 	else if (async_load[?"id"] = http_downloadskin && async_load[?"status"] < 1)
 	{

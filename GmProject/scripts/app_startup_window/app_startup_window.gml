@@ -15,7 +15,6 @@ function app_startup_window()
 	http_assets = null
 	http_download_assets_file = null
 	http_download_assets_zip = null
-	http_alert_news = null
 	http_downloadskin = null
 	
 	window_width = 1
