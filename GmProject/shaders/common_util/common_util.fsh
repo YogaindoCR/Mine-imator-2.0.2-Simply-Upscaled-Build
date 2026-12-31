@@ -78,17 +78,54 @@ float getNeighborSurfaceWeight(vec2 sampleCoord, vec3 centerPos, vec3 centerNorm
 #pragma shady: macro_end
 #endregion
 
+#region INDIRECT_FILTER_LIB
+#pragma shady: macro_begin INDIRECT_FILTER_LIB
+
+// Amount of light a surface reflects diffusely
+float getDiffuseResponse(vec3 material)
+{
+	return (1.0 - material.g) * (1.0 - material.b);
+}
+
+float getIndirectMaterialWeight(float response, float neighbor)
+{
+	// Fully reflective surfaces have no indirect light to share
+	if (neighbor <= 0.001)
+		return 0.0;
+	
+	return 1.0 - smoothstep(0.05, 0.25, abs(response - neighbor));
+}
+
+#pragma shady: macro_end
+#endregion
+
+#region BLUE_NOISE_SAMPLING_LIB
+#pragma shady: macro_begin BLUE_NOISE_SAMPLING_LIB
+
+uniform sampler2D uNoiseBuffer;
+uniform float uNoiseSize;
+uniform vec3 uNoisePhase;
+
+vec3 sampleBlueNoise(vec2 pixel)
+{
+	vec3 noise = texture2D(uNoiseBuffer, pixel / uNoiseSize).rgb;
+	return fract((noise * 255.0 + 0.5) / 256.0 + uNoisePhase);
+}
+
+#pragma shady: macro_end
+#endregion
+
 #region BLUE_NOISE_DIRECTION_LIB
 #pragma shady: macro_begin BLUE_NOISE_DIRECTION_LIB
 
 #pragma shady: inline(common_constants.MATH)
 
 // Creates a cosine-weighted hemisphere from noise
-vec3 unpackBlueNoiseDirection(vec4 c)
+vec3 unpackBlueNoiseDirection(vec2 noise)
 {
-	float phi = c.r * TWO_PI;
-	float rad = sqrt(c.g);
-	return vec3(rad * cos(phi), rad * sin(phi), sqrt(1.0 - c.g));
+	float phi = noise.r * TWO_PI;
+	float rad = sqrt(noise.g);
+	return vec3(rad * cos(phi), rad * sin(phi), sqrt(1.0 - noise.g));
 }
 
 #pragma shady: macro_end

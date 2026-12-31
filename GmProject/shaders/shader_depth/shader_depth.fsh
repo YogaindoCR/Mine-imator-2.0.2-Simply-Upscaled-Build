@@ -2,7 +2,6 @@ uniform sampler2D uTexture; // static
 uniform int uCameraDepth; // static
 uniform int uVolumeDepth; // static
 
-varying vec3 vPosition;
 varying vec2 vTexCoord;
 varying float vDepth;
 varying vec4 vColor;

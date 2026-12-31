@@ -48,6 +48,7 @@ function context_menu_area(xx, yy, wid, hei, name, value = null, valuetype = nul
 		app_mouse_clear()
 		
 		context_menu_name = name
+		context_menu_ani = ""
 		context_menu_group = context_menu_group_temp
 		
 		context_menu_copy_axis_edit = axis_edit
@@ -57,7 +58,6 @@ function context_menu_area(xx, yy, wid, hei, name, value = null, valuetype = nul
 		context_menu_inline_target = frame_inline_target
 		context_menu_inline_save_id = save_id_get(frame_inline_target)
 		
-		context_menu_busy_prev = window_busy
 		window_busy = "context_menu"
 		
 		// Get current font

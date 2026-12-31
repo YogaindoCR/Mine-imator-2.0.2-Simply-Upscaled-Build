@@ -4,7 +4,7 @@
 		"locale": "en-US",
 		"translator": "David, Nimi, mbanders",
 		"for_version": "2.1-pre2",
-		"last_change": "2026.12.18"
+		"last_change": "2026.12.25"
 	},
 	"tooltip/": {
 		"side_menu_close": "Close side menu",
@@ -88,6 +88,7 @@
 			"walk": "Create walk cycle to the next keyframe",
 			"run": "Create run cycle to the next keyframe",
 			"transition/": {
+				"auto": "Set keyframe transition\nto Auto",
 				"linear": "Set keyframe transition\nto Linear",
 				"ease_in": "Set keyframe transition\nto Ease in",
 				"ease_out": "Set keyframe transition\nto Ease out",
@@ -548,7 +549,8 @@
 			"save": "Save project",
 			"save_as": "Save project as...",
 			"import": "Import asset...",
-			"world_import": "Import from world..."
+			"world_import": "Import from world...",
+			"exit": "Exit"
 		},
 		"edit": "Edit",
 		"edit/": {
@@ -573,6 +575,8 @@
 			"reset": "Reset work camera",
 			"secondary_view": "Show secondary view",
 			"shortcuts_bar": "Show shortcuts bar",
+			"fullscreen": "Full screen",
+			"exit_fullscreen": "Exit full screen",
 			"home": "Home screen",
 			"timeline/": {
 				"compact": "Compact timeline view",
@@ -5727,6 +5731,7 @@
 			"ease_out": "EASE OUT",
 			"ease_in_out": "EASE IN & OUT"
 		},
+		"auto": "Auto",
 		"linear": "Linear",
 		"instant": "Instant",
 		"bezier": "Bézier",

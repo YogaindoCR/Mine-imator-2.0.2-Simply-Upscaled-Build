@@ -32,6 +32,7 @@ function project_reset()
 	project_pack = mc_res
 	project_pack_material = mc_res
 	project_pack_normal = mc_res
+	project_pack_has_models = false
 	
 	project_video_width = 1280
 	project_video_height = 720

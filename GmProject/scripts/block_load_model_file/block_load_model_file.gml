@@ -167,39 +167,34 @@ function block_load_model_file(fn, res = null, packres = null)
 						
 						if (is_string(rotationmap[?"axis"]) && is_real(rotationmap[?"angle"])) // Legacy single axis rotation
 						{
-							var angle = 0;
-							angle = rotationmap[?"angle"] //snap(clamp(rotationmap[?"angle"], -45, 45), 22.5)
-							
-							if (is_bool(rotationmap[?"rescale"]) && rotationmap[?"rescale"])
-								scale = vec3(1 / dcos(abs(angle)))
-							
+							var angle = rotationmap[?"angle"];
 							switch (rotationmap[?"axis"])
 							{
-								case "x": rot[X] = angle; scale[X] = 1; break
-								case "z": rot[Y] = angle; scale[Y] = 1; break
-								case "y": rot[Z] = angle; scale[Z] = 1; break
+								case "x": rot[X] = angle; break
+								case "z": rot[Y] = angle; break
+								case "y": rot[Z] = angle; break
 							}
 						}
-						else if (is_real(rotationmap[?"x"]) || is_real(rotationmap[?"y"]) || is_real(rotationmap[?"z"])) // New free rotation
+						else // Free rotation
 						{
-							var angles = vec3(0, 0, 0);
-							
 							if (is_real(rotationmap[?"x"]))
-								angles[X] = rotationmap[?"x"]
+								rot[X] = rotationmap[?"x"]
 							if (is_real(rotationmap[?"y"]))
-								angles[Z] = rotationmap[?"y"]
+								rot[Z] = rotationmap[?"y"]
 							if (is_real(rotationmap[?"z"]))
-								angles[Y] = rotationmap[?"z"]
-							
-							if (is_bool(rotationmap[?"rescale"]) && rotationmap[?"rescale"])
-							{
-								// TODO fix me
-								scale[X] = (1 / dcos(abs(angles[Y]))) * (1 / dcos(abs(angles[Z])))
-								scale[Y] = (1 / dcos(abs(angles[X]))) * (1 / dcos(abs(angles[Z])))
-								scale[Z] = (1 / dcos(abs(angles[X]))) * (1 / dcos(abs(angles[Y])))
-							}
-							
-							rot = angles
+								rot[Y] = rotationmap[?"z"]
+						}
+
+						if (is_bool(rotationmap[?"rescale"]) && rotationmap[?"rescale"])
+						{
+							// Only compensate for the angle from the nearest right angle
+							var factors = vec3(1);
+							for (var axis = 0; axis < 3; axis++)
+								factors[axis] = 1 / dcos(rot[axis] - snap(rot[axis], 90))
+
+							scale[X] = factors[Y] * factors[Z]
+							scale[Y] = factors[X] * factors[Z]
+							scale[Z] = factors[X] * factors[Y]
 						}
 						
 						matrix = matrix_create(point3D_mul(origin, -1), vec3(0), vec3(1))
@@ -226,17 +221,11 @@ function block_load_model_file(fn, res = null, packres = null)
 							face_has_uv[f] = false
 							if (ds_list_valid(curmap[?"uv"]))
 							{
-								var uvlist = curmap[?"uv"];
-								face_uv_from[f] = point2D(uvlist[|0], uvlist[|1])
-								face_uv_to[f] = point2D(uvlist[|2], uvlist[|3])
-								face_has_uv[f] = true
-								
 								// Limit to between 0 and 16
-								var uvfrom, uvto;
-								uvfrom = face_uv_from[f]
-								uvto = face_uv_to[f]
-								face_uv_from[f] = vec2(mod_fix(uvfrom[X], block_size + 0.1), mod_fix(uvfrom[Y], block_size + 0.1))
-								face_uv_to[f] = vec2(mod_fix(uvto[X], block_size + 0.1), mod_fix(uvto[Y], block_size + 0.1))
+								var uvlist = curmap[?"uv"];
+								face_uv_from[f] = point2D(clamp(uvlist[|0], 0, block_size), clamp(uvlist[|1], 0, block_size))
+								face_uv_to[f] = point2D(clamp(uvlist[|2], 0, block_size), clamp(uvlist[|3], 0, block_size))
+								face_has_uv[f] = true
 							}
 							
 							// Texture
@@ -245,6 +234,7 @@ function block_load_model_file(fn, res = null, packres = null)
 								face_texture[f] = block_load_model_file_texture(face_texture[f], null)
 							
 							face_tint_index[f] = value_get_real(curmap[?"tintindex"], -1)
+							face_cull[f] = is_string(curmap[?"cullface"])
 							
 							// Rotation
 							face_rotation[f] = 0

@@ -19,9 +19,12 @@ function menu_transitions(xx, yy, wid, hei, menu = "all")
 		draw_label(text_get("transition/menu/other"), dx, dy, fa_left, fa_bottom, c_text_tertiary, a_text_tertiary, font_subheading)
 		dy += 12
 		
-		for (var i = 0; i < ds_list_size(transition_list); i++)
+		for (var i = 0; i < ds_list_size(transition_list_order); i++)
 		{
-			if (!string_contains(transition_list[|i], "ease"))
+			if (transition_list_order[|i] = "bezier" && !setting_advanced_mode)
+				continue
+			
+			if (!string_contains(transition_list_order[|i], "ease"))
 			{
 				if (dx + 46 > xx + wid)
 				{
@@ -29,8 +32,8 @@ function menu_transitions(xx, yy, wid, hei, menu = "all")
 					dy += 46
 				}
 			
-				if (draw_button_transition(dx, dy, transition_list[|i]))
-					transition = transition_list[|i]
+				if (draw_button_transition(dx, dy, transition_list_order[|i]))
+					transition = transition_list_order[|i]
 			
 				dx += 46
 			}
@@ -169,7 +172,7 @@ function menu_transitions(xx, yy, wid, hei, menu = "all")
 		action_tl_frame_transition(transition)
 		settings_menu_ani_type = "hide"
 		settings_menu_ani = (settings_menu_quick ? 0.01 : 1)
-		window_busy = ""
+		window_busy = window_busy_base()
 		
 		return true
 	}
@@ -187,7 +190,6 @@ function menu_transitions(xx, yy, wid, hei, menu = "all")
 	{
 		action_tl_frame_transition(transition)
 		
-		menu_current.menu_ani = 1
 		menu_current.menu_ani_type = "hide"
 		window_busy = ""
 		

@@ -100,6 +100,7 @@ function tl_value_clamp(vid, val)
 		case e_value.CAM_FX_VIGNETTE_RADIUS:
 		case e_value.CAM_FX_VIGNETTE_SOFTNESS:
 		case e_value.CAM_FX_VIGNETTE_STRENGTH: return clamp(val, 0, 1)
+		case e_value.CAM_FX_MOTION_BLUR_STRENGTH: return clamp(val, 0, 5)
 		case e_value.RGB_ADD:
 		case e_value.RGB_SUB:
 		case e_value.RGB_MUL:

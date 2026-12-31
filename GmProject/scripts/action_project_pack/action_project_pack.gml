@@ -109,6 +109,12 @@ function action_project_pack_channel(res, record, channel)
 	if (!res.ready)
 		return 0
 
+	// Check for custom models
+	var custommodels, reloadmodels;
+	custommodels = (is_cpp() && res != mc_res && res.block_state_id_model_map != null && !ds_map_empty(res.block_state_id_model_map))
+	reloadmodels = (project_pack_has_models || custommodels)
+	project_pack_has_models = custommodels
+
 	// Invalidate all cached block preview textures across resources
 	with (obj_resource)
 		res_clear_asset_picker_textures()
@@ -138,8 +144,8 @@ function action_project_pack_channel(res, record, channel)
 		if (type = e_temp_type.BLOCK)
 			temp_update_block()
 
-	// Queue geometry reloads without disturbing an active resource load
-	if (is_cpp())
+	// Reload scenery resources
+	if (reloadmodels)
 	{
 		var start = (ds_priority_size(load_queue) = 0);
 		with (obj_resource)
@@ -162,6 +168,7 @@ function action_project_pack_channel(res, record, channel)
 			load_start(ds_priority_find_max(load_queue), res_load_start)
 	}
 
+	// Update timeline block meshes
 	with (obj_timeline)
 	{
 		if (type = e_tl_type.BLOCK && temp = id)
@@ -171,7 +178,7 @@ function action_project_pack_channel(res, record, channel)
 		
 		tl_update_render_res()
 	}
-		
+	
 	with (obj_particle_type)
 		ptype_update_sprite_vbuffers()
 

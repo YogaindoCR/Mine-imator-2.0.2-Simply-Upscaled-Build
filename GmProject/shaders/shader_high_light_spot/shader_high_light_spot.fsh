@@ -136,7 +136,7 @@ void main()
 	else
 		depthSlope = getPCSSSpotSlope(uShadowMatrix, vShadowCoord.xyz, normalize(vNormal));
 	
-	handleAlphaDiscard(vPosition, baseColor);
+	handleAlphaDiscard(baseColor);
 	
 	if (uIsSky == 0)
 	{

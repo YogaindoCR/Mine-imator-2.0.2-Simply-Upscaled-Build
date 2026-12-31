@@ -135,16 +135,11 @@ function view_control_scale_plane(view, control, axes, color, mat, normal, corne
 		draw_set_color(color)
 	
 	// Draw outline
-	view_shape_line_draw(corner12d, corner22d)
-	view_shape_line_draw(corner22d, corner42d)
-	view_shape_line_draw(corner12d, corner42d)
-	//view_shape_line_draw(corner32d, corner42d)
-	//view_shape_line_draw(corner42d, corner12d)
+	view_shape_outline_draw([ corner12d, corner22d, corner42d ])
 	
 	// Draw square
-	draw_set_alpha(.35)
+	draw_set_alpha(alpha * .35)
 	
-	render_set_culling(false)
 	draw_primitive_begin(pr_trianglelist)
 	
 	view_shape_triangle_draw(corner12d, corner22d, corner42d)
@@ -152,7 +147,6 @@ function view_control_scale_plane(view, control, axes, color, mat, normal, corne
 	//view_shape_triangle_draw(corner12d, corner22d, corner32d)
 	//view_shape_triangle_draw(corner32d, corner42d, corner12d)
 	draw_primitive_end()
-	render_set_culling(true)
 	
 	draw_set_color(c_white)
 	draw_set_alpha(1)

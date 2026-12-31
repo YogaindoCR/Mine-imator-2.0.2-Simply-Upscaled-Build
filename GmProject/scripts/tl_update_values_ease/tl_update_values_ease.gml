@@ -14,10 +14,10 @@ function tl_update_values_ease(vid, cachechannel = false)
 		if (cachechannel && curval != nextval)
 			array_push(keyframe_value_cache_channels, vid)
 
-		if (curval = nextval)
-			val = curval
-		else
-			val = tl_value_interpolate(vid, keyframe_progress_ease, curval, nextval)
+		if ((oldval = curval) && (oldval = nextval))
+			return false
+		
+		val = tl_value_interpolate(vid, keyframe_auto ? tl_update_values_auto_progress(vid) : keyframe_progress_ease, curval, nextval)
 	}
 	else if (keyframe_next)
 		val = keyframe_next.value[vid]

@@ -36,6 +36,9 @@ function tl_keyframe_add(pos, kf = null)
 		kf = new_obj(obj_keyframe)
 		kf.selected = false
 		
+		// Default to Auto for the first keyframe
+		tl_update_values_transition()
+		
 		// Get current parameters
 		for (var v = 0; v < e_value.amount; v++)
 			kf.value[v] = value[v]
